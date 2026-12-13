@@ -107,6 +107,31 @@ describe('BudgetCategoryProgress', () => {
         expect(screen.getByText('Over budget')).toBeInTheDocument()
     })
 
+    it('renders a complete ring while preserving over-budget usage above 100%', () => {
+        renderProgress(
+            createBudget({
+                amount: 400,
+                spent: 450,
+                remaining: -50,
+                progress: 112.5,
+                isOverBudget: true,
+            }),
+        )
+
+        const progress = screen.getByRole('progressbar', { name: 'Groceries budget usage' })
+        const indicator = progress.querySelector('circle:nth-of-type(2)')
+        expect(indicator).not.toHaveAttribute('stroke-dasharray')
+        expect(indicator).not.toHaveAttribute('stroke-dashoffset')
+        expect(progress).toHaveAttribute('aria-valuenow', '100')
+        expect(progress).toHaveAttribute(
+            'aria-valuetext',
+            `112.5% used. Over budget by ${formatCurrency(50)}. The visual ring is capped at 100%.`,
+        )
+        expect(screen.getByRole('button', { name: /Groceries/ })).toHaveTextContent(
+            formatCurrency(-50).replace(/\u00a0/g, ' '),
+        )
+    })
+
     it.each([
         {
             name: 'zero planned without spending',

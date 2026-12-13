@@ -48,6 +48,11 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = { args: {} }
 export const Empty: Story = { args: { value: 0, 'aria-label': 'Empty progress' } }
 export const Partial: Story = { args: { value: 42, 'aria-label': 'Partial progress' } }
+export const Quarter: Story = { args: { value: 25, 'aria-label': 'Quarter progress' } }
+export const Half: Story = { args: { value: 50, 'aria-label': 'Half progress' } }
+export const ThreeQuarter: Story = {
+    args: { value: 75, 'aria-label': 'Three-quarter progress' },
+}
 export const Full: Story = { args: { value: 100, 'aria-label': 'Full progress' } }
 export const Above100Percent: Story = {
     args: { value: 135, 'aria-label': 'Over-complete progress', 'aria-valuetext': '135% complete' },
@@ -107,6 +112,21 @@ export const SizeVariants: Story = {
                     value={65}
                     size={size}
                     aria-label={`${size} progress`}
+                />
+            ))}
+        </div>
+    ),
+}
+
+export const CompleteSizeVariants: Story = {
+    render: () => (
+        <div className="flex items-center gap-6">
+            {(['sm', 'md', 'lg'] as const).map((size) => (
+                <CircularProgress
+                    key={size}
+                    value={100}
+                    size={size}
+                    aria-label={`${size} complete progress`}
                 />
             ))}
         </div>

@@ -472,6 +472,7 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
         createdAt: timestamp,
         updatedAt: timestamp,
     })
+
     const category: Category = {
         id: 'category-groceries',
         name: 'Groceries',
@@ -532,6 +533,42 @@ test('opens read-only remaining category dialogs at mobile and desktop sizes', a
     await page.getByRole('link', { name: 'Remaining' }).click()
     await expect(page.getByRole('button', { name: 'Add section' })).toHaveCount(0)
     await expectBudgetValues(page, 15, 35)
+})
+
+test('renders complete browser-visible rings for over-budget categories', async ({ page }) => {
+    await mockAuthenticatedSession(page)
+    const { sections, budgetSections, budgets, transactions } = await setupBudgetApi(page)
+    budgetSections.push({
+        id: 'budget-section-food',
+        userProfileId: 'user-profile',
+        name: 'Food',
+        month: budgetMonth,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    })
+    const category: Category = {
+        id: 'category-groceries',
+        name: 'Groceries',
+        icon: 'shopping-cart',
+        sectionId: sections[0].id,
+        isSystem: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+    }
+    sections[0].categories.push(category)
+    budgets.push(createBudget('budget-groceries', category.id, 100, 'budget-section-food'))
+    transactions.push(createTransaction('transaction-groceries', category.id, { amount: 150 }))
+
+    await login(page)
+    await page.goto('/budgets/remaining?month=2026-06')
+
+    const progress = page.getByRole('progressbar', { name: 'Groceries budget usage' })
+    await expect(progress).toHaveAttribute('aria-valuenow', '100')
+    await expect(progress).toHaveAttribute(
+        'aria-valuetext',
+        /150% used\. Over budget by .*50,00.*\. The visual ring is capped at 100%\./,
+    )
+    await expect(progress).toHaveScreenshot('budget-over-budget-ring.png')
 })
 
 const expectBudgetValues = async (
@@ -597,8 +634,8 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     })
     await expect(exhaustedProgress).toHaveAttribute('aria-valuenow', '100')
     const exhaustedRing = exhaustedProgress.locator('svg').first().locator('circle').nth(1)
-    await expect(exhaustedRing).toHaveAttribute('stroke-dashoffset', '0')
-    await expect(exhaustedRing).toHaveAttribute('stroke-linecap', 'butt')
+    await expect(exhaustedRing).not.toHaveAttribute('stroke-dasharray')
+    await expect(exhaustedRing).not.toHaveAttribute('stroke-dashoffset')
     await expect(page.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
         'aria-valuenow',
         '100',

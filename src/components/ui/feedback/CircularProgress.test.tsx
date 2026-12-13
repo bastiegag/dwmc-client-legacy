@@ -12,9 +12,8 @@ describe('CircularProgress', () => {
         const progress = screen.getByRole('progressbar', { name: 'Over-complete progress' })
 
         expect(progress).toHaveAttribute('aria-valuenow', '100')
-        expect(progress.querySelector('circle:nth-of-type(2)')).toHaveAttribute(
-            'stroke-dashoffset',
-            '0',
+        expect(progress.querySelector('circle:nth-of-type(2)')).not.toHaveAttribute(
+            'stroke-dasharray',
         )
 
         rerender(<CircularProgress value={-10} aria-label="Negative progress" />)
@@ -34,24 +33,24 @@ describe('CircularProgress', () => {
 
         rerender(<CircularProgress value={100} aria-label="Full progress" />)
         const fullProgress = screen.getByRole('progressbar', { name: 'Full progress' })
-        expect(fullProgress.querySelector('circle:nth-of-type(2)')).toHaveAttribute(
+        expect(fullProgress.querySelector('circle:nth-of-type(2)')).not.toHaveAttribute(
             'stroke-dashoffset',
-            '0',
         )
         expect(fullProgress.querySelector('circle:nth-of-type(2)')).toHaveAttribute(
             'stroke-linecap',
-            'butt',
+            'round',
         )
     })
 
     it('keeps rounded stroke ends for partial progress', () => {
         render(<CircularProgress value={50} aria-label="Partial progress" />)
 
-        expect(
-            screen
-                .getByRole('progressbar', { name: 'Partial progress' })
-                .querySelector('circle:nth-of-type(2)'),
-        ).toHaveAttribute('stroke-linecap', 'round')
+        const indicator = screen
+            .getByRole('progressbar', { name: 'Partial progress' })
+            .querySelector('circle:nth-of-type(2)')
+        expect(indicator).toHaveAttribute('stroke-linecap', 'round')
+        expect(indicator).toHaveAttribute('stroke-dasharray', expect.any(String))
+        expect(indicator).toHaveAttribute('stroke-dashoffset', expect.any(String))
     })
 
     it.each([null, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
@@ -105,5 +104,14 @@ describe('CircularProgress', () => {
 
         rerender(<CircularProgress value={50} size="lg" aria-label="Large progress" />)
         expect(screen.getByRole('progressbar', { name: 'Large progress' })).toHaveClass('size-20')
+    })
+
+    it.each(['sm', 'md', 'lg'] as const)('renders a complete ring at %s size', (size) => {
+        render(<CircularProgress value={100} size={size} aria-label={`${size} full progress`} />)
+
+        const progress = screen.getByRole('progressbar', { name: `${size} full progress` })
+        const indicator = progress.querySelector('circle:nth-of-type(2)')
+        expect(indicator).not.toHaveAttribute('stroke-dasharray')
+        expect(indicator).not.toHaveAttribute('stroke-dashoffset')
     })
 })
