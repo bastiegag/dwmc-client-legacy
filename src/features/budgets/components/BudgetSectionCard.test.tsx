@@ -103,4 +103,27 @@ describe('BudgetSectionCard', () => {
         expect(screen.getByRole('button', { name: /Add category to Other section/ })).toBeEnabled()
         expect(screen.getByRole('button', { name: /Groceries/ })).toBeInTheDocument()
     })
+
+    it('opens section editing from the accessible heading button', async () => {
+        const user = userEvent.setup()
+        const section = groupBudgetsBySection([
+            createBudget({ budgetSection: createBudgetSection({ name: 'Essentials' }) }),
+        ])[0]
+        const onEditSection = vi.fn()
+
+        render(
+            <BudgetSectionCard
+                section={section}
+                onEdit={vi.fn()}
+                onAddCategory={vi.fn()}
+                onEditSection={onEditSection}
+            />,
+        )
+
+        const heading = screen.getByRole('heading', { name: /Essentials/ })
+        const editButton = screen.getByRole('button', { name: 'Edit Essentials budget section' })
+        expect(heading).toContainElement(editButton)
+        await user.click(editButton)
+        expect(onEditSection).toHaveBeenCalledWith(section.sectionId)
+    })
 })

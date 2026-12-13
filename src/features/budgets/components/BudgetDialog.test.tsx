@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BudgetDialog } from '@/features/budgets/components/BudgetDialog'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 
-import { formatMonthLabel } from '@/shared/month'
 import { createBudgetSection, createSectionWithCategories } from '@/test/fixtures/domain'
 import { render, screen, waitFor, within } from '@/test/utils/render'
 
@@ -16,7 +15,7 @@ describe('BudgetDialog', () => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
     })
 
-    it('shows the selected create month as read-only context', () => {
+    it('does not show the selected create month as visible metadata', () => {
         render(
             <BudgetDialog
                 open
@@ -30,9 +29,7 @@ describe('BudgetDialog', () => {
         )
 
         expect(screen.getByRole('dialog', { name: 'New Budget' })).toBeInTheDocument()
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-06'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
         expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
     })
 
@@ -60,14 +57,42 @@ describe('BudgetDialog', () => {
         )
 
         expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-05'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
         expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
         expect(screen.getByLabelText<HTMLInputElement>(/Amount/).value).toContain('125')
         expect(screen.getByRole('alert')).toHaveTextContent(
             'A budget already exists for this category and month.',
         )
+    })
+
+    it('updates the section context when an edit is reassigned', async () => {
+        const user = userEvent.setup()
+        render(
+            <BudgetDialog
+                open
+                mode="edit"
+                sections={sections}
+                budgetSections={[
+                    ...budgetSections,
+                    { id: 'budget-section-2', name: 'Transport', month: '2026-06' },
+                ]}
+                defaultMonth="2026-06"
+                initialValues={{
+                    categoryId: 'cat-1',
+                    budgetSectionId: 'budget-section-1',
+                    month: '2026-06',
+                    amount: '125',
+                }}
+                categoryName="Groceries"
+                onOpenChange={vi.fn()}
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        expect(screen.getByRole('dialog')).toHaveAccessibleDescription('Household')
+        await user.click(screen.getByRole('combobox', { name: 'Budget section' }))
+        await user.click(await screen.findByRole('option', { name: 'Transport' }))
+        expect(screen.getByRole('dialog')).toHaveAccessibleDescription('Transport')
     })
 
     it('offers delete confirmation only in edit mode and reports delete errors in place', async () => {

@@ -15,7 +15,6 @@ import { type Budget, type BudgetSection } from '@/features/budgets/types/budget
 import type { SectionWithCategories } from '@/features/categories/types'
 
 import { MAX_MONEY_AMOUNT } from '@/shared/money'
-import { formatMonthLabel } from '@/shared/month'
 
 type Props = {
     sections: SectionWithCategories[]
@@ -23,7 +22,6 @@ type Props = {
     initialValues: BudgetFormInput
     submitLabel: string
     allowBudgetSectionChange?: boolean
-    budgetSectionLabel?: string
     existingBudgets?: Budget[]
     editingBudgetId?: string
     isPending?: boolean
@@ -36,6 +34,7 @@ type Props = {
     isBudgetSectionsError?: boolean
     onRetryBudgets?: () => void
     onRetryBudgetSections?: () => void
+    onBudgetSectionChange?: (sectionId: string) => void
     errorMessage?: string | null
     onDelete?: () => void
     onSubmit: (values: BudgetFormValues) => Promise<void> | void
@@ -47,7 +46,6 @@ export const BudgetForm = ({
     initialValues,
     submitLabel,
     allowBudgetSectionChange = false,
-    budgetSectionLabel,
     existingBudgets,
     editingBudgetId,
     isPending = false,
@@ -60,6 +58,7 @@ export const BudgetForm = ({
     isBudgetSectionsError = false,
     onRetryBudgets,
     onRetryBudgetSections,
+    onBudgetSectionChange,
     errorMessage,
     onDelete,
     onSubmit,
@@ -155,6 +154,45 @@ export const BudgetForm = ({
                 className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
             >
                 <DrawerBody className="space-y-4 py-4">
+                    {allowBudgetSectionChange ? (
+                        <Controller
+                            name="budgetSectionId"
+                            control={control}
+                            render={({ field, fieldState }) => (
+                                <SelectField
+                                    id="budget-section"
+                                    label="Budget section"
+                                    options={budgetSections.map((section) => ({
+                                        value: section.id,
+                                        label: section.name,
+                                    }))}
+                                    required
+                                    value={field.value || null}
+                                    onValueChange={(value) => {
+                                        field.onChange(value)
+                                        if (value) onBudgetSectionChange?.(value)
+                                    }}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    disabled={
+                                        isDisabled ||
+                                        isBudgetSectionsQueryPending ||
+                                        hasBudgetSectionsQueryError ||
+                                        budgetSections.length === 0
+                                    }
+                                    error={fieldState.error?.message}
+                                    placeholder="Select a budget section"
+                                    description={
+                                        isBudgetSectionsQueryPending
+                                            ? 'Loading budget sections...'
+                                            : hasBudgetSectionsQueryError
+                                              ? 'Could not load budget sections.'
+                                              : undefined
+                                    }
+                                />
+                            )}
+                        />
+                    ) : null}
                     <Controller
                         name="amount"
                         control={control}
@@ -172,84 +210,33 @@ export const BudgetForm = ({
                                 locale="fr-CA"
                                 min="0"
                                 max={MAX_MONEY_AMOUNT}
-                                className="h-16 text-center text-3xl font-semibold tabular-nums"
                                 error={fieldState.error?.message}
                             />
                         )}
                     />
-
-                    <div className="space-y-4 rounded-lg bg-muted/40 p-3">
-                        {allowBudgetSectionChange ? (
-                            <Controller
-                                name="budgetSectionId"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <SelectField
-                                        id="budget-section"
-                                        label="Budget section"
-                                        options={budgetSections.map((section) => ({
-                                            value: section.id,
-                                            label: section.name,
-                                        }))}
-                                        required
-                                        value={field.value || null}
-                                        onValueChange={field.onChange}
-                                        onBlur={field.onBlur}
-                                        ref={field.ref}
-                                        disabled={
-                                            isDisabled ||
-                                            isBudgetSectionsQueryPending ||
-                                            hasBudgetSectionsQueryError ||
-                                            budgetSections.length === 0
-                                        }
-                                        error={fieldState.error?.message}
-                                        placeholder="Select a budget section"
-                                        description={
-                                            isBudgetSectionsQueryPending
-                                                ? 'Loading budget sections...'
-                                                : hasBudgetSectionsQueryError
-                                                  ? 'Could not load budget sections.'
-                                                  : undefined
-                                        }
-                                    />
-                                )}
-                            />
-                        ) : (
-                            <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="text-muted-foreground">Budget section</span>
-                                <span className="font-medium">{budgetSectionLabel ?? '—'}</span>
-                            </div>
-                        )}
-                        <Controller
-                            name="categoryId"
-                            control={control}
-                            render={({ field, fieldState }) => {
-                                return (
-                                    <CategorySelectionField
-                                        id="budget-category"
-                                        label="Category"
-                                        name={field.name}
-                                        sections={selectableSections}
-                                        required
-                                        value={field.value || null}
-                                        onValueChange={(value) => field.onChange(value ?? '')}
-                                        onBlur={field.onBlur}
-                                        ref={field.ref}
-                                        disabled={isCategoryDisabled}
-                                        error={fieldState.error?.message}
-                                        description={categoryDescription}
-                                        placeholder="Select a category"
-                                    />
-                                )
-                            }}
-                        />
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                            <span className="text-muted-foreground">Budget month</span>
-                            <span className="font-medium tabular-nums">
-                                {formatMonthLabel(initialValues.month)}
-                            </span>
-                        </div>
-                    </div>
+                    <Controller
+                        name="categoryId"
+                        control={control}
+                        render={({ field, fieldState }) => {
+                            return (
+                                <CategorySelectionField
+                                    id="budget-category"
+                                    label="Category"
+                                    name={field.name}
+                                    sections={selectableSections}
+                                    required
+                                    value={field.value || null}
+                                    onValueChange={(value) => field.onChange(value ?? '')}
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    disabled={isCategoryDisabled}
+                                    error={fieldState.error?.message}
+                                    description={categoryDescription}
+                                    placeholder="Select a category"
+                                />
+                            )
+                        }}
+                    />
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
                     <FormError message={errorMessage} />

@@ -62,7 +62,7 @@ export const BudgetPlanPage = () => {
                 mode={plan.activeBudget ? 'edit' : 'create'}
                 sections={plan.dialogCategorySections}
                 budgetSections={plan.dialogBudgetSections}
-                budgetSectionLabel={plan.dialogSectionName}
+                budgetSectionName={plan.dialogSectionName}
                 categoryName={plan.activeBudget?.category.name}
                 initialValues={plan.dialogInitialValues}
                 defaultMonth={plan.dialogMonth}

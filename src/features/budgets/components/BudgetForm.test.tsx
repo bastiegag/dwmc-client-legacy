@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import BudgetForm from '@/features/budgets/components/BudgetForm'
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
 
-import { formatMonthLabel } from '@/shared/month'
 import {
     createBudget,
     createBudgetSection,
@@ -18,7 +17,7 @@ const sections = [createSectionWithCategories()]
 const budgetSections = [createBudgetSection()]
 
 describe('BudgetForm', () => {
-    it('shows the fixed budget month and submits it with the other form values', async () => {
+    it('hides budget month metadata while submitting the captured month with the other form values', async () => {
         const user = userEvent.setup()
         const onSubmit = vi.fn()
         const initialValues: BudgetFormInput = {
@@ -38,9 +37,7 @@ describe('BudgetForm', () => {
             />,
         )
 
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-06'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
         expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
 
         await user.click(screen.getByRole('button', { name: /create budget/i }))

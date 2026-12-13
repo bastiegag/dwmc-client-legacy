@@ -65,7 +65,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Creates and edits monthly category budgets under independent budget sections using decimal-safe currency input. The budget month comes from the page selection and is displayed read-only.',
+                    'Creates and edits monthly category budgets under independent budget sections using standard decimal-safe form fields. The budget month comes from the page selection and remains part of the submitted values without being shown as redundant metadata.',
             },
         },
     },
@@ -77,7 +77,11 @@ type Story = StoryObj<typeof meta>
 export const Create: Story = { args: {} }
 
 export const Edit: Story = {
-    args: { initialValues: editValues, submitLabel: 'Save changes' },
+    args: {
+        initialValues: editValues,
+        submitLabel: 'Save changes',
+        allowBudgetSectionChange: true,
+    },
 }
 
 export const ValidationErrors: Story = {

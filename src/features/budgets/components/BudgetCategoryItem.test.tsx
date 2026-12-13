@@ -18,7 +18,7 @@ const renderItem = (budget: ReturnType<typeof createBudget>, onEdit: () => void)
     )
 
 describe('BudgetCategoryItem', () => {
-    it('shows the planned amount and opens editing from the entire row', async () => {
+    it('shows the amount without a planned label and opens editing from the entire row', async () => {
         const user = userEvent.setup()
         const budget = createBudget()
         const onEdit = vi.fn()
@@ -26,7 +26,7 @@ describe('BudgetCategoryItem', () => {
 
         const row = screen.getByRole('button', { name: /Groceries/ })
         expect(row).toHaveTextContent(formatCurrency(budget.amount).replace(/\u00a0/g, ' '))
-        expect(row).toHaveTextContent('Planned')
+        expect(row).not.toHaveTextContent('Planned')
         expect(row.querySelector('.size-9')).toHaveClass('rounded-full')
         await user.click(row)
 

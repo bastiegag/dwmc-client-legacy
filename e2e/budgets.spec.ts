@@ -610,7 +610,10 @@ test('keeps a selected-month Budget synchronized with expense create, month move
     await page.getByRole('region', { name: 'Food' }).waitFor()
     await page.getByRole('button', { name: 'Add category to Food budget' }).click()
     await chooseOption(page, 'Category', 'Groceries')
-    await expect(page.getByText('Budget month')).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'New Budget' })).toHaveAccessibleDescription(
+        'Food',
+    )
+    await expect(page.getByText('Budget month')).toHaveCount(0)
     await page.locator('#budget-amount').fill('100')
     await page.getByRole('button', { name: 'Create budget' }).click()
     await expectBudgetValues(page, 0, 100)
@@ -729,7 +732,8 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(createDialog).toBeVisible()
     await waitForDrawerAnimation(createDialog)
     await chooseOption(page, 'Category', categoryName)
-    await expect(createDialog.getByText('Budget month')).toBeVisible()
+    await expect(createDialog).toHaveAccessibleDescription('Food')
+    await expect(createDialog.getByText('Budget month')).toHaveCount(0)
     await page.locator('#budget-amount').fill(String(amount))
 
     const createDialogBox = await createDialog.boundingBox()
@@ -802,7 +806,8 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog).toBeVisible()
     await waitForDrawerAnimation(editDialog)
     await expect(editDialog.getByLabel('Amount')).toBeVisible()
-    await expect(editDialog.getByText('Budget month')).toBeVisible()
+    await expect(editDialog).toHaveAccessibleDescription('Food')
+    await expect(editDialog.getByText('Budget month')).toHaveCount(0)
     await expect(editDialog.getByRole('button', { name: 'Delete budget' })).toBeVisible()
 
     const editDialogBox = await editDialog.boundingBox()

@@ -22,7 +22,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'A flat, full-row planning action with a semantic category badge and planned amount.',
+                    'A flat, full-row planning action with a semantic category badge and right-aligned budget amount.',
             },
         },
     },

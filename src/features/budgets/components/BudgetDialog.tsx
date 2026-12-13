@@ -17,8 +17,8 @@ type Props = {
     sections: SectionWithCategories[]
     budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[]
     initialValues?: BudgetFormInput
-    budgetSectionLabel?: string
     categoryName?: string
+    budgetSectionName?: string
     defaultMonth: string
     existingBudgets?: Budget[]
     editingBudgetId?: string
@@ -44,8 +44,8 @@ export const BudgetDialog = ({
     sections,
     budgetSections,
     initialValues,
-    budgetSectionLabel,
     categoryName,
+    budgetSectionName,
     defaultMonth,
     existingBudgets,
     editingBudgetId,
@@ -65,6 +65,10 @@ export const BudgetDialog = ({
     onDelete,
 }: Props) => {
     const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+    const [selectedBudgetSection, setSelectedBudgetSection] = useState<{
+        name: string | undefined
+        baseId: string
+    }>()
     const title = mode === 'create' ? 'New Budget' : (categoryName ?? 'Edit budget')
 
     const values = useMemo(
@@ -77,6 +81,14 @@ export const BudgetDialog = ({
             },
         [defaultMonth, initialValues],
     )
+    const initialBudgetSectionName = budgetSections.find(
+        (section) => section.id === values.budgetSectionId,
+    )?.name
+
+    const sectionName =
+        selectedBudgetSection?.baseId === values.budgetSectionId
+            ? selectedBudgetSection.name
+            : (initialBudgetSectionName ?? budgetSectionName)
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && (isPending || isDeletePending)) return
@@ -91,9 +103,10 @@ export const BudgetDialog = ({
                 preventClose={isPending || isDeletePending}
                 title={title}
                 description={
-                    mode === 'edit' && categoryName
+                    sectionName ??
+                    (mode === 'edit' && categoryName
                         ? `Edit the monthly budget for ${categoryName}.`
-                        : 'Set a monthly spending target for a category.'
+                        : 'Set a monthly spending target for a category.')
                 }
                 closeLabel="Close budget dialog"
                 className="lg:max-w-md"
@@ -104,7 +117,6 @@ export const BudgetDialog = ({
                     initialValues={values}
                     submitLabel={mode === 'create' ? 'Create budget' : 'Save changes'}
                     allowBudgetSectionChange={mode === 'edit'}
-                    budgetSectionLabel={budgetSectionLabel}
                     existingBudgets={existingBudgets}
                     editingBudgetId={editingBudgetId}
                     isPending={isPending}
@@ -117,6 +129,12 @@ export const BudgetDialog = ({
                     isBudgetSectionsError={isBudgetSectionsError}
                     onRetryBudgets={onRetryBudgets}
                     onRetryBudgetSections={onRetryBudgetSections}
+                    onBudgetSectionChange={(sectionId) => {
+                        setSelectedBudgetSection({
+                            name: budgetSections.find((section) => section.id === sectionId)?.name,
+                            baseId: values.budgetSectionId,
+                        })
+                    }}
                     errorMessage={errorMessage}
                     onDelete={onDelete ? () => setDeleteConfirmOpen(true) : undefined}
                     onSubmit={onSubmit}

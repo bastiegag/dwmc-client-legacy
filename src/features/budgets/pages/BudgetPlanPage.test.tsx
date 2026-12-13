@@ -494,14 +494,10 @@ describe('BudgetPlanPage', () => {
         const categoryField = screen.getByRole('combobox', { name: 'Category' })
         await waitFor(() => expect(categoryField).toBeEnabled())
 
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-05'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
         fireEvent.click(screen.getByTestId('set-selected-month'))
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-05'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
 
         await user.click(categoryField)
         await user.click(await screen.findByRole('option', { name: 'Groceries' }))
@@ -565,16 +561,12 @@ describe('BudgetPlanPage', () => {
         await waitForElementToBeRemoved(() => screen.queryByText(/Loading budgets/i))
         await user.click(screen.getByRole('button', { name: /Groceries/ }))
         const editDialog = await screen.findByRole('dialog', { name: 'Groceries' })
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-05'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
 
         fireEvent.click(screen.getByTestId('set-selected-month'))
         expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
         expect(editDialog).toBeInTheDocument()
-        expect(screen.getByText('Budget month').parentElement).toHaveTextContent(
-            formatMonthLabel('2026-05'),
-        )
+        expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
 
         const amount = screen.getByLabelText<HTMLInputElement>(/Amount/)
         await user.clear(amount)

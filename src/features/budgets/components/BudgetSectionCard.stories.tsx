@@ -62,6 +62,10 @@ type Story = StoryObj<typeof meta>
 
 export const PopulatedSection: Story = { args: { section } }
 
+export const ReadOnlySection: Story = {
+    args: { section, onEditSection: undefined },
+}
+
 export const EmptySection: Story = {
     args: { section: emptySection },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },

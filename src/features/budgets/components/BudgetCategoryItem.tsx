@@ -36,11 +36,10 @@ export const BudgetCategoryItem = ({ budget, onEdit }: BudgetCategoryItemProps) 
                 <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm font-medium">{category.name}</span>
                 </span>
-                <span className="flex min-w-0 max-w-[42%] shrink-0 flex-col items-end rounded-md bg-muted px-2.5 py-1.5 text-foreground tabular-nums">
-                    <span className="break-all text-sm font-semibold">
+                <span className="min-w-0 max-w-[42%] shrink-0 text-right">
+                    <span className="block break-all text-sm font-semibold leading-snug tabular-nums">
                         {formatCurrency(budget.amount)}
                     </span>
-                    <span className="text-[0.7rem] text-foreground">Planned</span>
                 </span>
                 <ChevronRight
                     className="size-4 shrink-0 text-muted-foreground"

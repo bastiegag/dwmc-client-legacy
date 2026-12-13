@@ -81,13 +81,19 @@ export const Edit: Story = {
         mode: 'edit',
         initialValues: editValues,
         categoryName: 'Groceries',
+        budgetSectionName: 'Household',
         onDelete: fn(),
     },
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }
 
 export const MobileEdit: Story = {
-    args: { mode: 'edit', initialValues: editValues, categoryName: 'Groceries' },
+    args: {
+        mode: 'edit',
+        initialValues: editValues,
+        categoryName: 'Groceries',
+        budgetSectionName: 'Household',
+    },
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
@@ -96,6 +102,7 @@ export const DeleteConfirmation: Story = {
         mode: 'edit',
         initialValues: editValues,
         categoryName: 'Groceries',
+        budgetSectionName: 'Household',
         onDelete: fn(),
     },
     play: async () => {

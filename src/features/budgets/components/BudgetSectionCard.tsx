@@ -31,7 +31,19 @@ export const BudgetSectionCard = ({
                             id={`budget-section-${section.sectionId}`}
                             className="break-words text-base font-semibold leading-6"
                         >
-                            {section.sectionName}
+                            {onEditSection ? (
+                                <button
+                                    type="button"
+                                    className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
+                                    aria-label={`Edit ${section.sectionName} budget section`}
+                                    onClick={() => onEditSection(section.sectionId)}
+                                >
+                                    <span className="break-words">{section.sectionName}</span>
+                                    <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
+                                </button>
+                            ) : (
+                                section.sectionName
+                            )}
                         </h2>
                         <p className="mt-1 text-xs text-muted-foreground">
                             {section.budgets.length}{' '}
@@ -40,17 +52,6 @@ export const BudgetSectionCard = ({
                                 : 'budgeted categories'}
                         </p>
                     </div>
-                    {onEditSection ? (
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            icon
-                            aria-label={`Edit ${section.sectionName} budget section`}
-                            onClick={() => onEditSection(section.sectionId)}
-                        >
-                            <Pencil aria-hidden="true" />
-                        </Button>
-                    ) : null}
                     <div className="shrink-0 text-right">
                         <p className="text-xs text-muted-foreground">Total planned</p>
                         <p className="mt-1 break-all text-base font-semibold tabular-nums">
