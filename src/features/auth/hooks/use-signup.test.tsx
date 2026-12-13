@@ -17,7 +17,7 @@ describe('useSignup', () => {
         const { toast } = await import('sonner')
         const { result } = renderHookWithQuery(() => useSignup())
         await expect(
-            result.current.signup({ email: 'newuser@example.com', password: 'Password123' }),
+            result.current.signup({ email: 'newuser@example.com', password: 'Password123!' }),
         ).resolves.toBeDefined()
         await waitFor(() => {
             expect(toast.success).toHaveBeenCalledWith('Account created', expect.any(Object))
@@ -27,7 +27,7 @@ describe('useSignup', () => {
     it('rejects for an existing email', async () => {
         const { result } = renderHookWithQuery(() => useSignup())
         await expect(
-            result.current.signup({ email: 'existing@example.com', password: 'Password123' }),
+            result.current.signup({ email: 'existing@example.com', password: 'Password123!' }),
         ).rejects.toThrow()
     })
 })

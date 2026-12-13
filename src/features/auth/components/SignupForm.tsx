@@ -7,7 +7,12 @@ import { FormError, PasswordField, TextField } from '@/components/form'
 import { Alert, AppLink, Button } from '@/components/ui'
 
 import { useSignup } from '@/features/auth/hooks'
-import { type SignupInput, signupSchema } from '@/features/auth/schemas'
+import {
+    passwordRequirementsDescription,
+    type SignupInput,
+    signupSchema,
+} from '@/features/auth/schemas'
+import { AuthServiceError } from '@/features/auth/types'
 
 export const SignupForm = () => {
     const navigate = useNavigate()
@@ -22,6 +27,7 @@ export const SignupForm = () => {
         register,
         handleSubmit,
         formState: { errors },
+        clearErrors,
         setError,
     } = useForm<SignupInput>({
         resolver: zodResolver(signupSchema),
@@ -29,6 +35,7 @@ export const SignupForm = () => {
     })
 
     const onSubmit = async (data: SignupInput) => {
+        clearErrors()
         try {
             const result = await signup({ email: data.email, password: data.password })
             if (result && 'session' in result && result.session) {
@@ -36,6 +43,14 @@ export const SignupForm = () => {
                 return
             }
         } catch (err) {
+            if (err instanceof AuthServiceError && err.code === 'WEAK_PASSWORD') {
+                setError(
+                    'password',
+                    { type: 'server', message: err.message },
+                    { shouldFocus: true },
+                )
+                return
+            }
             if (err instanceof Error) setError('root', { message: err.message })
         }
     }
@@ -69,6 +84,7 @@ export const SignupForm = () => {
                 id="password"
                 label="Password"
                 autoComplete="new-password"
+                description={passwordRequirementsDescription}
                 error={errors.password?.message}
                 required
                 {...register('password')}

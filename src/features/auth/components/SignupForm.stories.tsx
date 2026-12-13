@@ -47,8 +47,8 @@ export const Pending: Story = {
     },
     play: async ({ canvas, userEvent }) => {
         await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
-        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123')
-        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123')
+        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123!')
+        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
         await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
         await expect(
             canvas.findByRole('button', { name: /creating account/i }),
@@ -74,11 +74,42 @@ export const ServerError: Story = {
     },
     play: async ({ canvas, userEvent }) => {
         await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
-        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123')
-        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123')
+        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123!')
+        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
         await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
         await expect(canvas.findByRole('alert')).resolves.toHaveTextContent(
             'An account with this email already exists.',
+        )
+    },
+}
+
+export const WeakPasswordServerError: Story = {
+    parameters: {
+        msw: {
+            handlers: [
+                http.post('*/auth/v1/signup*', () =>
+                    HttpResponse.json(
+                        {
+                            error_code: 'weak_password',
+                            msg: 'Password found in breach database',
+                            weak_password: {
+                                reasons: ['password_found_in_breach_database'],
+                                message: 'Password found in breach database',
+                            },
+                        },
+                        { status: 422 },
+                    ),
+                ),
+            ],
+        },
+    },
+    play: async ({ canvas, userEvent }) => {
+        await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
+        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123!')
+        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
+        await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
+        await expect(canvas.findByLabelText(/^Password/)).resolves.toHaveAccessibleDescription(
+            /this password does not meet the security requirements/i,
         )
     },
 }
@@ -89,8 +120,8 @@ export const SuccessFeedback: Story = {
     },
     play: async ({ canvas, userEvent }) => {
         await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
-        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123')
-        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123')
+        await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123!')
+        await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
         await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
         await expect(canvas.findByRole('status')).resolves.toHaveTextContent(
             'Please check your email to verify your account.',

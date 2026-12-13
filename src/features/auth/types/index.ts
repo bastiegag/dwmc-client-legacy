@@ -2,10 +2,20 @@ import type { Session, User } from '@supabase/supabase-js'
 
 export type { Session, User }
 
-export class AuthServiceError extends Error {
-    readonly code?: string
+export type AuthServiceErrorCode =
+    | 'INVALID_CREDENTIALS'
+    | 'EMAIL_IN_USE'
+    | 'RATE_LIMITED'
+    | 'RECOVERY_FAILED'
+    | 'RESET_FAILED'
+    | 'WEAK_PASSWORD'
+    | 'LOGOUT_FAILED'
+    | 'AUTH_FAILED'
 
-    constructor(message: string, code?: string) {
+export class AuthServiceError extends Error {
+    readonly code?: AuthServiceErrorCode
+
+    constructor(message: string, code?: AuthServiceErrorCode) {
         super(message)
         this.name = 'AuthServiceError'
         this.code = code

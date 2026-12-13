@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe'
 
 import { ResetPasswordForm } from '@/features/auth/components/ResetPasswordForm'
 import { useResetPassword } from '@/features/auth/hooks'
+import { AuthServiceError } from '@/features/auth/types'
 
 import { render, screen, waitFor } from '@/test/utils/render'
 
@@ -33,10 +34,19 @@ describe('ResetPasswordForm', () => {
         expect(screen.getByRole('button', { name: /update password/i })).toBeInTheDocument()
     })
 
+    it('shows password requirements before submission', () => {
+        render(<ResetPasswordForm />)
+        expect(
+            screen.getByText(
+                /use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a special character/i,
+            ),
+        ).toBeInTheDocument()
+    })
+
     it('shows a validation error when passwords do not match', async () => {
         const user = userEvent.setup()
         render(<ResetPasswordForm />)
-        await user.type(screen.getByLabelText(/^new password/i), 'Password123')
+        await user.type(screen.getByLabelText(/^new password/i), 'Password123!')
         await user.type(screen.getByLabelText(/confirm new password/i), 'Different123')
         await user.click(screen.getByRole('button', { name: /update password/i }))
         await waitFor(() => {
@@ -85,8 +95,39 @@ describe('ResetPasswordForm', () => {
         await waitFor(() => {
             const passwordInput = screen.getByLabelText(/^new password/i)
             expect(passwordInput).toHaveAttribute('aria-invalid', 'true')
-            expect(passwordInput).toHaveAttribute('aria-describedby', 'password-error')
+            expect(passwordInput).toHaveAttribute(
+                'aria-describedby',
+                'password-description password-error',
+            )
             expect(passwordInput).toHaveFocus()
         })
+    })
+
+    it('shows weak-password server errors on the password field and focuses it', async () => {
+        vi.mocked(useResetPassword).mockReturnValue({
+            resetPassword: vi
+                .fn()
+                .mockRejectedValue(
+                    new AuthServiceError(
+                        'This password does not meet the security requirements. Please choose a stronger password.',
+                        'WEAK_PASSWORD',
+                    ),
+                ),
+            isPending: false,
+            isSuccess: false,
+            error: null,
+        })
+        const user = userEvent.setup()
+        render(<ResetPasswordForm />)
+        await user.type(screen.getByLabelText(/^new password/i), 'NewPassword123!')
+        await user.type(screen.getByLabelText(/confirm new password/i), 'NewPassword123!')
+        await user.click(screen.getByRole('button', { name: /update password/i }))
+
+        const password = await screen.findByLabelText(/^new password/i)
+        expect(password).toHaveAttribute('aria-invalid', 'true')
+        expect(password).toHaveFocus()
+        expect(password).toHaveAccessibleDescription(
+            /this password does not meet the security requirements/i,
+        )
     })
 })

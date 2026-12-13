@@ -164,7 +164,10 @@ export const mockAuthenticatedSession = async (
     await page.route('**/auth/v1/logout*', (route) => route.fulfill({ status: 204, body: '' }))
 }
 
-export const mockPasswordRecoverySession = async (page: Page) => {
+export const mockPasswordRecoverySession = async (
+    page: Page,
+    { weakPassword = false }: { weakPassword?: boolean } = {},
+) => {
     await page.route('**/auth/v1/token*', (route) =>
         route.fulfill({
             status: 200,
@@ -174,11 +177,24 @@ export const mockPasswordRecoverySession = async (page: Page) => {
     )
     await page.route('**/auth/v1/user*', (route) =>
         route.request().method() === 'PUT'
-            ? route.fulfill({
-                  status: 200,
-                  contentType: 'application/json',
-                  body: JSON.stringify(MOCK_SESSION.user),
-              })
+            ? weakPassword
+                ? route.fulfill({
+                      status: 422,
+                      contentType: 'application/json',
+                      body: JSON.stringify({
+                          error_code: 'weak_password',
+                          msg: 'Password found in breach database',
+                          weak_password: {
+                              reasons: ['password_found_in_breach_database'],
+                              message: 'Password found in breach database',
+                          },
+                      }),
+                  })
+                : route.fulfill({
+                      status: 200,
+                      contentType: 'application/json',
+                      body: JSON.stringify(MOCK_SESSION.user),
+                  })
             : route.fulfill({
                   status: 200,
                   contentType: 'application/json',

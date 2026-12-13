@@ -6,7 +6,12 @@ import { FormError, PasswordField } from '@/components/form'
 import { Alert, AppLink, Button } from '@/components/ui'
 
 import { useResetPassword } from '@/features/auth/hooks'
-import { type ResetPasswordInput, resetPasswordSchema } from '@/features/auth/schemas'
+import {
+    passwordRequirementsDescription,
+    type ResetPasswordInput,
+    resetPasswordSchema,
+} from '@/features/auth/schemas'
+import { AuthServiceError } from '@/features/auth/types'
 
 export const ResetPasswordForm = () => {
     const { resetPassword, isPending, isSuccess } = useResetPassword()
@@ -20,6 +25,7 @@ export const ResetPasswordForm = () => {
         register,
         handleSubmit,
         formState: { errors },
+        clearErrors,
         setError,
     } = useForm<ResetPasswordInput>({
         resolver: zodResolver(resetPasswordSchema),
@@ -27,9 +33,18 @@ export const ResetPasswordForm = () => {
     })
 
     const onSubmit = async (data: ResetPasswordInput) => {
+        clearErrors()
         try {
             await resetPassword(data.password)
         } catch (err) {
+            if (err instanceof AuthServiceError && err.code === 'WEAK_PASSWORD') {
+                setError(
+                    'password',
+                    { type: 'server', message: err.message },
+                    { shouldFocus: true },
+                )
+                return
+            }
             if (err instanceof Error) setError('root', { message: err.message })
         }
     }
@@ -58,6 +73,7 @@ export const ResetPasswordForm = () => {
                 id="password"
                 label="New Password"
                 autoComplete="new-password"
+                description={passwordRequirementsDescription}
                 error={errors.password?.message}
                 required
                 {...register('password')}

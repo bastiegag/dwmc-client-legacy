@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe'
 
 import { SignupForm } from '@/features/auth/components/SignupForm'
 import { useSignup } from '@/features/auth/hooks'
+import { AuthServiceError } from '@/features/auth/types'
 
 import { render, screen, waitFor } from '@/test/utils/render'
 
@@ -39,11 +40,41 @@ describe('SignupForm', () => {
         expect(screen.getByRole('link', { name: /sign in/i })).toBeInTheDocument()
     })
 
-    it('shows a validation error when passwords do not match', async () => {
+    it('shows password requirements before submission', () => {
+        render(<SignupForm />)
+        expect(
+            screen.getByText(
+                /use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a special character/i,
+            ),
+        ).toBeInTheDocument()
+    })
+
+    it('rejects a password without a special character before calling auth', async () => {
+        const signup = vi.fn()
+        vi.mocked(useSignup).mockReturnValue({
+            signup,
+            isPending: false,
+            isSuccess: false,
+            error: null,
+        })
         const user = userEvent.setup()
         render(<SignupForm />)
         await user.type(screen.getByLabelText(/email/i), 'new@example.com')
         await user.type(screen.getByLabelText(/^password/i), 'Password123')
+        await user.type(screen.getByLabelText(/confirm password/i), 'Password123')
+        await user.click(screen.getByRole('button', { name: /create account/i }))
+
+        expect(
+            await screen.findByText(/password must contain at least one special character/i),
+        ).toBeInTheDocument()
+        expect(signup).not.toHaveBeenCalled()
+    })
+
+    it('shows a validation error when passwords do not match', async () => {
+        const user = userEvent.setup()
+        render(<SignupForm />)
+        await user.type(screen.getByLabelText(/email/i), 'new@example.com')
+        await user.type(screen.getByLabelText(/^password/i), 'Password123!')
         await user.type(screen.getByLabelText(/confirm password/i), 'Different123')
         await user.click(screen.getByRole('button', { name: /create account/i }))
         await waitFor(() => {
@@ -72,8 +103,8 @@ describe('SignupForm', () => {
         const user = userEvent.setup()
         render(<SignupForm />)
         await user.type(screen.getByLabelText(/email/i), 'new@example.com')
-        await user.type(screen.getByLabelText(/^password/i), 'Password123')
-        await user.type(screen.getByLabelText(/confirm password/i), 'Password123')
+        await user.type(screen.getByLabelText(/^password/i), 'Password123!')
+        await user.type(screen.getByLabelText(/confirm password/i), 'Password123!')
         await user.click(screen.getByRole('button', { name: /create account/i }))
         await waitFor(() => expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument())
     })
@@ -122,13 +153,42 @@ describe('SignupForm', () => {
         const user = userEvent.setup()
         render(<SignupForm />)
         await user.type(screen.getByLabelText(/email/i), 'existing@example.com')
-        await user.type(screen.getByLabelText(/^password/i), 'Password123')
-        await user.type(screen.getByLabelText(/confirm password/i), 'Password123')
+        await user.type(screen.getByLabelText(/^password/i), 'Password123!')
+        await user.type(screen.getByLabelText(/confirm password/i), 'Password123!')
         await user.click(screen.getByRole('button', { name: /create account/i }))
         await waitFor(() => {
             const alert = screen.getByRole('alert')
             expect(alert).toBeInTheDocument()
             expect(alert).toHaveTextContent(/user already registered/i)
         })
+    })
+
+    it('shows weak-password server errors on the password field and focuses it', async () => {
+        vi.mocked(useSignup).mockReturnValue({
+            signup: vi
+                .fn()
+                .mockRejectedValue(
+                    new AuthServiceError(
+                        'This password does not meet the security requirements. Please choose a stronger password.',
+                        'WEAK_PASSWORD',
+                    ),
+                ),
+            isPending: false,
+            isSuccess: false,
+            error: null,
+        })
+        const user = userEvent.setup()
+        render(<SignupForm />)
+        await user.type(screen.getByLabelText(/email/i), 'new@example.com')
+        await user.type(screen.getByLabelText(/^password/i), 'Password123!')
+        await user.type(screen.getByLabelText(/confirm password/i), 'Password123!')
+        await user.click(screen.getByRole('button', { name: /create account/i }))
+
+        const password = await screen.findByLabelText(/^password/i)
+        expect(password).toHaveAttribute('aria-invalid', 'true')
+        expect(password).toHaveFocus()
+        expect(password).toHaveAccessibleDescription(
+            /this password does not meet the security requirements/i,
+        )
     })
 })

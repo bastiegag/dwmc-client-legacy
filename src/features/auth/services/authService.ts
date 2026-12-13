@@ -35,6 +35,13 @@ const toAuthServiceError = (error: unknown, operation: AuthOperation): AuthServi
         return new AuthServiceError('An account with this email already exists.', 'EMAIL_IN_USE')
     }
 
+    if ((operation === 'signup' || operation === 'reset') && code === 'weak_password') {
+        return new AuthServiceError(
+            'This password does not meet the security requirements. Please choose a stronger password.',
+            'WEAK_PASSWORD',
+        )
+    }
+
     if (code === 'over_request_rate_limit' || text.includes('rate limit')) {
         return new AuthServiceError(
             'Too many attempts. Please wait a moment and try again.',

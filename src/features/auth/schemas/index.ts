@@ -5,6 +5,8 @@ const emailSchema = z
     .min(1, 'Email is required')
     .email('Please enter a valid email address')
 
+const passwordSpecialCharacters = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`\'"\\'
+
 const passwordSchema = z
     .string()
     .min(8, 'Password must be at least 8 characters')
@@ -12,6 +14,14 @@ const passwordSchema = z
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
     .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
     .regex(/[0-9]/, 'Password must contain at least one number')
+    .refine(
+        (password) =>
+            [...password].some((character) => passwordSpecialCharacters.includes(character)),
+        'Password must contain at least one special character.',
+    )
+
+export const passwordRequirementsDescription =
+    'Use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a special character.'
 
 const passwordConfirmationFields = {
     password: passwordSchema,

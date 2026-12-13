@@ -33,6 +33,22 @@ Supabase is used for Auth only. All `VITE_*` values are browser-visible;
 database credentials, service-role keys, and deployment secrets never belong in
 this repository.
 
+### Password policy
+
+Signup and password-reset forms share the frontend password policy: 8–72
+characters, at least one uppercase letter, one lowercase letter, one number,
+and one supported ASCII special character. Whitespace does not satisfy the
+special-character requirement. Login intentionally validates only that a
+password is present so existing users are not prevented from signing in.
+
+The Supabase Auth password policy must remain aligned with this shared schema.
+The remote project configuration could not be queried from the local workspace;
+the special-character requirement is confirmed by the reported
+`weak_password` response, while the existing length and character-class rules
+are preserved here. Provider `weak_password` responses are normalized to the
+stable `WEAK_PASSWORD` application error code without exposing provider
+messages.
+
 ## Conventions
 
 - Use PascalCase filenames for application React components.
