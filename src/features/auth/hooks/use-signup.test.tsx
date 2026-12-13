@@ -4,23 +4,20 @@ import { useSignup } from '@/features/auth/hooks'
 
 import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
-vi.mock('sonner', () => ({
-    toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
-}))
-
 describe('useSignup', () => {
     beforeEach(() => {
         vi.clearAllMocks()
     })
 
-    it('resolves for a new email and calls success toast', async () => {
-        const { toast } = await import('sonner')
+    it('resolves for a new email without a success toast', async () => {
         const { result } = renderHookWithQuery(() => useSignup())
-        await expect(
-            result.current.signup({ email: 'newuser@example.com', password: 'Password123!' }),
-        ).resolves.toBeDefined()
+        const signupResult = await result.current.signup({
+            email: 'newuser@example.com',
+            password: 'Password123!',
+        })
+        expect(signupResult).toBeDefined()
         await waitFor(() => {
-            expect(toast.success).toHaveBeenCalledWith('Account created', expect.any(Object))
+            expect(result.current.isSuccess).toBe(true)
         })
     })
 

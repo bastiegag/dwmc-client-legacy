@@ -6,7 +6,7 @@ import { SignupForm } from '@/features/auth/components/SignupForm'
 import { useSignup } from '@/features/auth/hooks'
 import { AuthServiceError } from '@/features/auth/types'
 
-import { render, screen, waitFor } from '@/test/utils/render'
+import { MonthLocationProbe, render, screen, waitFor } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks', () => ({
     useSignup: vi.fn(),
@@ -82,7 +82,7 @@ describe('SignupForm', () => {
         })
     })
 
-    it('shows a success alert when isSuccess is true', () => {
+    it('shows focused email-verification success feedback with a login link', () => {
         vi.mocked(useSignup).mockReturnValue({
             signup: vi.fn().mockResolvedValue(undefined),
             isPending: false,
@@ -90,7 +90,15 @@ describe('SignupForm', () => {
             error: null,
         })
         render(<SignupForm />)
-        expect(screen.getByText(/account created/i)).toBeInTheDocument()
+        expect(screen.getByRole('status')).toHaveFocus()
+        expect(
+            screen.getByText(/please check your email to verify your account before signing in/i),
+        ).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /create account/i })).not.toBeInTheDocument()
+        expect(screen.getByRole('link', { name: /back to sign in/i })).toHaveAttribute(
+            'href',
+            '/login',
+        )
     })
 
     it('redirects to the dashboard when signup returns an authenticated session', async () => {
@@ -101,12 +109,20 @@ describe('SignupForm', () => {
             error: null,
         })
         const user = userEvent.setup()
-        render(<SignupForm />)
+        render(
+            <>
+                <SignupForm />
+                <MonthLocationProbe />
+            </>,
+        )
         await user.type(screen.getByLabelText(/email/i), 'new@example.com')
         await user.type(screen.getByLabelText(/^password/i), 'Password123!')
         await user.type(screen.getByLabelText(/confirm password/i), 'Password123!')
         await user.click(screen.getByRole('button', { name: /create account/i }))
-        await waitFor(() => expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument())
+        await waitFor(() => {
+            expect(screen.getByTestId('location-probe')).toHaveTextContent('/dashboard')
+        })
+        expect(screen.queryByText(/verify your account before signing in/i)).not.toBeInTheDocument()
     })
 
     it('shows loading text when isPending is true', async () => {

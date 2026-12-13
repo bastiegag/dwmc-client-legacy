@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { mockAuthenticatedSession } from './auth-fixtures'
+
 test.describe('Signup page', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('/signup')
@@ -98,7 +100,47 @@ test.describe('Signup page', () => {
         await page.locator('input[name="confirmPassword"]').fill('Password123!')
         await page.getByRole('button', { name: /create account/i }).click()
 
-        await expect(page.getByText(/please check your email to verify/i)).toBeVisible()
+        await expect(page.getByRole('status')).toHaveText(
+            'Account created! Please check your email to verify your account before signing in.',
+        )
+        await expect(page.getByRole('link', { name: /back to sign in/i })).toHaveAttribute(
+            'href',
+            '/login',
+        )
+        await expect(page.getByText(/account created/i)).toHaveCount(1)
+        await expect(page.getByRole('link', { name: /back to sign in/i })).toBeVisible()
+        await page.getByRole('link', { name: /back to sign in/i }).click()
+        await expect(page).toHaveURL('/login')
+    })
+
+    test('redirects authenticated signup responses to the dashboard', async ({ page }) => {
+        await mockAuthenticatedSession(page)
+        await page.route(/\/auth\/v1\/signup/, (route) =>
+            route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    access_token: 'mock-access-token',
+                    refresh_token: 'mock-refresh-token',
+                    token_type: 'bearer',
+                    expires_in: 3600,
+                    user: {
+                        id: 'new-user-id',
+                        email: 'new@example.com',
+                        aud: 'authenticated',
+                        created_at: new Date().toISOString(),
+                    },
+                }),
+            }),
+        )
+
+        await page.getByLabel('Email').fill('new@example.com')
+        await page.locator('input[name="password"]').fill('Password123!')
+        await page.locator('input[name="confirmPassword"]').fill('Password123!')
+        await page.getByRole('button', { name: /create account/i }).click()
+
+        await expect(page).toHaveURL('/dashboard')
+        await expect(page.getByText(/verify your account before signing in/i)).not.toBeVisible()
     })
 
     test('"Sign in" link navigates to /login', async ({ page }) => {

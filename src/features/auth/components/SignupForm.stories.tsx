@@ -124,7 +124,10 @@ export const SuccessFeedback: Story = {
         await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
         await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
         await expect(canvas.findByRole('status')).resolves.toHaveTextContent(
-            'Please check your email to verify your account.',
+            'Please check your email to verify your account before signing in.',
         )
+        await expect(
+            canvas.findByRole('link', { name: 'Back to sign in' }),
+        ).resolves.toHaveAttribute('href', '/login')
     },
 }

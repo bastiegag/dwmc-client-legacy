@@ -57,13 +57,18 @@ export const SignupForm = () => {
 
     if (isSuccess) {
         return (
-            <Alert
-                ref={successRef}
-                role="status"
-                tabIndex={-1}
-                variant="success"
-                description="Account created! Please check your email to verify your account."
-            />
+            <div className="space-y-4">
+                <Alert
+                    ref={successRef}
+                    role="status"
+                    tabIndex={-1}
+                    variant="success"
+                    description="Account created! Please check your email to verify your account before signing in."
+                />
+                <p className="text-center text-sm">
+                    <AppLink to="/login">Back to sign in</AppLink>
+                </p>
+            </div>
         )
     }
 
