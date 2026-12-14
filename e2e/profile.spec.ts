@@ -48,7 +48,8 @@ test.describe('Profile', () => {
         expect(patchCount).toBe(1)
 
         releaseResponse()
-        await expect(page.getByRole('status')).toContainText('Profile saved.')
+        await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible()
+        await expect(page.getByText('Profile saved.', { exact: true })).toHaveCount(1)
         await expect(page.getByLabel('Display name')).toHaveValue('Grace')
     })
 
@@ -158,6 +159,6 @@ test.describe('Profile', () => {
 
         await expect(page.getByRole('alert')).toContainText('Profile could not be saved.')
         await expect(page.getByLabel('Display name')).toHaveValue('Countess')
-        await expect(page.getByText('Profile saved.')).not.toBeVisible()
+        await expect(page.getByText('Profile saved.', { exact: true })).toHaveCount(0)
     })
 })

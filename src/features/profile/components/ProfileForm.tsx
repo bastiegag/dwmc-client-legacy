@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
+import { toast } from 'sonner'
+
 import { FormError, SelectField, TextField } from '@/components/form'
 import { Button } from '@/components/ui'
 
@@ -31,7 +33,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
         control,
         handleSubmit,
         reset,
-        formState: { errors, isDirty, dirtyFields, isSubmitting },
+        formState: { errors, dirtyFields, isSubmitting },
     } = useForm<ProfileFormValues>({
         resolver: zodResolver(profileFormSchema),
         mode: 'onBlur',
@@ -69,6 +71,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                 preferredCurrency: values.preferredCurrency,
             })
             reset(getProfileFormValues(updatedProfile))
+            toast.success('Profile saved.')
         } catch {
             // React Query stores the mutation error and the form renders it below.
         }
@@ -168,11 +171,6 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
                         : undefined
                 }
             />
-            {updateProfile.isSuccess && !isFormBusy && !isDirty && (
-                <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-                    Profile saved.
-                </p>
-            )}
         </form>
     )
 }

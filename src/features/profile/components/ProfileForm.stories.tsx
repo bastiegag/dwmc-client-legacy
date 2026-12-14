@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { delay, http, HttpResponse } from 'msw'
-import { expect } from 'storybook/test'
+import { expect, within } from 'storybook/test'
 
 import type { UserProfile } from '@/features/profile/types/profile.types'
 
@@ -97,9 +97,11 @@ export const SuccessFeedback: Story = {
         await userEvent.clear(canvas.getByLabelText('Display name'))
         await userEvent.type(canvas.getByLabelText('Display name'), 'Grace')
         await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }))
-        await expect(canvas.findByRole('status', {}, { timeout: 5000 })).resolves.toHaveTextContent(
-            'Profile saved.',
-        )
+        const body = within(document.body)
+        await expect(
+            body.findByText('Profile saved.', { exact: true }, { timeout: 5000 }),
+        ).resolves.toBeVisible()
+        await expect(body.getAllByText('Profile saved.', { exact: true })).toHaveLength(1)
     },
 }
 

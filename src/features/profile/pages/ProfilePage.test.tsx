@@ -13,6 +13,13 @@ vi.mock('@/features/auth', () => ({
     useAuth: () => ({ user: { email: 'ada@example.com' } }),
 }))
 
+vi.mock('sonner', () => ({
+    toast: Object.assign(vi.fn(), {
+        success: vi.fn(),
+        error: vi.fn(),
+    }),
+}))
+
 const API_URL = 'http://localhost:8787'
 
 const profile = {
@@ -43,6 +50,7 @@ const renderPage = (queryClient = createQueryClient()) => ({
 describe('ProfilePage', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', API_URL)
+        vi.clearAllMocks()
     })
 
     afterEach(() => {
@@ -145,7 +153,9 @@ describe('ProfilePage', () => {
         await user.type(screen.getByLabelText('Display name'), 'Grace Hopper')
         await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1))
+        expect(toast.success).toHaveBeenCalledWith('Profile saved.')
         finishRefetch()
         await staleRefetch
 

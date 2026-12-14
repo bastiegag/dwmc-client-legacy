@@ -8,6 +8,13 @@ import { render } from '@/test/utils/render'
 
 import { ProfileForm } from './ProfileForm'
 
+vi.mock('sonner', () => ({
+    toast: Object.assign(vi.fn(), {
+        success: vi.fn(),
+        error: vi.fn(),
+    }),
+}))
+
 const profile = {
     id: 'profile-1',
     authUserId: 'mock-user-id',
@@ -22,6 +29,7 @@ const profile = {
 describe('ProfileForm', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', 'http://localhost:8787')
+        vi.clearAllMocks()
     })
 
     afterEach(() => {
@@ -38,6 +46,17 @@ describe('ProfileForm', () => {
         )
         expect(screen.getByText(/does not convert stored financial amounts/i)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+    })
+
+    it('does not show a success toast on refresh or remount', async () => {
+        const { toast } = await import('sonner')
+        const { rerender, unmount } = render(<ProfileForm profile={profile} />)
+
+        rerender(<ProfileForm profile={{ ...profile, displayName: 'Grace' }} />)
+        unmount()
+        render(<ProfileForm profile={profile} />)
+
+        expect(toast.success).not.toHaveBeenCalled()
     })
 
     it('validates field length and submits the editable payload', async () => {
@@ -141,11 +160,13 @@ describe('ProfileForm', () => {
 
         await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile saved.'))
+        expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument()
         expect(attempts).toBe(2)
     })
 
-    it('announces success only after the profile mutation succeeds', async () => {
+    it('shows exactly one success toast after the profile mutation succeeds', async () => {
         const user = userEvent.setup()
         server.use(
             http.patch('http://localhost:8787/profile', async ({ request }) => {
@@ -161,7 +182,10 @@ describe('ProfileForm', () => {
         await user.type(screen.getByLabelText('Display name'), 'Grace')
         await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1))
+        expect(toast.success).toHaveBeenCalledWith('Profile saved.')
+        expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument()
         expect(screen.getByLabelText('Display name')).toHaveValue('Grace Hopper')
     })
 
@@ -267,7 +291,9 @@ describe('ProfileForm', () => {
             finishSave()
         }
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile saved.'))
+        expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument()
         expect(screen.getByLabelText('First name')).toHaveValue('Grace')
         expect(screen.getByLabelText('Last name')).toHaveValue('Confirmed')
         expect(screen.getByLabelText('Display name')).toHaveValue('Grace Hopper')
@@ -313,7 +339,9 @@ describe('ProfileForm', () => {
             releaseResponse()
         }
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile saved.'))
+        expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument()
         expect(patchRequestCount).toBe(1)
     })
 
