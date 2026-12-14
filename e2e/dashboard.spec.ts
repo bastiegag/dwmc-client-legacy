@@ -229,10 +229,9 @@ test('shows a current financial overview consistent with Accounts and Transactio
     await expect(dashboardAccountsList.getByText('Credit card')).toBeVisible()
     await expect(dashboardAccountsList.getByText('Reserve')).toBeVisible()
     await expect(page.getByText('Default')).toBeVisible()
-    await expect(page.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
-        'aria-valuetext',
-        '90% used.',
-    )
+    const budgetProgress = page.getByRole('progressbar', { name: 'Overall budget usage' })
+    await expect(budgetProgress).toHaveAttribute('aria-valuetext', '90% used.')
+    await expect(budgetProgress).toHaveText('90%')
     await expect(page.getByText('60%')).toBeVisible()
     await expect(page.getByText('-50.1%')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Top expense categories' })).toHaveCount(0)

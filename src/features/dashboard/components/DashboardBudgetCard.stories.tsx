@@ -40,6 +40,34 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const ZeroUsage: Story = {
+    args: {
+        budgets: [
+            createBudget({
+                amount: 400,
+                spent: 0,
+                remaining: 400,
+                progress: 0,
+                isOverBudget: false,
+            }),
+        ],
+    },
+}
+
+export const Complete: Story = {
+    args: {
+        budgets: [
+            createBudget({
+                amount: 400,
+                spent: 400,
+                remaining: 0,
+                progress: 100,
+                isOverBudget: false,
+            }),
+        ],
+    },
+}
+
 export const Overspending: Story = {
     args: {
         budgets: [
@@ -69,6 +97,21 @@ export const ZeroPlanned: Story = {
 }
 
 export const NoBudgets: Story = { args: { budgets: [] } }
+
+export const LargeAmounts: Story = {
+    args: {
+        budgets: [
+            createBudget({
+                amount: 123456789.99,
+                spent: 98765432.1,
+                remaining: 24691357.89,
+                progress: 80,
+                isOverBudget: false,
+            }),
+        ],
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
 
 export const Loading: Story = {
     args: { budgets: undefined, isLoading: true },

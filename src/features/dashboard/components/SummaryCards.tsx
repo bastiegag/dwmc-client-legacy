@@ -34,7 +34,7 @@ export const SummaryCards = ({
             title="Financial summary"
             description="Current account balances are separate from this month's income and spending."
         >
-            <section aria-label="Current account balance" className="rounded-lg bg-muted p-4">
+            <section aria-label="Current account balance">
                 <dl>
                     <SummaryCard
                         label="Total current balance"
@@ -83,7 +83,7 @@ export const SummaryCards = ({
                     <>
                         <dl
                             aria-label="Monthly financial activity"
-                            className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-border p-3 sm:grid-cols-3"
+                            className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3"
                         >
                             <SummaryCard
                                 label="Income this month"

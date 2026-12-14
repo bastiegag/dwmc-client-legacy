@@ -53,17 +53,35 @@ describe('DashboardBudgetCard', () => {
         expect(screen.getByText('Total remaining').parentElement).toHaveTextContent(
             formatCurrency(-0.1).replace(/\u00a0/g, ' '),
         )
-        expect(screen.getByText('133.3%')).toBeInTheDocument()
-        expect(screen.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
-            'aria-valuenow',
-            '100',
-        )
-        expect(screen.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
+        const progress = screen.getByRole('progressbar', { name: 'Overall budget usage' })
+        expect(progress).toHaveTextContent('133.3%')
+        expect(progress).toHaveAttribute('aria-valuenow', '100')
+        expect(progress).toHaveAttribute(
             'aria-valuetext',
             '133.3% used. The visual progress is capped at 100%.',
         )
+        expect(screen.queryByText('Overall budget usage')).not.toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent('1 category is over budget')
         expect(screen.getByText('Groceries')).toBeInTheDocument()
+    })
+
+    it('shows actual partial usage inside the progress ring', () => {
+        renderCard({
+            budgets: [
+                createBudget({
+                    amount: 400,
+                    spent: 150,
+                    remaining: 250,
+                    progress: 37.5,
+                    isOverBudget: false,
+                }),
+            ],
+        })
+
+        const progress = screen.getByRole('progressbar', { name: 'Overall budget usage' })
+        expect(progress).toHaveTextContent('37.5%')
+        expect(progress).toHaveAttribute('aria-valuenow', '37.5')
+        expect(progress).toHaveAttribute('aria-valuetext', '37.5% used.')
     })
 
     it('handles a zero planned amount without inventing a percentage', () => {
@@ -78,12 +96,11 @@ describe('DashboardBudgetCard', () => {
             ],
         })
 
-        expect(screen.getByText('Percentage unavailable')).toBeInTheDocument()
-        expect(screen.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
-            'aria-valuenow',
-            '100',
-        )
-        expect(screen.getByRole('progressbar', { name: 'Overall budget usage' })).toHaveAttribute(
+        const progress = screen.getByRole('progressbar', { name: 'Overall budget usage' })
+        expect(screen.queryByText('Percentage unavailable')).not.toBeInTheDocument()
+        expect(progress).not.toHaveTextContent('%')
+        expect(progress).toHaveAttribute('aria-valuenow', '100')
+        expect(progress).toHaveAttribute(
             'aria-valuetext',
             `Percentage unavailable because total planned spending is zero. ${formatCurrency(25)} spent.`,
         )

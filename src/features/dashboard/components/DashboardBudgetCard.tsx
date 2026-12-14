@@ -81,43 +81,39 @@ export const DashboardBudgetCard = ({
 
             {summary && budgets && budgets.length > 0 ? (
                 <div className="space-y-4">
-                    <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-                        <BudgetMetric label="Total planned" value={summary.totalPlanned} />
-                        <BudgetMetric label="Total spent" value={summary.totalSpent} />
-                        <div className="col-span-2 flex min-w-0 items-center justify-between gap-3 rounded-lg bg-muted p-3 sm:col-span-1 sm:flex-col sm:items-center">
-                            <div className="min-w-0 text-left sm:text-center">
-                                <p className="text-xs font-medium uppercase tracking-wide text-foreground">
-                                    Total remaining
-                                </p>
-                                <p
-                                    className={`mt-1 break-all text-lg font-semibold tabular-nums ${summary.totalRemaining < 0 ? 'text-destructive-border' : ''}`}
-                                >
-                                    {formatCurrency(summary.totalRemaining)}
-                                </p>
-                            </div>
-                            <CircularProgress
-                                value={summary.visualProgress}
-                                color={summary.isOverallOverBudget ? 'destructive' : 'primary'}
-                                size="md"
-                                aria-label="Overall budget usage"
-                                aria-valuetext={
-                                    summary.usagePercent === null
-                                        ? summary.totalSpent > 0
-                                            ? `Percentage unavailable because total planned spending is zero. ${formatCurrency(summary.totalSpent)} spent.`
-                                            : 'No planned spending.'
-                                        : `${percentageFormatter.format(summary.usagePercent)}% used.${summary.usagePercent > 100 ? ' The visual progress is capped at 100%.' : ''}`
-                                }
-                            />
+                    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+                        <CircularProgress
+                            value={summary.visualProgress}
+                            color={summary.isOverallOverBudget ? 'destructive' : 'primary'}
+                            size="md"
+                            aria-label="Overall budget usage"
+                            aria-valuetext={
+                                summary.usagePercent === null
+                                    ? summary.totalSpent > 0
+                                        ? `Percentage unavailable because total planned spending is zero. ${formatCurrency(summary.totalSpent)} spent.`
+                                        : 'No planned spending.'
+                                    : `${percentageFormatter.format(summary.usagePercent)}% used.${summary.usagePercent > 100 ? ' The visual progress is capped at 100%.' : ''}`
+                            }
+                        >
+                            {summary.usagePercent === null
+                                ? null
+                                : `${percentageFormatter.format(summary.usagePercent)}%`}
+                        </CircularProgress>
+                        <div className="min-w-0">
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                Total remaining
+                            </p>
+                            <p
+                                className={`mt-1 break-all text-2xl font-semibold tabular-nums ${summary.totalRemaining < 0 ? 'text-destructive-border' : ''}`}
+                            >
+                                {formatCurrency(summary.totalRemaining)}
+                            </p>
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                        <p className="font-medium">Overall budget usage</p>
-                        <p className="tabular-nums">
-                            {summary.usagePercent === null
-                                ? 'Percentage unavailable'
-                                : `${percentageFormatter.format(summary.usagePercent)}%`}
-                        </p>
+                    <div className="grid min-w-0 grid-cols-2 gap-4">
+                        <BudgetMetric label="Total planned" value={summary.totalPlanned} />
+                        <BudgetMetric label="Total spent" value={summary.totalSpent} />
                     </div>
 
                     {overBudgetNames.length > 0 ? (
@@ -145,7 +141,7 @@ type BudgetMetricProps = {
 }
 
 const BudgetMetric = ({ label, value }: BudgetMetricProps) => (
-    <div className="min-w-0 rounded-lg border border-border p-3">
+    <div className="min-w-0">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         <p className="mt-1 break-all text-lg font-semibold tabular-nums">{formatCurrency(value)}</p>
     </div>
