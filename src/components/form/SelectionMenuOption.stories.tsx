@@ -3,9 +3,9 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
+import { FinanceIcon } from '@/components/ui'
 import { RadioGroup } from '@/components/ui/forms/RadioGroup'
 
-import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectionMenuOption } from './SelectionMenuOption'
 
 const meta = {
@@ -50,14 +50,14 @@ export const WithLeadingBadge: Story = {
                     {...args}
                     value="checking"
                     selected={value === 'checking'}
-                    leading={<FinanceSelectionBadge icon="wallet" color="primary" />}
+                    leading={<FinanceIcon icon="wallet" color="primary" shape="rounded" />}
                 />
                 <SelectionMenuOption
                     value="savings"
                     selected={value === 'savings'}
                     onSameSelected={() => undefined}
                     onSelect={() => setValue('savings')}
-                    leading={<FinanceSelectionBadge icon="piggy-bank" color="success" />}
+                    leading={<FinanceIcon icon="piggy-bank" color="success" shape="rounded" />}
                 >
                     A longer savings account name that truncates correctly
                 </SelectionMenuOption>

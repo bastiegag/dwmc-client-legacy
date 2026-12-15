@@ -1,5 +1,4 @@
-import { FinanceSelectionBadge } from '@/components/form'
-import { Card, Progress } from '@/components/ui'
+import { Card, FinanceIcon, Progress } from '@/components/ui'
 
 import type { TransactionOverviewExpenseBreakdown } from '@/features/transactions/types/transaction.types'
 
@@ -33,11 +32,7 @@ export const TransactionExpenseBreakdown = ({ items }: Props) => (
                             key={item.categoryId ?? 'category-unavailable'}
                             className="flex min-w-0 items-start gap-3"
                         >
-                            <FinanceSelectionBadge
-                                icon={item.icon}
-                                color={sectionColor}
-                                size="option"
-                            />
+                            <FinanceIcon icon={item.icon} color={sectionColor} />
                             <div className="min-w-0 flex-1 space-y-2">
                                 <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
                                     <div className="min-w-0">

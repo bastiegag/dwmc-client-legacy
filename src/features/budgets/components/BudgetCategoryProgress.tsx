@@ -1,5 +1,4 @@
-import { FinanceSelectionBadge } from '@/components/form'
-import { CircularProgress } from '@/components/ui'
+import { CircularProgress, FinanceIcon } from '@/components/ui'
 
 import type { Budget } from '@/features/budgets/types/budget.types'
 import { calculateBudgetUsage } from '@/features/budgets/utils/budget-progress'
@@ -47,11 +46,7 @@ export const BudgetCategoryProgress = ({ budget, onSelect }: BudgetCategoryProgr
                     aria-label={`${budget.category.name} budget usage`}
                     aria-valuetext={usageDescription}
                 >
-                    <FinanceSelectionBadge
-                        icon={budget.category.icon}
-                        color={validSectionColor}
-                        size="progress"
-                    />
+                    <FinanceIcon icon={budget.category.icon} color={validSectionColor} size="md" />
                 </CircularProgress>
                 <span className="w-full min-w-0">
                     <span className="block break-words text-sm font-medium leading-5">

@@ -1,8 +1,9 @@
 import { type ComponentRef, type FocusEventHandler, forwardRef } from 'react'
 
+import { FinanceIcon } from '@/components/ui'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
 
-import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectField } from './SelectField'
 
 type CategorySelectionSection = Omit<SectionWithCategories, 'categories' | 'color'> & {
@@ -69,15 +70,9 @@ export const CategorySelectionField = forwardRef<
                             label: textValue,
                             textValue,
                             searchText: `${category.name} ${section.name}`,
-                            leading: (
-                                <FinanceSelectionBadge icon={category.icon} color={section.color} />
-                            ),
+                            leading: <FinanceIcon icon={category.icon} color={section.color} />,
                             selectedLeading: (
-                                <FinanceSelectionBadge
-                                    icon={category.icon}
-                                    color={section.color}
-                                    size="selected"
-                                />
+                                <FinanceIcon icon={category.icon} color={section.color} />
                             ),
                         }
                     }),

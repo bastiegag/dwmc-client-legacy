@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { FinanceSelectionBadge } from './FinanceSelectionBadge'
+import { FinanceIcon } from '@/components/ui'
+
 import { ResponsiveSelect } from './ResponsiveSelect'
 
 const options = [
@@ -61,19 +62,15 @@ export const RichOptionsWithSearch: Story = {
                 value: 'checking',
                 label: 'Everyday spending',
                 textValue: 'Everyday spending',
-                leading: <FinanceSelectionBadge icon="wallet" color="primary" />,
-                selectedLeading: (
-                    <FinanceSelectionBadge icon="wallet" color="primary" size="selected" />
-                ),
+                leading: <FinanceIcon icon="wallet" color="primary" shape="rounded" />,
+                selectedLeading: <FinanceIcon icon="wallet" color="primary" shape="rounded" />,
             },
             {
                 value: 'savings',
                 label: 'Savings',
                 textValue: 'Savings',
-                leading: <FinanceSelectionBadge icon="piggy-bank" color="success" />,
-                selectedLeading: (
-                    <FinanceSelectionBadge icon="piggy-bank" color="success" size="selected" />
-                ),
+                leading: <FinanceIcon icon="piggy-bank" color="success" shape="rounded" />,
+                selectedLeading: <FinanceIcon icon="piggy-bank" color="success" shape="rounded" />,
             },
         ],
     },
@@ -95,14 +92,8 @@ export const RichGroupedOptions: Story = {
                         label: 'Groceries',
                         textValue: 'Groceries',
                         searchText: 'Groceries Food',
-                        leading: <FinanceSelectionBadge icon="shopping-cart" color="warning" />,
-                        selectedLeading: (
-                            <FinanceSelectionBadge
-                                icon="shopping-cart"
-                                color="warning"
-                                size="selected"
-                            />
-                        ),
+                        leading: <FinanceIcon icon="shopping-cart" color="warning" />,
+                        selectedLeading: <FinanceIcon icon="shopping-cart" color="warning" />,
                     },
                 ],
             },

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Check } from 'lucide-react'
 
-import { FinanceSelectionBadge } from '@/components/form'
+import { FinanceIcon } from '@/components/ui'
 
 import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
 
@@ -96,7 +96,7 @@ export const FinanceSectionColors: Story = {
                     color={value}
                     aria-label={`${label} section progress`}
                 >
-                    <FinanceSelectionBadge icon="shopping-bag" color={value} size="progress" />
+                    <FinanceIcon icon="shopping-bag" color={value} />
                 </CircularProgress>
             ))}
         </div>
@@ -135,7 +135,7 @@ export const CompleteSizeVariants: Story = {
 
 export const CenteredIcon: Story = {
     args: {
-        children: <FinanceSelectionBadge icon="coffee" color="warning" size="progress" />,
+        children: <FinanceIcon icon="coffee" color="warning" />,
         'aria-label': 'Coffee spending progress',
     },
 }

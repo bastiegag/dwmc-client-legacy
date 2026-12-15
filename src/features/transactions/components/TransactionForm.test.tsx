@@ -341,7 +341,7 @@ describe('TransactionForm', () => {
 
         const accountTrigger = screen.getByRole('button', { name: 'Account: Checking' })
         expect(accountTrigger.querySelector('.lucide-wallet')).toBeInTheDocument()
-        expect(accountTrigger.querySelector('.rounded-full')).toHaveClass('bg-success')
+        expect(accountTrigger.querySelector('.rounded-xl')).toHaveClass('bg-success')
 
         const categoryTrigger = screen.getByRole('button', {
             name: `Category: ${category.name}`,

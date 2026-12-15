@@ -1,7 +1,6 @@
 import { PiggyBank } from 'lucide-react'
 
-import { FinanceSelectionBadge } from '@/components/form/FinanceSelectionBadge'
-import { AppLink, Badge, Card, EmptyState, Progress } from '@/components/ui'
+import { AppLink, Badge, Card, EmptyState, FinanceIcon, Progress } from '@/components/ui'
 
 import { type Account, calculateSavingsGoalProgress } from '@/features/accounts'
 
@@ -96,10 +95,11 @@ export const DashboardSavingsGoalsCard = ({
                                 key={account.id}
                                 className="flex min-w-0 items-start gap-3 border-b border-border/60 pb-4 last:border-0 last:pb-0"
                             >
-                                <FinanceSelectionBadge
+                                <FinanceIcon
                                     icon={account.icon}
                                     color={account.color}
-                                    size="progress"
+                                    shape="rounded"
+                                    size="md"
                                 />
                                 <div className="min-w-0 flex-1 space-y-3">
                                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">

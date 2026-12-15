@@ -1,8 +1,6 @@
 import { type AriaAttributes, type ComponentRef, forwardRef, useState } from 'react'
 
-import { Wallet } from 'lucide-react'
-
-import { IconPicker, type IconPickerProps } from '@/components/ui'
+import { FinanceIcon, IconPicker, type IconPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
 
 import { cn } from '@/lib/utils'
@@ -67,7 +65,6 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
         const selectedIcon = FINANCE_ICON_REGISTRY.find(
             (option) => option.value === pickerProps.value,
         )
-        const SelectedIcon = selectedIcon?.Component ?? Wallet
         const describedBy = getFieldDescribedBy(id, ariaDescribedBy, description, error)
         const invalid = error ? true : ariaInvalid
         const isInvalid = isAriaInvalid(invalid)
@@ -105,9 +102,11 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                                     data-invalid={isInvalid || undefined}
                                     data-required={required || undefined}
                                     leading={
-                                        <span className="grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground">
-                                            <SelectedIcon className="size-5" />
-                                        </span>
+                                        <FinanceIcon
+                                            icon={selectedIcon?.value}
+                                            shape="rounded"
+                                            size="md"
+                                        />
                                     }
                                 />
                             }

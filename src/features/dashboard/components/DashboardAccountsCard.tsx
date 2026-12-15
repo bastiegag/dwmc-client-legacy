@@ -1,8 +1,7 @@
 import { Wallet } from 'lucide-react'
 
 import { QueryState } from '@/components/feedback'
-import { FinanceSelectionBadge } from '@/components/form/FinanceSelectionBadge'
-import { Alert, AppLink, Badge, Card, EmptyState } from '@/components/ui'
+import { Alert, AppLink, Badge, Card, EmptyState, FinanceIcon } from '@/components/ui'
 
 import type { Account } from '@/features/accounts'
 
@@ -74,7 +73,11 @@ export const DashboardAccountsCard = ({
                             key={account.id}
                             className="flex min-w-0 items-center gap-3 border-b border-border/60 pb-3 last:border-0 last:pb-0"
                         >
-                            <FinanceSelectionBadge icon={account.icon} color={account.color} />
+                            <FinanceIcon
+                                icon={account.icon}
+                                color={account.color}
+                                shape="rounded"
+                            />
                             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                                 <span className="min-w-0 break-words text-sm font-medium">
                                     {account.name}

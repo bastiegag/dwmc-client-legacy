@@ -1,5 +1,5 @@
-import { FinanceSelectionBadge, FormField, SelectField } from '@/components/form'
-import { Input } from '@/components/ui'
+import { FormField, SelectField } from '@/components/form'
+import { FinanceIcon, Input } from '@/components/ui'
 
 import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
@@ -74,13 +74,17 @@ export const TransactionFilters = ({
                             label: textValue,
                             textValue,
                             leading: (
-                                <FinanceSelectionBadge icon={account.icon} color={account.color} />
-                            ),
-                            selectedLeading: (
-                                <FinanceSelectionBadge
+                                <FinanceIcon
                                     icon={account.icon}
                                     color={account.color}
-                                    size="selected"
+                                    shape="rounded"
+                                />
+                            ),
+                            selectedLeading: (
+                                <FinanceIcon
+                                    icon={account.icon}
+                                    color={account.color}
+                                    shape="rounded"
                                 />
                             ),
                         }
@@ -108,16 +112,8 @@ export const TransactionFilters = ({
                         label: category.name,
                         textValue: category.name,
                         searchText: `${category.name} ${section.name}`,
-                        leading: (
-                            <FinanceSelectionBadge icon={category.icon} color={section.color} />
-                        ),
-                        selectedLeading: (
-                            <FinanceSelectionBadge
-                                icon={category.icon}
-                                color={section.color}
-                                size="selected"
-                            />
-                        ),
+                        leading: <FinanceIcon icon={category.icon} color={section.color} />,
+                        selectedLeading: <FinanceIcon icon={category.icon} color={section.color} />,
                     })),
                 }))}
             />

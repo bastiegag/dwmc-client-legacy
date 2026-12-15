@@ -20,7 +20,7 @@ describe('AccountCard', () => {
         expect(screen.getByRole('heading', { name: account.name })).toBeInTheDocument()
         expect(screen.queryByText('Default')).not.toBeInTheDocument()
         expect(container.querySelector('.lucide-wallet')).toBeInTheDocument()
-        const badge = container.querySelector('.rounded-2xl')
+        const badge = container.querySelector('.bg-success')
         expect(badge).toHaveClass(getSemanticColorClassName(account.color) ?? '')
         expect(badge).not.toHaveClass('rounded-full')
         expect(screen.getByText(/1\s*250,75/)).toBeInTheDocument()
@@ -151,9 +151,8 @@ describe('AccountCard', () => {
             </>,
         )
 
-        const iconBadges = container.querySelectorAll('.rounded-2xl')
-        expect(iconBadges[0]).toHaveClass('bg-success')
-        expect(iconBadges[1]).toHaveClass('bg-muted')
+        expect(container.querySelector('.bg-success')).toHaveClass('rounded-xl')
+        expect(container.querySelector('.bg-muted')).toHaveClass('rounded-xl')
         expect(container.querySelector('.lucide-wallet')).toBeInTheDocument()
     })
 

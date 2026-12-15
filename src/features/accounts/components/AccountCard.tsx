@@ -1,13 +1,9 @@
-import { Wallet } from 'lucide-react'
-
-import { Badge, Card, Progress } from '@/components/ui'
+import { Badge, Card, FinanceIcon, Progress } from '@/components/ui'
 
 import type { Account } from '@/features/accounts/types/account.types'
 import { calculateSavingsGoalProgress } from '@/features/accounts/utils/calculate-savings-goal-progress'
 
 import { formatCurrency } from '@/lib/format-currency'
-import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
 type AccountCardProps = {
     account: Account
@@ -15,13 +11,6 @@ type AccountCardProps = {
 }
 
 export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
-    const hasValidIcon = isFinanceIconName(account.icon)
-    const AccountIcon = hasValidIcon
-        ? (getFinanceIconOption(account.icon)?.Component ?? Wallet)
-        : Wallet
-    const hasValidColor = isSemanticColor(account.color)
-    const colorClassName = hasValidColor ? getSemanticColorClassName(account.color) : undefined
-
     const { currentBalance, goal } = account
     const savingsGoalProgress = calculateSavingsGoalProgress(currentBalance, goal)
     const savingsGoal = typeof goal === 'number' && Number.isFinite(goal) && goal > 0 ? goal : null
@@ -45,17 +34,7 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                             {formatCurrency(currentBalance)}
                         </p>
                     </div>
-                    <span
-                        className={`grid size-14 shrink-0 place-items-center rounded-2xl ${colorClassName ?? 'bg-muted text-foreground'}`}
-                        style={
-                            hasValidColor
-                                ? { color: `var(--${account.color}-foreground)` }
-                                : undefined
-                        }
-                        aria-hidden="true"
-                    >
-                        <AccountIcon className="size-6" />
-                    </span>
+                    <FinanceIcon icon={account.icon} color={account.color} shape="rounded" />
                 </div>
 
                 {savingsGoal !== null ? (
@@ -68,15 +47,8 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                         </div>
                         <Progress
                             value={savingsGoalProgress.visualProgress}
-                            color={hasValidColor ? account.color : 'primary'}
+                            color={account.color}
                             className="h-1.5"
-                            style={
-                                hasValidColor
-                                    ? {
-                                          backgroundColor: `color-mix(in srgb, var(--${account.color}) 15%, var(--background))`,
-                                      }
-                                    : undefined
-                            }
                             aria-label={`Progress toward savings goal for ${account.name}`}
                             aria-valuetext={progressText}
                         />

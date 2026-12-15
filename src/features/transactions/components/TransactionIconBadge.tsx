@@ -1,10 +1,8 @@
-import { ArrowLeftRight, Wallet } from 'lucide-react'
+import { ArrowLeftRight } from 'lucide-react'
+
+import { FinanceIcon } from '@/components/ui'
 
 import type { TransactionType } from '@/features/transactions/types/transaction.types'
-
-import { cn } from '@/lib/utils'
-import { getFinanceIconOption, isFinanceIconName } from '@/shared/finance-icons'
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
 
 type Props = {
     type: TransactionType
@@ -14,28 +12,15 @@ type Props = {
 }
 
 export const TransactionIconBadge = ({ type, categoryIcon, sectionColor, size = 'md' }: Props) => {
-    const categoryIconOption =
-        (type === 'INCOME' || type === 'EXPENSE') && isFinanceIconName(categoryIcon)
-            ? getFinanceIconOption(categoryIcon)
-            : undefined
-
-    const Icon = type === 'TRANSFER' ? ArrowLeftRight : (categoryIconOption?.Component ?? Wallet)
-    const color = categoryIconOption && isSemanticColor(sectionColor) ? sectionColor : null
-    const colorClassName = color ? getSemanticColorClassName(color) : undefined
+    const isTransfer = type === 'TRANSFER'
 
     return (
-        <span
-            role="img"
+        <FinanceIcon
+            icon={isTransfer ? undefined : categoryIcon}
+            color={isTransfer ? undefined : sectionColor}
+            size={size}
             aria-label={`${type.toLowerCase()} transaction`}
-            className={cn(
-                'grid shrink-0 place-items-center rounded-full',
-                size === 'sm' ? 'size-10' : 'size-9',
-                colorClassName ?? 'bg-muted',
-                !color && 'text-foreground',
-            )}
-            style={color ? { color: `var(--${color}-foreground)` } : undefined}
-        >
-            <Icon className="size-4" aria-hidden="true" />
-        </span>
+            fallbackIcon={isTransfer ? ArrowLeftRight : undefined}
+        />
     )
 }

@@ -16,7 +16,8 @@ export {
     DropdownMenuTrigger,
 } from './actions'
 export type { CardProps } from './data-display'
-export { Card } from './data-display'
+export type { FinanceIconProps, FinanceIconShape, FinanceIconSize } from './data-display'
+export { Card, FinanceIcon } from './data-display'
 export { Chart } from './data-display'
 export { Calendar } from './data-display'
 export {

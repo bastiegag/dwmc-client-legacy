@@ -253,9 +253,9 @@ test('manual balance edits use the account PATCH request', async ({ page }) => {
     await dialog.getByRole('button', { name: 'Save changes' }).click()
 
     await expect.poll(() => patchBody?.['currentBalance']).toBe(-25.75)
-    await expect(page.getByRole('heading', { name: 'Daily account' }).locator('..')).toContainText(
-        formatCurrency(-25.75),
-    )
+    await expect(
+        page.getByRole('heading', { name: 'Daily account' }).locator('../..'),
+    ).toContainText(formatCurrency(-25.75))
     expect(patchBody?.['currentBalance']).toBe(-25.75)
     expect(Object.keys(patchBody ?? {}).sort()).toEqual([
         'color',

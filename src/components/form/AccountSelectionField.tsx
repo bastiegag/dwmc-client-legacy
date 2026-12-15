@@ -1,8 +1,9 @@
 import { type ComponentRef, type FocusEventHandler, forwardRef, type ReactNode } from 'react'
 
+import { FinanceIcon } from '@/components/ui'
+
 import type { Account } from '@/features/accounts/types'
 
-import { FinanceSelectionBadge } from './FinanceSelectionBadge'
 import { SelectField } from './SelectField'
 
 type AccountSelectionOption = Pick<Account, 'id' | 'name'> & {
@@ -66,13 +67,11 @@ export const AccountSelectionField = forwardRef<
                     label: textValue,
                     textValue,
                     searchText: account.name,
-                    leading: <FinanceSelectionBadge icon={account.icon} color={account.color} />,
+                    leading: (
+                        <FinanceIcon icon={account.icon} color={account.color} shape="rounded" />
+                    ),
                     selectedLeading: (
-                        <FinanceSelectionBadge
-                            icon={account.icon}
-                            color={account.color}
-                            size="selected"
-                        />
+                        <FinanceIcon icon={account.icon} color={account.color} shape="rounded" />
                     ),
                 }
             })}

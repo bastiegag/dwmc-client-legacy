@@ -167,9 +167,9 @@ describe('TransactionFilters', () => {
         await user.click(accountTrigger)
         const accountOption = await screen.findByRole('option', { name: 'Checking' })
         expect(accountOption.querySelector('.lucide-wallet')).toBeInTheDocument()
-        expect(accountOption.querySelector('.rounded-full')).toHaveClass('bg-primary')
+        expect(accountOption.querySelector('.rounded-xl')).toHaveClass('bg-primary')
         expect(
-            screen.getByRole('option', { name: 'All accounts' }).querySelector('.rounded-full'),
+            screen.getByRole('option', { name: 'All accounts' }).querySelector('.rounded-xl'),
         ).not.toBeInTheDocument()
 
         await user.keyboard('{Escape}')
