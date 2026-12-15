@@ -243,7 +243,7 @@ test('shows a current financial overview consistent with Accounts and Transactio
             accounts: 1,
             budgets: 1,
             budgetSections: 0,
-            overview: 1,
+            overview: 4,
             history: 0,
         })
 
@@ -273,7 +273,7 @@ test('shows a current financial overview consistent with Accounts and Transactio
     await expect(
         overviewTotals.getByText('Net cash flow', { exact: true }).locator('..'),
     ).toContainText(/924,50/)
-    expect(requestCounts.overview).toBe(1)
+    expect(requestCounts.overview).toBe(4)
     expect(requestCounts.history).toBe(0)
 
     await page.getByTestId('desktop-sidebar').getByRole('link', { name: 'Dashboard' }).click()

@@ -10,6 +10,7 @@ import { DashboardAccountsCard } from '@/features/dashboard/components/Dashboard
 import { DashboardBudgetCard } from '@/features/dashboard/components/DashboardBudgetCard'
 import { DashboardCalendarCard } from '@/features/dashboard/components/DashboardCalendarCard'
 import { DashboardSavingsGoalsCard } from '@/features/dashboard/components/DashboardSavingsGoalsCard'
+import { DashboardSpendingTrendCard } from '@/features/dashboard/components/DashboardSpendingTrendCard'
 import RecentTransactionsCard from '@/features/dashboard/components/RecentTransactionsCard'
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
@@ -33,7 +34,7 @@ import {
 
 import { formatLocalDate, formatLocalizedDate } from '@/shared/date'
 import { getErrorMessage } from '@/shared/errors'
-import { getCurrentMonth, useCurrentMonth } from '@/shared/month'
+import { addMonths, getCurrentMonth, useCurrentMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 
 export const DashboardPage = () => {
@@ -48,6 +49,10 @@ export const DashboardPage = () => {
     const accountsQuery = useAccounts()
     const budgetsQuery = useBudgets({ month })
     const calendarOverviewQuery = useTransactionOverview({ month: calendarMonth })
+    const spendingOverviewQuery = useTransactionOverview({ month })
+    const previousMonthOverviewQuery = useTransactionOverview({ month: addMonths(month, -1) })
+    const twoMonthsAgoOverviewQuery = useTransactionOverview({ month: addMonths(month, -2) })
+    const threeMonthsAgoOverviewQuery = useTransactionOverview({ month: addMonths(month, -3) })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
     const isDialogOpen = dialogMode !== null
@@ -251,6 +256,48 @@ export const DashboardPage = () => {
                 />
 
                 <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <DashboardSpendingTrendCard
+                        month={month}
+                        currentOverview={spendingOverviewQuery.data}
+                        historicalOverviews={[
+                            previousMonthOverviewQuery.data,
+                            twoMonthsAgoOverviewQuery.data,
+                            threeMonthsAgoOverviewQuery.data,
+                        ]}
+                        isCurrentLoading={spendingOverviewQuery.isLoading}
+                        isCurrentError={spendingOverviewQuery.isError}
+                        isCurrentFetching={spendingOverviewQuery.isFetching}
+                        currentErrorMessage={
+                            spendingOverviewQuery.isError
+                                ? getErrorMessage(spendingOverviewQuery.error, '')
+                                : null
+                        }
+                        isHistoricalLoading={
+                            previousMonthOverviewQuery.isLoading ||
+                            twoMonthsAgoOverviewQuery.isLoading ||
+                            threeMonthsAgoOverviewQuery.isLoading
+                        }
+                        isHistoricalError={
+                            previousMonthOverviewQuery.isError ||
+                            twoMonthsAgoOverviewQuery.isError ||
+                            threeMonthsAgoOverviewQuery.isError
+                        }
+                        historicalErrorMessage={
+                            previousMonthOverviewQuery.error
+                                ? getErrorMessage(previousMonthOverviewQuery.error, '')
+                                : twoMonthsAgoOverviewQuery.error
+                                  ? getErrorMessage(twoMonthsAgoOverviewQuery.error, '')
+                                  : threeMonthsAgoOverviewQuery.error
+                                    ? getErrorMessage(threeMonthsAgoOverviewQuery.error, '')
+                                    : null
+                        }
+                        onRetryCurrent={() => void spendingOverviewQuery.refetch()}
+                        onRetryHistorical={() => {
+                            void previousMonthOverviewQuery.refetch()
+                            void twoMonthsAgoOverviewQuery.refetch()
+                            void threeMonthsAgoOverviewQuery.refetch()
+                        }}
+                    />
                     <DashboardCalendarCard
                         month={calendarMonth}
                         overview={calendarOverviewQuery.data}
