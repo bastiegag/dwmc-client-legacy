@@ -7,7 +7,7 @@ import { render, screen } from '@/test/utils/render'
 import { SectionCard } from './SectionCard'
 
 describe('SectionCard', () => {
-    it('renders the section and categories and edits from the pencil button', async () => {
+    it('renders the section and categories and edits from the section name button', async () => {
         const user = userEvent.setup()
         const section = createSectionWithCategories(
             [
@@ -31,7 +31,6 @@ describe('SectionCard', () => {
         expect(
             screen.getByRole('heading', { name: 'Food and household essentials' }),
         ).toBeInTheDocument()
-        expect(screen.getByText('2 categories')).toBeInTheDocument()
         expect(screen.getByText('Groceries')).toBeInTheDocument()
         expect(screen.getByText('Dining out')).toBeInTheDocument()
         expect(screen.queryByText('Default')).not.toBeInTheDocument()
@@ -39,7 +38,8 @@ describe('SectionCard', () => {
         const editButton = screen.getByRole('button', {
             name: 'Edit section Food and household essentials',
         })
-        expect(editButton).toHaveClass('min-h-11', 'min-w-11')
+        expect(editButton).toHaveClass('min-h-11', 'min-w-0', 'whitespace-normal')
+        expect(editButton.querySelector('.lucide-pencil')).toBeInTheDocument()
         await user.click(editButton)
         expect(onEditSection).toHaveBeenCalledWith(section)
         await user.click(

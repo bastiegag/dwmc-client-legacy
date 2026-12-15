@@ -8,6 +8,7 @@ export interface PageHeaderProps {
     id?: string
     className?: string
     actions?: ReactNode
+    actionsClassName?: string
     hideTitle?: boolean
 }
 
@@ -17,6 +18,7 @@ export const PageHeader = ({
     id,
     className,
     actions,
+    actionsClassName,
     hideTitle = false,
 }: PageHeaderProps) => {
     if (hideTitle && !actions) {
@@ -33,7 +35,9 @@ export const PageHeader = ({
                 <h1 id={id} className="sr-only">
                     {title}
                 </h1>
-                <div className="flex shrink-0 items-center gap-2">{actions}</div>
+                <div className={cn('flex shrink-0 items-center gap-2', actionsClassName)}>
+                    {actions}
+                </div>
             </div>
         )
     }
@@ -54,7 +58,11 @@ export const PageHeader = ({
                 {description && <p className="text-sm text-muted-foreground">{description}</p>}
             </div>
 
-            {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+            {actions && (
+                <div className={cn('flex shrink-0 items-center gap-2', actionsClassName)}>
+                    {actions}
+                </div>
+            )}
         </div>
     )
 }

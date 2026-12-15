@@ -4,8 +4,6 @@ import { Badge, Button, Card } from '@/components/ui'
 
 import type { SectionWithCategories } from '@/features/categories/types'
 
-import { getSemanticColorClassName, isSemanticColor } from '@/shared/semantic-colors'
-
 import { CategoryList } from './CategoryList'
 
 type SectionCardProps = {
@@ -21,44 +19,26 @@ export const SectionCard = ({
     onAddCategory,
     onEditCategory,
 }: SectionCardProps) => {
-    const colorClassName = isSemanticColor(section.color)
-        ? getSemanticColorClassName(section.color)
-        : undefined
-
     return (
         <Card className="min-w-0">
             <section aria-labelledby={`section-${section.id}-heading`} className="space-y-2">
-                <header className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-start gap-3">
-                        <span
-                            className={`mt-1.5 size-3 shrink-0 rounded-full border border-border ${colorClassName ?? 'bg-muted'}`}
-                            aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                            <h2
-                                id={`section-${section.id}-heading`}
-                                className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
-                            >
-                                <span className="break-words">{section.name}</span>
-                                {section.isSystem ? <Badge variant="outline">Default</Badge> : null}
-                            </h2>
-                            <p className="text-sm text-muted-foreground">
-                                {section.categories.length}{' '}
-                                {section.categories.length === 1 ? 'category' : 'categories'}
-                            </p>
-                        </div>
-                    </div>
-
-                    <Button
-                        type="button"
-                        variant="link"
-                        icon
-                        className="min-h-11 min-w-11 shrink-0"
-                        aria-label={`Edit section ${section.name}`}
-                        onClick={() => onEditSection(section)}
+                <header>
+                    <h2
+                        id={`section-${section.id}-heading`}
+                        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
                     >
-                        <Pencil aria-hidden="true" />
-                    </Button>
+                        <Button
+                            type="button"
+                            variant="link"
+                            className="min-h-11 min-w-0 max-w-full shrink whitespace-normal justify-start gap-1.5 rounded-md px-0 text-left hover:text-primary"
+                            aria-label={`Edit section ${section.name}`}
+                            onClick={() => onEditSection(section)}
+                        >
+                            <span className="min-w-0 break-words">{section.name}</span>
+                            <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
+                        </Button>
+                        {section.isSystem ? <Badge variant="outline">Default</Badge> : null}
+                    </h2>
                 </header>
                 <CategoryList
                     categories={section.categories}

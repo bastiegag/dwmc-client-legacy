@@ -18,7 +18,7 @@ export const CategoryList = ({ categories, sectionColor, onEditCategory }: Categ
     }
 
     return (
-        <ul className="divide-y divide-border/60" aria-label="Categories list">
+        <ul className="space-y-1" aria-label="Categories list">
             {categories.map((category) => (
                 <CategoryItem
                     key={category.id}

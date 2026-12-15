@@ -161,11 +161,12 @@ export const CategoriesPage = () => {
                 title="Categories"
                 description="Manage your categories and sections."
                 className="max-w-4xl"
+                actionsClassName="w-full sm:w-auto"
                 actions={
                     <Button
                         type="button"
                         variant="outlined"
-                        className="min-h-11"
+                        className="min-h-11 w-full sm:w-auto"
                         onClick={openCreateSection}
                     >
                         Add section
