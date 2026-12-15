@@ -22,11 +22,7 @@ export const DashboardSavingsGoalsCard = ({
 }: DashboardSavingsGoalsCardProps) => {
     if (!accounts) {
         return (
-            <Card
-                className="min-w-0"
-                title="Savings goals"
-                description="Progress uses current account balances."
-            >
+            <Card className="min-w-0" title="Savings goals">
                 {isLoading ? (
                     <p role="status" className="py-6 text-sm text-muted-foreground">
                         Savings goals will appear when account balances load.
@@ -59,11 +55,8 @@ export const DashboardSavingsGoalsCard = ({
     })
 
     return (
-        <Card
-            className="min-w-0"
-            title="Savings goals"
-            description="Progress uses current account balances, not monthly transfers."
-        >
+        <Card className="min-w-0" title="Savings goals">
+            <p className="sr-only">Progress is based on current account balances.</p>
             {savingsGoals.length === 0 ? (
                 <EmptyState
                     icon={PiggyBank}
@@ -91,10 +84,7 @@ export const DashboardSavingsGoalsCard = ({
                                 : `${percentageFormatter.format(percentage)}% of savings goal. ${percentage > 100 ? 'Goal exceeded. Visual progress is capped at 100%.' : percentage === 100 ? 'Goal complete.' : ''}`
 
                         return (
-                            <li
-                                key={account.id}
-                                className="flex min-w-0 items-start gap-3 border-b border-border/60 pb-4 last:border-0 last:pb-0"
-                            >
+                            <li key={account.id} className="flex min-w-0 items-start gap-3">
                                 <FinanceIcon
                                     icon={account.icon}
                                     color={account.color}
@@ -117,25 +107,26 @@ export const DashboardSavingsGoalsCard = ({
                                         </Badge>
                                     </div>
                                     <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                                        <dl className="grid min-w-0 flex-1 grid-cols-1 gap-1 text-xs sm:grid-cols-2">
-                                            <div className="min-w-0">
-                                                <dt className="text-muted-foreground">
-                                                    Current balance
-                                                </dt>
-                                                <dd
-                                                    className={`break-all font-medium tabular-nums ${account.currentBalance < 0 ? 'text-destructive-border' : ''}`}
-                                                >
-                                                    {formatCurrency(account.currentBalance)}
-                                                </dd>
-                                            </div>
-                                            <div className="min-w-0">
-                                                <dt className="text-muted-foreground">
-                                                    Goal amount
-                                                </dt>
-                                                <dd className="break-all font-medium tabular-nums">
-                                                    {formatCurrency(goal)}
-                                                </dd>
-                                            </div>
+                                        <dl
+                                            aria-label={`${account.name} savings goal amounts`}
+                                            className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm"
+                                        >
+                                            <dt className="sr-only">Current balance</dt>
+                                            <dd
+                                                className={`break-all font-medium tabular-nums ${account.currentBalance < 0 ? 'text-destructive-border' : ''}`}
+                                            >
+                                                {formatCurrency(account.currentBalance)}
+                                            </dd>
+                                            <span
+                                                aria-hidden="true"
+                                                className="text-muted-foreground"
+                                            >
+                                                /
+                                            </span>
+                                            <dt className="sr-only">Goal amount</dt>
+                                            <dd className="break-all font-medium tabular-nums">
+                                                {formatCurrency(goal)}
+                                            </dd>
                                         </dl>
                                         <p className="shrink-0 text-sm font-semibold tabular-nums">
                                             {percentage === null

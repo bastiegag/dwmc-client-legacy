@@ -29,11 +29,7 @@ export const SummaryCards = ({
     onRetrySummary,
 }: SummaryCardsProps) => {
     return (
-        <Card
-            className="min-w-0"
-            title="Financial summary"
-            description="Current account balances are separate from this month's income and spending."
-        >
+        <Card className="min-w-0" title="Financial summary">
             <section aria-label="Current account balance">
                 <dl>
                     <SummaryCard
@@ -50,9 +46,6 @@ export const SummaryCards = ({
                     <h3 id="dashboard-monthly-activity" className="text-sm font-semibold">
                         This month
                     </h3>
-                    <AppLink to={`/transactions?month=${month}`} className="text-sm">
-                        View transaction overview
-                    </AppLink>
                 </header>
 
                 {isSummaryError && summary ? (
@@ -80,26 +73,31 @@ export const SummaryCards = ({
                 />
 
                 {summary ? (
-                    <>
-                        <dl
-                            aria-label="Monthly financial activity"
-                            className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3"
-                        >
-                            <SummaryCard
-                                label="Income this month"
-                                value={summary.totals.incomeTotal}
-                            />
-                            <SummaryCard
-                                label="Expenses this month"
-                                value={summary.totals.expenseTotal}
-                            />
-                            <SummaryCard
-                                label="Net cash flow this month"
-                                value={summary.totals.netTotal}
-                            />
-                        </dl>
-                    </>
+                    <dl
+                        aria-label="Monthly financial activity"
+                        className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3"
+                    >
+                        <SummaryCard
+                            label="Income this month"
+                            value={summary.totals.incomeTotal}
+                            tone="success"
+                        />
+                        <SummaryCard
+                            label="Expenses this month"
+                            value={summary.totals.expenseTotal}
+                        />
+                        <SummaryCard
+                            label="Net cash flow this month"
+                            value={summary.totals.netTotal}
+                        />
+                    </dl>
                 ) : null}
+
+                <div className="text-right">
+                    <AppLink to={`/transactions?month=${month}`} className="text-sm">
+                        View transaction overview
+                    </AppLink>
+                </div>
             </section>
         </Card>
     )

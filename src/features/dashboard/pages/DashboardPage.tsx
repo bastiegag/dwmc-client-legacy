@@ -29,13 +29,14 @@ import {
     useUpdateTransaction,
 } from '@/features/transactions'
 
-import { formatLocalDate } from '@/shared/date'
+import { formatLocalDate, formatLocalizedDate } from '@/shared/date'
 import { getErrorMessage } from '@/shared/errors'
 import { useCurrentMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 
 export const DashboardPage = () => {
     const month = useCurrentMonth()
+    const [today, setToday] = useState(() => new Date())
     const [searchParams, setSearchParams] = useSearchParams()
     const { user } = useAuth()
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
@@ -77,6 +78,18 @@ export const DashboardPage = () => {
     const deleteTransaction = useDeleteTransaction()
     const transactionQuery = useTransaction(activeTransactionId ?? '')
     const [formError, setFormError] = useState<string | null>(null)
+
+    useEffect(() => {
+        const now = new Date()
+        const nextLocalMidnight = new Date(now)
+        nextLocalMidnight.setHours(24, 0, 0, 0)
+        const timeout = window.setTimeout(
+            () => setToday(new Date()),
+            nextLocalMidnight.getTime() - now.getTime(),
+        )
+
+        return () => window.clearTimeout(timeout)
+    }, [today])
 
     useEffect(() => {
         if (!searchParams.has('month')) return
@@ -181,6 +194,9 @@ export const DashboardPage = () => {
                 <h1 id="dashboard-heading" className="sr-only">
                     Dashboard
                 </h1>
+                <p className="text-sm font-medium text-muted-foreground">
+                    <time dateTime={formatLocalDate(today)}>{formatLocalizedDate(today)}</time>
+                </p>
 
                 {!isDialogOpen && hasMissingRecentSectionColor && sectionsQuery.error ? (
                     <Alert
@@ -222,7 +238,7 @@ export const DashboardPage = () => {
                     onRetrySummary={() => void summaryQuery.refetch()}
                 />
 
-                <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     <DashboardBudgetCard
                         budgets={budgetsQuery.data}
                         month={month}

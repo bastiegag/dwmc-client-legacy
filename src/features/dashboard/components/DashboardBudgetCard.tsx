@@ -36,11 +36,7 @@ export const DashboardBudgetCard = ({
             .map(({ category }) => category.name) ?? []
 
     return (
-        <Card
-            className="min-w-0"
-            title="Monthly budget"
-            description="Budget remaining is planned spending left, not money available in your accounts."
-        >
+        <Card className="min-w-0" title="Monthly budget">
             {isError && hasData ? (
                 <Alert
                     variant="warning"
@@ -126,9 +122,11 @@ export const DashboardBudgetCard = ({
                         />
                     ) : null}
 
-                    <AppLink to={`/budgets/remaining?month=${month}`} className="text-sm">
-                        View budget details
-                    </AppLink>
+                    <div className="text-right">
+                        <AppLink to={`/budgets/remaining?month=${month}`} className="text-sm">
+                            View budget details
+                        </AppLink>
+                    </div>
                 </div>
             ) : null}
         </Card>

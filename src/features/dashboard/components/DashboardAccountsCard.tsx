@@ -27,11 +27,7 @@ export const DashboardAccountsCard = ({
     const hasData = accounts !== undefined
 
     return (
-        <Card
-            className="min-w-0"
-            title="Accounts"
-            description="Current stored balances across your accounts."
-        >
+        <Card className="min-w-0" title="Accounts">
             {isError && hasData ? (
                 <Alert
                     variant="warning"
@@ -69,10 +65,7 @@ export const DashboardAccountsCard = ({
             {hasData && accounts.length > 0 ? (
                 <ul aria-label="Current account balances" className="space-y-3">
                     {accounts.map((account) => (
-                        <li
-                            key={account.id}
-                            className="flex min-w-0 items-center gap-3 border-b border-border/60 pb-3 last:border-0 last:pb-0"
-                        >
+                        <li key={account.id} className="flex min-w-0 items-center gap-3">
                             <FinanceIcon
                                 icon={account.icon}
                                 color={account.color}

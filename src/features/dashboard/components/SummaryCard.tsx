@@ -5,6 +5,7 @@ type SummaryCardProps = {
     value: number | null
     isLoading?: boolean
     isPrimary?: boolean
+    tone?: 'default' | 'success'
 }
 
 export const SummaryCard = ({
@@ -12,6 +13,7 @@ export const SummaryCard = ({
     value,
     isLoading = false,
     isPrimary = false,
+    tone = 'default',
 }: SummaryCardProps) => (
     <div className={`grid min-w-0 gap-1 ${isPrimary ? 'text-left' : 'text-left sm:text-center'}`}>
         <dt
@@ -20,7 +22,7 @@ export const SummaryCard = ({
             {label}
         </dt>
         <dd
-            className={`m-0 min-w-0 break-words font-semibold leading-tight tabular-nums text-foreground ${isPrimary ? 'text-2xl sm:text-3xl' : 'text-base sm:text-lg'}`}
+            className={`m-0 min-w-0 break-words font-semibold leading-tight tabular-nums ${tone === 'success' ? 'text-success-foreground' : 'text-foreground'} ${isPrimary ? 'text-2xl sm:text-3xl' : 'text-base sm:text-lg'}`}
         >
             {value === null ? (
                 isLoading ? (
