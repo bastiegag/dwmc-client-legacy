@@ -213,11 +213,13 @@ export const TransactionsLayout = () => {
     )
 
     return (
-        <section className="space-y-6" aria-labelledby="transactions-heading">
+        <>
             <PageHeader
                 id="transactions-heading"
                 title="Transactions"
                 description="Explore and manage your transactions"
+                hideTitle
+                className="lg:mb-6"
                 actions={
                     <Button className="hidden lg:inline-flex" onClick={openCreate}>
                         Add transaction
@@ -225,58 +227,65 @@ export const TransactionsLayout = () => {
                 }
             />
 
-            <div className="space-y-2">
-                <MonthNavigator
-                    label={formatMonthLabel(month, 'en-CA')}
-                    subtitle={countSubtitle}
-                    isSubtitleLoading={countIsLoading && !countIsError}
-                    onPreviousMonth={() => updateMonth(addMonths(month, -1))}
-                    onNextMonth={() => updateMonth(addMonths(month, 1))}
-                    onCenterClick={() => setFilterDialogOpen(true)}
-                    centerActionLabel="Open transaction filters"
-                    centerActionIndicator={activeFilterIndicator}
+            <section className="space-y-6" aria-labelledby="transactions-heading">
+                <div className="space-y-2">
+                    <MonthNavigator
+                        label={formatMonthLabel(month, 'en-CA')}
+                        subtitle={countSubtitle}
+                        isSubtitleLoading={countIsLoading && !countIsError}
+                        onPreviousMonth={() => updateMonth(addMonths(month, -1))}
+                        onNextMonth={() => updateMonth(addMonths(month, 1))}
+                        onCenterClick={() => setFilterDialogOpen(true)}
+                        centerActionLabel="Open transaction filters"
+                        centerActionIndicator={activeFilterIndicator}
+                    />
+                    {countIsError && currentCount ? (
+                        <div className="flex justify-center">
+                            <Button
+                                type="button"
+                                variant="link"
+                                size="sm"
+                                onClick={currentCount.retry}
+                            >
+                                Retry transaction count
+                            </Button>
+                        </div>
+                    ) : null}
+                </div>
+
+                {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
+                <Outlet context={context} />
+
+                <TransactionFilterDialog
+                    open={isFilterDialogOpen}
+                    filters={filters}
+                    accounts={accounts}
+                    sections={sections}
+                    optionsState={transactionOptionsState}
+                    onOpenChange={setFilterDialogOpen}
+                    onApply={updateFilters}
                 />
-                {countIsError && currentCount ? (
-                    <div className="flex justify-center">
-                        <Button type="button" variant="link" size="sm" onClick={currentCount.retry}>
-                            Retry transaction count
-                        </Button>
-                    </div>
-                ) : null}
-            </div>
 
-            {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
-            <Outlet context={context} />
-
-            <TransactionFilterDialog
-                open={isFilterDialogOpen}
-                filters={filters}
-                accounts={accounts}
-                sections={sections}
-                optionsState={transactionOptionsState}
-                onOpenChange={setFilterDialogOpen}
-                onApply={updateFilters}
-            />
-
-            <TransactionDialog
-                open={isDialogOpen}
-                mode={activeTransaction ? 'edit' : 'create'}
-                accounts={accounts}
-                sections={sections}
-                optionsAvailable={{
-                    accounts: accountsQuery.data !== undefined,
-                    categories: sectionsQuery.data !== undefined,
-                }}
-                optionsState={transactionOptionsState}
-                initialValues={dialogInitialValues}
-                isPending={createMutation.isPending || updateMutation.isPending}
-                isDeletePending={deleteMutation.isPending}
-                errorMessage={formError}
-                onOpenChange={openDialogChange}
-                onSubmit={handleSubmit}
-                onDelete={activeTransaction ? handleDelete : undefined}
-            />
-        </section>
+                <TransactionDialog
+                    open={isDialogOpen}
+                    mode={activeTransaction ? 'edit' : 'create'}
+                    accounts={accounts}
+                    sections={sections}
+                    optionsAvailable={{
+                        accounts: accountsQuery.data !== undefined,
+                        categories: sectionsQuery.data !== undefined,
+                    }}
+                    optionsState={transactionOptionsState}
+                    initialValues={dialogInitialValues}
+                    isPending={createMutation.isPending || updateMutation.isPending}
+                    isDeletePending={deleteMutation.isPending}
+                    errorMessage={formError}
+                    onOpenChange={openDialogChange}
+                    onSubmit={handleSubmit}
+                    onDelete={activeTransaction ? handleDelete : undefined}
+                />
+            </section>
+        </>
     )
 }
 

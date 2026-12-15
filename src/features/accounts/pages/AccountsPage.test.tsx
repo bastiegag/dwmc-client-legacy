@@ -60,6 +60,7 @@ describe('AccountsPage', () => {
     it('shows empty state when no accounts exist', async () => {
         render(<AccountsPage />)
 
+        expect(screen.getByRole('heading', { name: 'Accounts' })).toHaveClass('sr-only')
         expect(await screen.findByText(/no accounts yet/i)).toBeInTheDocument()
         expect(screen.queryByRole('region', { name: 'Account financial summary' })).toBeNull()
     })

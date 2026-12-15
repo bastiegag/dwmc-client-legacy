@@ -87,6 +87,7 @@ export const AccountsPage = () => {
                 id="accounts-heading"
                 title="Accounts"
                 description="Manage accounts where your money lives"
+                hideTitle
             />
 
             <QueryState

@@ -21,6 +21,7 @@ export const BudgetsLayout = () => {
                 id="budgets-heading"
                 title="Budgets"
                 description="Plan monthly spending by category and section."
+                hideTitle
             />
 
             <QueryState

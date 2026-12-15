@@ -42,6 +42,7 @@ describe('BudgetsLayout', () => {
             { initialEntries: ['/budgets?month=2026-06'] },
         )
 
+        expect(screen.getByRole('heading', { name: 'Budgets' })).toHaveClass('sr-only')
         expect(screen.queryByRole('navigation', { name: 'Budget views' })).not.toBeInTheDocument()
         await screen.findAllByText('Total planned')
 
