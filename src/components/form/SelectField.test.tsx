@@ -268,4 +268,37 @@ describe('SelectField', () => {
         await screen.findByRole('dialog', { name: 'Select account' })
         expect(screen.getByRole('radio', { name: 'Closed' })).toBeDisabled()
     })
+
+    it('supports explicit mobile search visibility and clears a disabled query', async () => {
+        restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        const { rerender } = render(
+            <SelectField
+                id="searchable-account"
+                label="Account"
+                options={options}
+                searchable
+                search={{ label: 'Find accounts' }}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Account: Select an option' }))
+        await user.type(screen.getByRole('searchbox', { name: 'Find accounts' }), 'sav')
+        expect(screen.getByRole('radio', { name: 'Savings' })).toBeInTheDocument()
+        expect(screen.queryByRole('radio', { name: 'Checking' })).not.toBeInTheDocument()
+
+        rerender(
+            <SelectField
+                id="searchable-account"
+                label="Account"
+                options={options}
+                searchable={false}
+                search={{ label: 'Find accounts' }}
+            />,
+        )
+
+        expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Checking' })).toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Savings' })).toBeInTheDocument()
+    })
 })

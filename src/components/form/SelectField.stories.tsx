@@ -40,6 +40,22 @@ export const LongOptionList: Story = {
     },
 }
 
+export const Searchable: Story = {
+    args: {
+        searchable: true,
+        search: { label: 'Search accounts', placeholder: 'Find an account' },
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const NotSearchable: Story = {
+    args: {
+        searchable: false,
+        search: { label: 'Search accounts' },
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
 export const DescriptionAndRequired: Story = {
     args: {
         description: 'Choose the account for this transaction.',

@@ -26,6 +26,16 @@ export const MobileDrawer: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
+export const MobileDrawerWithoutSearch: Story = {
+    args: { searchable: false },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const MobileDrawerWithSearch: Story = {
+    args: { searchable: true },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
 export const DesktopPicker: Story = {
     parameters: { viewport: { defaultViewport: 'desktop' } },
 }

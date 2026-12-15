@@ -26,6 +26,7 @@ export type CategorySelectionFieldProps = {
     disabled?: boolean
     className?: string
     fieldClassName?: string
+    searchable?: boolean
 }
 
 export const CategorySelectionField = forwardRef<
@@ -48,6 +49,7 @@ export const CategorySelectionField = forwardRef<
             disabled,
             className,
             fieldClassName,
+            searchable = true,
         },
         ref,
     ) => (
@@ -78,6 +80,7 @@ export const CategorySelectionField = forwardRef<
                     }),
                 }))}
             search={{ label: 'Search categories' }}
+            searchable={searchable}
             value={value}
             onValueChange={(nextValue) => onValueChange(nextValue || null)}
             onBlur={onBlur}

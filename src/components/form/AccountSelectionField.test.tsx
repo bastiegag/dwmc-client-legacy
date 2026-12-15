@@ -141,4 +141,26 @@ describe('AccountSelectionField', () => {
         expect(trigger.querySelector('.rounded-xl')).toHaveClass('bg-success')
         restoreMatchMedia()
     })
+
+    it('can disable the default account search without hiding options', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        render(
+            <AccountSelectionField
+                id="account"
+                label="Account"
+                accounts={accounts}
+                value="checking"
+                searchable={false}
+                onValueChange={() => undefined}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Account: Checking' }))
+        await screen.findByRole('dialog', { name: 'Select account' })
+        expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Checking' })).toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Savings' })).toBeInTheDocument()
+        restoreMatchMedia()
+    })
 })

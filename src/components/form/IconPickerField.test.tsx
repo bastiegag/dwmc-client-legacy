@@ -47,6 +47,7 @@ describe('IconPickerField', () => {
             />,
         )
 
+        expect(screen.getByRole('radio', { name: 'Wallet' })).not.toHaveClass('border')
         await user.click(screen.getByRole('radio', { name: 'Dining' }))
         expect(onValueChange).toHaveBeenLastCalledWith('utensils')
 
@@ -123,6 +124,27 @@ describe('IconPickerField', () => {
 
         expect(onValueChange).toHaveBeenCalledWith('utensils')
         expect(screen.queryByRole('dialog', { name: 'Choose icon' })).not.toBeInTheDocument()
+        restoreMatchMedia()
+    })
+
+    it('can disable mobile icon search while keeping the full registry available', async () => {
+        const restoreMatchMedia = mockMatchMedia(true)
+        const user = userEvent.setup()
+        render(
+            <IconPickerField
+                id="mobile-icon"
+                label="Icon"
+                value="wallet"
+                searchable={false}
+                onValueChange={() => undefined}
+            />,
+        )
+
+        await user.click(screen.getByRole('button', { name: 'Icon: Wallet' }))
+        await screen.findByRole('dialog', { name: 'Choose icon' })
+        expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Dining' })).toBeInTheDocument()
+        expect(screen.getByRole('radio', { name: 'Wallet' })).toBeInTheDocument()
         restoreMatchMedia()
     })
 })

@@ -71,7 +71,7 @@ export const IconPicker = forwardRef<HTMLButtonElement, IconPickerProps>(
                 onValueChange={(nextValue) => {
                     if (isFinanceIconName(nextValue)) onValueChange(nextValue)
                 }}
-                className="grid grid-cols-5 gap-2 sm:grid-cols-10"
+                className="mx-auto grid w-fit max-w-full grid-cols-5 justify-center gap-2 sm:grid-cols-10"
             >
                 {icons.length ? (
                     icons.map(({ value: iconName, label, Component }, index) => (
@@ -86,13 +86,14 @@ export const IconPicker = forwardRef<HTMLButtonElement, IconPickerProps>(
                             aria-label={label}
                             data-invalid={invalid || undefined}
                             className={cn(
-                                'relative flex size-11 items-center justify-center rounded-md border border-input',
-                                'bg-card text-muted-foreground transition-colors motion-reduce:transition-none',
+                                'relative flex size-11 items-center justify-center rounded-md',
+                                'bg-transparent text-muted-foreground transition-colors motion-reduce:transition-none',
                                 'hover:bg-accent hover:text-accent-foreground',
                                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                 'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                                'data-checked:border-primary data-checked:bg-primary-background data-checked:text-primary',
-                                'data-invalid:border-destructive',
+                                'data-checked:bg-primary-background data-checked:text-primary',
+                                'data-checked:ring-2 data-checked:ring-primary',
+                                'data-invalid:ring-2 data-invalid:ring-destructive',
                                 'data-disabled:cursor-not-allowed data-disabled:opacity-50',
                             )}
                         >

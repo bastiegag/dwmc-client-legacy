@@ -1,4 +1,4 @@
-import { type AriaAttributes, type ComponentRef, forwardRef, useState } from 'react'
+import { type AriaAttributes, type ComponentRef, forwardRef, useEffect, useState } from 'react'
 
 import { FinanceIcon, IconPicker, type IconPickerProps } from '@/components/ui'
 import { SelectionDrawer } from '@/components/ui/overlays/SelectionDrawer'
@@ -37,6 +37,7 @@ export type IconPickerFieldProps = Omit<
         disabled?: boolean
         className?: string
         fieldClassName?: string
+        searchable?: boolean
     }
 
 export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconPickerFieldProps>(
@@ -50,6 +51,7 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
             disabled,
             className,
             fieldClassName,
+            searchable = true,
             'aria-describedby': ariaDescribedBy,
             'aria-invalid': ariaInvalid,
             'aria-label': ariaLabel,
@@ -62,6 +64,9 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
         const isMobile = useIsMobile()
         const [open, setOpen] = useState(false)
         const [search, setSearch] = useState('')
+        useEffect(() => {
+            if (!searchable) setSearch('')
+        }, [searchable])
         const selectedIcon = FINANCE_ICON_REGISTRY.find(
             (option) => option.value === pickerProps.value,
         )
@@ -110,11 +115,15 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                                     }
                                 />
                             }
-                            search={{
-                                label: 'Search icons',
-                                value: search,
-                                onChange: setSearch,
-                            }}
+                            search={
+                                searchable
+                                    ? {
+                                          label: 'Search icons',
+                                          value: search,
+                                          onChange: setSearch,
+                                      }
+                                    : undefined
+                            }
                         >
                             <IconPicker
                                 {...pickerProps}
@@ -127,7 +136,7 @@ export const IconPickerField = forwardRef<ComponentRef<typeof IconPicker>, IconP
                                 aria-required={required ? true : ariaRequired}
                                 aria-labelledby={labelledBy}
                                 aria-describedby={describedBy}
-                                searchQuery={search}
+                                searchQuery={searchable ? search : ''}
                                 onOptionClick={(option) => {
                                     if (option === pickerProps.value) setOpen(false)
                                 }}

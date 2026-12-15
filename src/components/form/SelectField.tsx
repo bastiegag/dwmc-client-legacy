@@ -35,6 +35,7 @@ export interface SelectFieldProps extends Omit<
     options?: SelectFieldOption[]
     groups?: SelectFieldGroup[]
     search?: ResponsiveSelectSearch
+    searchable?: boolean
     title?: string
     valueLabel?: ReactNode
     value?: string | null
@@ -63,6 +64,7 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
             options,
             groups,
             search,
+            searchable,
             title,
             valueLabel,
             children,
@@ -160,6 +162,7 @@ export const SelectField = forwardRef<ComponentRef<typeof SelectTrigger>, Select
                         options={options}
                         groups={groups}
                         search={search}
+                        searchable={searchable}
                         title={title}
                         mobileOptions={mobileOptions}
                         className={className}

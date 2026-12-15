@@ -27,6 +27,7 @@ export type AccountSelectionFieldProps = {
     disabled?: boolean
     className?: string
     fieldClassName?: string
+    searchable?: boolean
 }
 
 export const AccountSelectionField = forwardRef<
@@ -50,6 +51,7 @@ export const AccountSelectionField = forwardRef<
             disabled,
             className,
             fieldClassName,
+            searchable = true,
         },
         ref,
     ) => (
@@ -76,6 +78,7 @@ export const AccountSelectionField = forwardRef<
                 }
             })}
             search={{ label: 'Search accounts' }}
+            searchable={searchable}
             value={value}
             valueLabel={valueLabel}
             onValueChange={(nextValue) => onValueChange(nextValue || null)}

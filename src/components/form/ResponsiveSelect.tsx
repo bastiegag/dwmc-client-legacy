@@ -5,6 +5,7 @@ import {
     type FocusEventHandler,
     forwardRef,
     type ReactNode,
+    useEffect,
     useRef,
     useState,
 } from 'react'
@@ -70,6 +71,7 @@ export type ResponsiveSelectProps = Omit<
         groups?: ResponsiveSelectGroup[]
         mobileOptions?: ResponsiveSelectOption[]
         search?: ResponsiveSelectSearch
+        searchable?: boolean
         disabled?: boolean
         required?: boolean
         leading?: ReactNode
@@ -104,6 +106,7 @@ export const ResponsiveSelect = forwardRef<
             groups = [],
             mobileOptions,
             search,
+            searchable,
             disabled,
             required,
             'aria-describedby': ariaDescribedBy,
@@ -127,6 +130,9 @@ export const ResponsiveSelect = forwardRef<
         const selectedValue = value !== undefined ? value : uncontrolledValue
         const [pendingValue, setPendingValue] = useState(selectedValue ?? '')
         const pendingDetailsRef = useRef<unknown[]>([])
+        useEffect(() => {
+            if (searchable === false) setSearchValue('')
+        }, [searchable])
         const allOptions = [...options, ...groups.flatMap((group) => group.options)]
         const selectedOption = allOptions.find((option) => option.value === selectedValue)
         const selectedLabel = valueLabel ?? selectedOption?.label
@@ -161,6 +167,15 @@ export const ResponsiveSelect = forwardRef<
         const hasLeadingOptions = allOptions.some(
             (option) => option.leading || option.selectedLeading,
         )
+        const searchConfig =
+            searchable === false
+                ? undefined
+                : (search ??
+                  (searchable
+                      ? {
+                            label: `Search ${label.toLocaleLowerCase()}`,
+                        }
+                      : undefined))
 
         const handleValueChange = (nextValue: unknown, ...details: unknown[]) => {
             if (typeof nextValue !== 'string') return
@@ -198,9 +213,9 @@ export const ResponsiveSelect = forwardRef<
                     }}
                     title={title ?? `Select ${label.toLocaleLowerCase()}`}
                     search={
-                        search
+                        searchConfig
                             ? {
-                                  ...search,
+                                  ...searchConfig,
                                   value: searchValue,
                                   onChange: setSearchValue,
                               }

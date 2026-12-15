@@ -77,6 +77,22 @@ export const RichOptionsWithSearch: Story = {
     parameters: { viewport: { defaultViewport: 'smallMobile' } },
 }
 
+export const ExplicitlySearchable: Story = {
+    args: {
+        searchable: true,
+        search: { label: 'Search accounts', placeholder: 'Find an account' },
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const ExplicitlyNotSearchable: Story = {
+    args: {
+        searchable: false,
+        search: { label: 'Search accounts' },
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
 export const RichGroupedOptions: Story = {
     args: {
         value: 'groceries',
