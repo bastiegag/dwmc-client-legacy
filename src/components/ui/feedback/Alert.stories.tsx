@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
+import { Stack } from '../layout/Stack'
 import { Alert } from './Alert'
 
 const meta = {
@@ -100,4 +101,22 @@ export const DisabledActions: Story = {
         action: { label: 'Review budget', onClick: fn(), disabled: true },
         secondaryAction: { label: 'Dismiss', onClick: fn(), disabled: true },
     },
+}
+
+export const AdjacentAlerts: Story = {
+    args: { variant: 'warning' },
+    render: () => (
+        <Stack gap={3}>
+            <Alert
+                variant="warning"
+                title="Budget list refresh failed"
+                description="Please try again in a moment."
+            />
+            <Alert
+                variant="warning"
+                title="Could not load budget sections"
+                description="Existing budgets remain available."
+            />
+        </Stack>
+    ),
 }

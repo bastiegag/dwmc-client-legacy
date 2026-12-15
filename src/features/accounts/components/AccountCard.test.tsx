@@ -56,7 +56,9 @@ describe('AccountCard', () => {
 
         render(<AccountCard account={account} onEdit={onEdit} />)
 
-        expect(screen.getByText('Default')).toBeInTheDocument()
+        const defaultBadge = screen.getByText('Default')
+        expect(defaultBadge).toHaveClass('rounded-full', 'px-2', 'py-0', 'font-medium', 'leading-4')
+        expect(defaultBadge).not.toHaveClass('uppercase', 'tracking-[0.14em]')
         await user.click(screen.getByRole('button', { name: `Edit ${account.name}` }))
         expect(onEdit).toHaveBeenCalledWith(account)
     })

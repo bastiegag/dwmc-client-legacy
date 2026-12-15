@@ -35,10 +35,12 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
             <div className="relative space-y-5 p-1">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <h2 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                            <span className="break-words">{account.name}</span>
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <h2 className="min-w-0 break-words text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                {account.name}
+                            </h2>
                             {account.isSystem ? <Badge variant="outline">Default</Badge> : null}
-                        </h2>
+                        </div>
                         <p className="mt-2 break-words text-3xl font-semibold leading-tight tabular-nums tracking-tight">
                             {formatCurrency(currentBalance)}
                         </p>

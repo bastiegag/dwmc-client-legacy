@@ -35,11 +35,12 @@ export const isValidMonth = (value: unknown): value is string => {
 export const formatMonthLabel = (month: string, locale = 'fr-CA'): string => {
     const [year, monthIndex] = month.split('-').map(Number)
     const date = new Date(Date.UTC(year, monthIndex - 1, 1))
-    return new Intl.DateTimeFormat(locale, {
+    const formattedMonth = new Intl.DateTimeFormat(locale, {
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC', // Ensure consistent month formatting regardless of user's timezone
     }).format(date)
+    return formattedMonth.charAt(0).toLocaleUpperCase(locale) + formattedMonth.slice(1)
 }
 
 /**

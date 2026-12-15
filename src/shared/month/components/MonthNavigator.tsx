@@ -69,22 +69,20 @@ export const MonthNavigator = ({
                                     {label}
                                 </span>
                                 {activeCenterActionIndicator ? (
-                                    <Badge
-                                        variant="secondary"
-                                        className="px-1.5 py-0 text-[10px] leading-4"
-                                        aria-hidden="true"
-                                    >
+                                    <Badge variant="secondary" aria-hidden="true">
                                         {activeCenterActionIndicator.count}
                                     </Badge>
                                 ) : null}
                             </span>
                         </Button>
-                        <span
-                            className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
-                            aria-live="polite"
-                        >
-                            {subtitleContent}
-                        </span>
+                        {subtitleContent ? (
+                            <span
+                                className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
+                                aria-live="polite"
+                            >
+                                {subtitleContent}
+                            </span>
+                        ) : null}
                     </div>
                 ) : (
                     <div className="flex min-h-10 min-w-0 flex-col justify-center">
@@ -95,12 +93,14 @@ export const MonthNavigator = ({
                         >
                             {label}
                         </span>
-                        <span
-                            className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
-                            aria-live="polite"
-                        >
-                            {subtitleContent}
-                        </span>
+                        {subtitleContent ? (
+                            <span
+                                className="flex min-h-4 max-w-full justify-center truncate text-xs leading-4 text-muted-foreground"
+                                aria-live="polite"
+                            >
+                                {subtitleContent}
+                            </span>
+                        ) : null}
                     </div>
                 )}
             </div>

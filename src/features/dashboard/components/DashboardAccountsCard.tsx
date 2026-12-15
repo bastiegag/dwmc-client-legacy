@@ -79,11 +79,7 @@ export const DashboardAccountsCard = ({
                                 <span className="min-w-0 break-words text-sm font-medium">
                                     {account.name}
                                 </span>
-                                {account.isSystem ? (
-                                    <Badge variant="outline" className="px-2 py-0 text-[0.7rem]">
-                                        Default
-                                    </Badge>
-                                ) : null}
+                                {account.isSystem ? <Badge variant="outline">Default</Badge> : null}
                             </div>
                             <p
                                 aria-label={`Current balance for ${account.name}: ${formatCurrency(account.currentBalance)}`}

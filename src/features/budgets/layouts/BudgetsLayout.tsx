@@ -2,7 +2,7 @@ import { Outlet } from 'react-router-dom'
 
 import { QueryState } from '@/components/feedback'
 import { PageHeader } from '@/components/layout'
-import { Alert } from '@/components/ui'
+import { Alert, Stack } from '@/components/ui'
 
 import { useBudgetMonthData } from '@/features/budgets/hooks/use-budget-month-data'
 
@@ -46,36 +46,41 @@ export const BudgetsLayout = () => {
                 fallbackErrorMessage="Please refresh and try again."
             />
 
-            {budgetsQuery.isError && hasBudgetsData ? (
-                <Alert
-                    variant="warning"
-                    role="status"
-                    title="Budget list refresh failed"
-                    description={
-                        getErrorMessage(budgetsQuery.error, '') || 'Please try again in a moment.'
-                    }
-                    action={{
-                        label: 'Retry',
-                        disabled: budgetsQuery.isFetching,
-                        onClick: () => void budgetsQuery.refetch(),
-                    }}
-                    className="mb-0"
-                />
-            ) : null}
+            {(budgetsQuery.isError && hasBudgetsData) || budgetSectionsQuery.isError ? (
+                <Stack gap={3}>
+                    {budgetsQuery.isError && hasBudgetsData ? (
+                        <Alert
+                            variant="warning"
+                            role="status"
+                            title="Budget list refresh failed"
+                            description={
+                                getErrorMessage(budgetsQuery.error, '') ||
+                                'Please try again in a moment.'
+                            }
+                            action={{
+                                label: 'Retry',
+                                disabled: budgetsQuery.isFetching,
+                                onClick: () => void budgetsQuery.refetch(),
+                            }}
+                            className="mb-0"
+                        />
+                    ) : null}
 
-            {budgetSectionsQuery.isError ? (
-                <Alert
-                    variant="warning"
-                    role="status"
-                    title="Could not load budget sections"
-                    description="Existing budgets remain available using their saved section details."
-                    action={{
-                        label: 'Retry',
-                        disabled: budgetSectionsQuery.isFetching,
-                        onClick: () => void budgetSectionsQuery.refetch(),
-                    }}
-                    className="mb-0"
-                />
+                    {budgetSectionsQuery.isError ? (
+                        <Alert
+                            variant="warning"
+                            role="status"
+                            title="Could not load budget sections"
+                            description="Existing budgets remain available using their saved section details."
+                            action={{
+                                label: 'Retry',
+                                disabled: budgetSectionsQuery.isFetching,
+                                onClick: () => void budgetSectionsQuery.refetch(),
+                            }}
+                            className="mb-0"
+                        />
+                    ) : null}
+                </Stack>
             ) : null}
 
             <Outlet context={monthlyData} />

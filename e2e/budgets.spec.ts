@@ -440,7 +440,7 @@ test('supports direct budget routes, refresh, browser history, and selected-mont
     const appBudgetsLink = page.getByRole('link', { name: 'Budgets', exact: true })
     await expect(appBudgetsLink).toHaveAttribute('aria-current', 'page')
     await expect(remainingLink).toHaveAttribute('aria-current', 'page')
-    await expect(page.getByText('juin 2026', { exact: true })).toBeVisible()
+    await expect(page.getByText('Juin 2026', { exact: true })).toBeVisible()
 
     await page.reload()
     await expect(remainingLink).toHaveAttribute('aria-current', 'page')

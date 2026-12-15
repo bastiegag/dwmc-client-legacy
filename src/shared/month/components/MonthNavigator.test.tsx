@@ -17,6 +17,7 @@ describe('MonthNavigator', () => {
         rerender(<MonthNavigator label="November 2026" />)
         expect(screen.queryByText('23 transactions')).not.toBeInTheDocument()
         expect(screen.getByText('November 2026')).toBeInTheDocument()
+        expect(screen.queryByRole('status', { name: '23 transactions' })).not.toBeInTheDocument()
     })
 
     it('shows a loading subtitle without exposing a stale subtitle', () => {
@@ -26,6 +27,15 @@ describe('MonthNavigator', () => {
 
         expect(screen.getByText('Loading…')).toHaveAttribute('role', 'status')
         expect(screen.queryByText('23 transactions')).not.toBeInTheDocument()
+    })
+
+    it('does not render an empty subtitle container without a subtitle', () => {
+        render(<MonthNavigator label="November 2026" />)
+
+        const label = screen.getByText('November 2026')
+        expect(label).toHaveAttribute('role', 'status')
+        expect(label.parentElement).toHaveClass('min-h-10', 'min-w-0')
+        expect(label.parentElement?.children).toHaveLength(1)
     })
 
     it('calls previous and next month callbacks', async () => {
