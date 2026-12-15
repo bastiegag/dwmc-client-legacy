@@ -6,6 +6,7 @@ import type { Budget } from '@/features/budgets/types/budget.types'
 import type { BudgetSectionGroup } from '@/features/budgets/utils/group-budgets-by-section'
 
 import { formatCurrency } from '@/lib/format-currency'
+import { cn } from '@/lib/utils'
 
 import { BudgetCategoryProgress } from './BudgetCategoryProgress'
 
@@ -43,11 +44,13 @@ export const BudgetRemainingSectionCard = ({
                         ) : null}
                     </div>
                     <div className="min-w-0 shrink-0 text-right">
-                        <p className="text-xs text-muted-foreground">Section remaining</p>
                         <p
-                            className={`mt-1 break-all text-base font-semibold tabular-nums ${section.totalRemaining < 0 ? 'text-destructive-border' : ''}`}
+                            className={cn(
+                                'break-all text-base font-semibold tabular-nums',
+                                section.totalRemaining < 0 && 'text-destructive-border',
+                            )}
                         >
-                            {formatCurrency(section.totalRemaining)}
+                            {formatCurrency(section.totalRemaining)} remaining
                         </p>
                     </div>
                 </header>
@@ -55,7 +58,7 @@ export const BudgetRemainingSectionCard = ({
                 {section.budgets.length > 0 ? (
                     <ul
                         aria-label={`${section.sectionName} remaining budgets`}
-                        className="mt-3 grid grid-cols-2 divide-y divide-border/60 min-[380px]:grid-cols-3 md:grid-cols-3 lg:grid-cols-4"
+                        className="mt-3 grid grid-cols-2 gap-1 min-[380px]:grid-cols-3 md:grid-cols-3 lg:grid-cols-4"
                     >
                         {section.budgets.map((budget) => (
                             <BudgetCategoryProgress

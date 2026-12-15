@@ -9,7 +9,7 @@ import { render, screen } from '@/test/utils/render'
 import { BudgetSectionCard } from './BudgetSectionCard'
 
 describe('BudgetSectionCard', () => {
-    it('renders one flat section card with category rows and the total planned amount', () => {
+    it('renders one flat section card with simplified headers and category rows', () => {
         const budgets = [
             createBudget({
                 amount: 0.1,
@@ -45,7 +45,8 @@ describe('BudgetSectionCard', () => {
         render(<BudgetSectionCard section={section} onEdit={vi.fn()} onAddCategory={vi.fn()} />)
 
         expect(screen.getByRole('heading', { name: 'Food' })).toBeInTheDocument()
-        expect(screen.getByText('Total planned').parentElement).toHaveTextContent('0,30')
+        expect(screen.queryByText('Total planned')).not.toBeInTheDocument()
+        expect(screen.queryByText('budgeted category')).not.toBeInTheDocument()
         expect(screen.getByRole('list', { name: 'Food budget categories' })).toBeInTheDocument()
         expect(screen.getAllByRole('button', { name: /Groceries|Dining/ })).toHaveLength(2)
         const card = screen.getByRole('region', { name: 'Food' })

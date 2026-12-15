@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent } from 'storybook/test'
 
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 
@@ -70,6 +71,15 @@ export const OneSection: Story = { args: { sections: oneSection } }
 export const TwoSections: Story = { args: { sections: twoSections } }
 
 export const MultipleSections: Story = { args: { sections: summary } }
+
+export const Expanded: Story = {
+    args: { sections: summary },
+    play: async ({ canvas }) => {
+        const toggle = canvas.getByRole('button', { name: /Total planned/ })
+        await userEvent.click(toggle)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    },
+}
 
 export const ManySections: Story = { args: { sections: manySections } }
 

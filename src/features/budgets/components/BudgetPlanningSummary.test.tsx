@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -5,7 +6,7 @@ import { axe } from 'vitest-axe'
 import { groupBudgetsBySection } from '@/features/budgets/utils/group-budgets-by-section'
 
 import { createBudget } from '@/test/fixtures/domain'
-import { render, screen } from '@/test/utils/render'
+import { render, screen, waitFor } from '@/test/utils/render'
 
 import { getBudgetSectionColorMap } from './budget-planning-summary-colors'
 import { BudgetPlanningSummary } from './BudgetPlanningSummary'
@@ -44,7 +45,8 @@ const createSectionBudgets = (specs: { id: string; name: string; amount: number 
     )
 
 describe('BudgetPlanningSummary', () => {
-    it('shows decimal-safe planned totals, category count, section totals, and chart percentages', async () => {
+    it('shows a collapsed decimal-safe total and expands to section percentages', async () => {
+        const user = userEvent.setup()
         const sections = groupBudgetsBySection([
             createBudget({
                 amount: 0.1,
@@ -86,8 +88,14 @@ describe('BudgetPlanningSummary', () => {
             </main>,
         )
 
-        expect(screen.getByText('2 categories budgeted')).toBeInTheDocument()
         expect(screen.getByText('Total planned').parentElement).toHaveTextContent('0,30')
+        const toggle = screen.getByRole('button', { name: /Total planned/ })
+        expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        expect(
+            screen.queryByRole('list', { name: 'Planned spending by section' }),
+        ).not.toBeInTheDocument()
+        await user.click(toggle)
+        expect(toggle).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByRole('list', { name: 'Planned spending by section' })).toHaveTextContent(
             'Needs',
         )
@@ -96,10 +104,13 @@ describe('BudgetPlanningSummary', () => {
         )
         expect(screen.getByText('33.3%')).toBeInTheDocument()
         expect(screen.getByText('66.7%')).toBeInTheDocument()
+        toggle.focus()
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(toggle).toHaveAttribute('aria-expanded', 'false'))
         expect((await axe(document.body)).violations).toHaveLength(0)
     })
 
-    it('avoids misleading percentages when the total planned amount is zero', () => {
+    it('avoids misleading percentages when the total planned amount is zero', async () => {
         const sections = groupBudgetsBySection(
             createSectionBudgets([{ id: 'zero-section', name: 'Zero section', amount: 0 }]),
         )
@@ -109,6 +120,7 @@ describe('BudgetPlanningSummary', () => {
             </main>,
         )
 
+        await userEvent.setup().click(screen.getByRole('button', { name: /Total planned/ }))
         expect(screen.getByRole('img')).toHaveAccessibleName(
             'No planned spending to distribute by section.',
         )
@@ -152,7 +164,7 @@ describe('BudgetPlanningSummary', () => {
         expect(tintPercents[1]).toBeGreaterThanOrEqual(48)
     })
 
-    it('uses the same section colors for positive chart segments and legend indicators', () => {
+    it('uses the same section colors for positive chart segments and legend indicators', async () => {
         const sections = groupBudgetsBySection(
             createSectionBudgets([
                 { id: 'section-alpha', name: 'Alpha', amount: 100 },
@@ -166,6 +178,7 @@ describe('BudgetPlanningSummary', () => {
             </main>,
         )
 
+        await userEvent.setup().click(screen.getByRole('button', { name: /Total planned/ }))
         const chartColors = screen
             .getAllByTestId('budget-chart-cell')
             .map((cell) => cell.getAttribute('data-color'))

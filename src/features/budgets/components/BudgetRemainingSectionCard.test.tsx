@@ -10,7 +10,7 @@ import { render, screen, within } from '@/test/utils/render'
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
 
 describe('BudgetRemainingSectionCard', () => {
-    it('shows section remaining, over-budget counts, and selects category indicators', async () => {
+    it('shows inline remaining text, over-budget counts, and selects category indicators', async () => {
         const user = userEvent.setup()
         const budgets = [
             createBudget({
@@ -41,8 +41,8 @@ describe('BudgetRemainingSectionCard', () => {
 
         const card = screen.getByRole('region', { name: 'Household' })
         expect(card.querySelector('header span.rounded-full')).not.toBeInTheDocument()
-        expect(within(card).getByText('Section remaining').parentElement).toHaveTextContent(
-            formatCurrency(35).replace(/\u00a0/g, ' '),
+        expect(within(card).getByText(/remaining$/)).toHaveTextContent(
+            `${formatCurrency(35).replace(/\u00a0/g, ' ')} remaining`,
         )
         expect(within(card).getByText('1 category over budget')).toBeInTheDocument()
 

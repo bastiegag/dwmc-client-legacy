@@ -81,7 +81,7 @@ describe('BudgetsLayout', () => {
         expect(await screen.findByText('Budgets unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load budgets')
         await user.click(screen.getByRole('button', { name: 'Retry' }))
-        expect(await screen.findByText('Budget plan')).toBeInTheDocument()
+        expect(await screen.findByText('Total planned')).toBeInTheDocument()
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(requestCount).toBe(2)
     })
