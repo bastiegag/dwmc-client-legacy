@@ -29,6 +29,7 @@ export interface CurrencyInputProps extends Omit<
     label?: string
     description?: string
     error?: string
+    hideLabel?: boolean
     allowNegative?: boolean
     min?: string
     max?: string
@@ -101,6 +102,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
             label,
             description,
             error,
+            hideLabel = false,
             allowNegative = false,
             required = false,
             min,
@@ -241,6 +243,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
                 label={label}
                 error={message ?? undefined}
                 description={description}
+                labelClassName={hideLabel ? 'sr-only' : undefined}
                 required={required}
                 disabled={disabled}
                 aria-describedby={ariaDescribedBy}

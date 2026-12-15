@@ -59,7 +59,7 @@ export const TransactionList = ({
                                 </h2>
                                 <ul
                                     aria-label={`Transactions on ${group.label}`}
-                                    className="divide-y divide-border/60"
+                                    className="space-y-2"
                                 >
                                     {group.items.map((transaction) => (
                                         <li key={transaction.id} className="py-1">

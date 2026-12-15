@@ -27,6 +27,13 @@ describe('CurrencyInput', () => {
         expect(screen.getByLabelText('Amount')).toBeInTheDocument()
     })
 
+    it('can visually hide its label while preserving the accessible name', () => {
+        render(<CurrencyInput label="Amount" hideLabel />)
+
+        expect(screen.getByLabelText('Amount')).toBeInTheDocument()
+        expect(screen.getByText('Amount')).toHaveClass('sr-only')
+    })
+
     it('keeps zero distinct from empty', async () => {
         const user = userEvent.setup()
         const onValueChange = vi.fn()

@@ -2,8 +2,6 @@ import { type ReactNode, useEffect, useMemo } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { Check } from 'lucide-react'
-
 import {
     AccountSelectionField,
     CategorySelectionField,
@@ -179,7 +177,7 @@ export const TransactionForm = ({
                     control={control}
                     render={({ field }) => (
                         <Fieldset className="space-y-1.5">
-                            <FieldLegend id="type-label" className="text-sm font-medium">
+                            <FieldLegend id="type-label" className="sr-only">
                                 Type
                             </FieldLegend>
                             <RadioGroup
@@ -191,7 +189,7 @@ export const TransactionForm = ({
                                 onValueChange={field.onChange}
                                 onBlur={field.onBlur}
                                 orientation="horizontal"
-                                className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4"
+                                className="grid grid-cols-3 gap-0"
                             >
                                 {[
                                     { value: 'INCOME', label: 'Income' },
@@ -204,15 +202,9 @@ export const TransactionForm = ({
                                         value={option.value}
                                         disabled={isPending || isSubmitting}
                                         showIndicator={false}
-                                        className="h-11 w-full min-w-0 justify-between gap-1 rounded-xl border border-border bg-muted/30 px-2 text-xs font-medium text-foreground data-checked:border-primary data-checked:bg-primary-background data-checked:text-primary"
+                                        className="h-11 w-full min-w-0 justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-1 text-xs font-normal uppercase tracking-wide text-muted-foreground data-checked:font-semibold data-checked:text-foreground"
                                     >
-                                        <span className="truncate">{option.label}</span>
-                                        {field.value === option.value ? (
-                                            <Check
-                                                className="size-3.5 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                        ) : null}
+                                        <span>{option.label}</span>
                                     </RadioGroupItem>
                                 ))}
                             </RadioGroup>
@@ -225,28 +217,27 @@ export const TransactionForm = ({
                     name="amount"
                     control={control}
                     render={({ field, fieldState }) => (
-                        <div className="rounded-2xl bg-muted/30 px-4 py-4 [&>div>label]:text-center">
-                            <CurrencyInput
-                                id="amount"
-                                name={field.name}
-                                ref={field.ref}
-                                value={
-                                    field.value === null || field.value === undefined
-                                        ? null
-                                        : String(field.value)
-                                }
-                                onValueChange={field.onChange}
-                                onBlur={field.onBlur}
-                                label="Amount"
-                                required
-                                currency="CAD"
-                                locale="fr-CA"
-                                min="0.01"
-                                max={MAX_MONEY_AMOUNT}
-                                error={fieldState.error?.message}
-                                className="h-16 border-0 bg-transparent px-1 text-center text-4xl font-semibold tracking-tight shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-5xl"
-                            />
-                        </div>
+                        <CurrencyInput
+                            id="amount"
+                            name={field.name}
+                            ref={field.ref}
+                            value={
+                                field.value === null || field.value === undefined
+                                    ? null
+                                    : String(field.value)
+                            }
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            label="Amount"
+                            hideLabel
+                            required
+                            currency="CAD"
+                            locale="fr-CA"
+                            min="0.01"
+                            max={MAX_MONEY_AMOUNT}
+                            error={fieldState.error?.message}
+                            className="h-16 border-0 bg-transparent px-1 text-center text-4xl font-semibold tracking-tight tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-5xl"
+                        />
                     )}
                 />
 
@@ -269,6 +260,7 @@ export const TransactionForm = ({
                             ref={field.ref}
                             required
                             error={fieldState.error?.message}
+                            presentation="transaction"
                         />
                     )}
                 />

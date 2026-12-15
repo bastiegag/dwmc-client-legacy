@@ -77,6 +77,24 @@ describe('TransactionRow', () => {
         expect(screen.getByRole('img', { name: 'expense transaction' })).toBeInTheDocument()
     })
 
+    it('uses semantic display formatting for income and transfers', () => {
+        const { rerender } = render(
+            <TransactionRow type="INCOME" amount={2000} date="2026-11-06" />,
+        )
+
+        const incomeAmount = screen.getByText(
+            (_, element) => element?.textContent === `+${formatCurrency(2000)}`,
+        )
+        expect(incomeAmount).toHaveClass('text-success')
+
+        rerender(<TransactionRow type="TRANSFER" amount={400} date="2026-11-06" />)
+
+        const transferAmount = screen.getByText(
+            (_, element) => element?.textContent === `(${formatCurrency(400)})`,
+        )
+        expect(transferAmount).toHaveClass('text-muted-foreground')
+    })
+
     it.each([null, '', ' \t ', undefined])(
         'omits an empty description while retaining accessible row details (%s)',
         (description) => {

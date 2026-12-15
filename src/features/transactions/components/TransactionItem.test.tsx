@@ -178,8 +178,14 @@ describe('TransactionItem', () => {
         )
 
         expect(screen.getByText(label)).toBeInTheDocument()
+        const displayedAmount =
+            type === 'INCOME'
+                ? `+${formatCurrency(amount)}`
+                : type === 'TRANSFER'
+                  ? `(${formatCurrency(amount)})`
+                  : formatCurrency(amount)
         expect(
-            screen.getByText((_, element) => element?.textContent === formatCurrency(amount)),
+            screen.getByText((_, element) => element?.textContent === displayedAmount),
         ).toBeInTheDocument()
     })
 

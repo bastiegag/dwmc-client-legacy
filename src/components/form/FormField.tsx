@@ -20,6 +20,7 @@ export interface FormFieldProps {
     required?: boolean
     disabled?: boolean
     labelPosition?: 'before' | 'after'
+    labelClassName?: string
     'aria-describedby'?: string
     'aria-invalid'?: AriaAttributes['aria-invalid']
     'aria-label'?: string
@@ -37,6 +38,7 @@ export const FormField = ({
     required = false,
     disabled = false,
     labelPosition = 'before',
+    labelClassName,
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
     'aria-label': ariaLabel,
@@ -57,7 +59,7 @@ export const FormField = ({
     }
 
     const labelElement = label ? (
-        <FieldLabel id={`${id}-label`} htmlFor={id}>
+        <FieldLabel id={`${id}-label`} htmlFor={id} className={labelClassName}>
             {label}
             {required && (
                 <span className="ml-1 text-destructive-border" aria-hidden="true">

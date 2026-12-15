@@ -7,6 +7,7 @@ import {
 } from '@/features/transactions/utils/transaction-date'
 
 import { formatCurrency } from '@/lib/format-currency'
+import { cn } from '@/lib/utils'
 import { isValidDateOnly } from '@/shared/date'
 
 import { TransactionIconBadge } from './TransactionIconBadge'
@@ -39,6 +40,19 @@ export const TransactionRow = ({
     const dateKey = getTransactionDateKey(date)
     const dateTime = isValidDateOnly(dateKey) ? dateKey : undefined
     const hasDescription = Boolean(description?.trim())
+    const formattedAmount = formatCurrency(amount)
+    const amountLabel =
+        type === 'INCOME'
+            ? `+${formattedAmount}`
+            : type === 'TRANSFER'
+              ? `(${formattedAmount})`
+              : formattedAmount
+    const amountClassName =
+        type === 'INCOME'
+            ? 'text-success'
+            : type === 'TRANSFER'
+              ? 'text-muted-foreground'
+              : 'text-foreground'
 
     const content = (
         <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -66,8 +80,13 @@ export const TransactionRow = ({
                     </span>
                 </span>
                 <span className="min-w-0 max-w-[42%] shrink-0 text-right">
-                    <span className="block break-all text-sm font-semibold leading-snug tabular-nums">
-                        {formatCurrency(amount)}
+                    <span
+                        className={cn(
+                            'block break-all text-sm font-semibold leading-snug tabular-nums',
+                            amountClassName,
+                        )}
+                    >
+                        {amountLabel}
                     </span>
                     {showDate ? (
                         <time dateTime={dateTime} className="text-xs text-muted-foreground">

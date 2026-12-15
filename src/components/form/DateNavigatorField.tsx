@@ -19,6 +19,7 @@ export interface DateNavigatorFieldProps extends Omit<DatePickerProps, 'id' | 'c
     required?: boolean
     fieldClassName?: string
     className?: string
+    presentation?: 'default' | 'transaction'
     isDateDisabled?: (date: Date) => boolean
     'aria-describedby'?: string
 }
@@ -40,6 +41,7 @@ export const DateNavigatorField = forwardRef<
             disabled,
             fieldClassName,
             className,
+            presentation = 'default',
             isDateDisabled,
             'aria-describedby': ariaDescribedBy,
             'aria-invalid': ariaInvalid,
@@ -80,7 +82,10 @@ export const DateNavigatorField = forwardRef<
                 error={error}
                 required={required}
                 disabled={disabled}
-                className={fieldClassName}
+                className={cn(
+                    fieldClassName,
+                    presentation === 'transaction' && 'border-b border-border/60 pb-1',
+                )}
                 aria-describedby={ariaDescribedBy}
                 aria-invalid={ariaInvalid}
                 aria-label={accessibleName}
@@ -94,7 +99,12 @@ export const DateNavigatorField = forwardRef<
 
                     return (
                         <>
-                            <div className="flex min-w-0 items-center gap-1">
+                            <div
+                                className={cn(
+                                    'flex min-w-0 items-center gap-1',
+                                    presentation === 'transaction' && '-mx-1',
+                                )}
+                            >
                                 <Button
                                     type="button"
                                     variant="link"
@@ -129,6 +139,8 @@ export const DateNavigatorField = forwardRef<
                                     data-required={controlProps.required || undefined}
                                     className={cn(
                                         'h-12 min-w-0 flex-1 justify-center border-x-0 bg-transparent px-2 text-center shadow-none',
+                                        presentation === 'transaction' &&
+                                            'rounded-none border-t-0 border-b-0 px-1',
                                         className,
                                     )}
                                 />

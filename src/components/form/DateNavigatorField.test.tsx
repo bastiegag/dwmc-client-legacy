@@ -7,6 +7,23 @@ import { render, screen } from '@/test/utils/render'
 import { DateNavigatorField } from './DateNavigatorField'
 
 describe('DateNavigatorField', () => {
+    it('supports the transaction presentation without changing date behavior', () => {
+        render(
+            <DateNavigatorField
+                id="date"
+                label="Date"
+                date={new Date(2026, 5, 1)}
+                onSelect={() => undefined}
+                presentation="transaction"
+            />,
+        )
+
+        expect(screen.getByRole('button', { name: /Choose transaction date/ })).toHaveClass(
+            'border-b-0',
+            'rounded-none',
+        )
+        expect(screen.getByText('Date').parentElement).toHaveClass('border-b', 'border-border/60')
+    })
     it('steps through local dates across month, leap-year, and year boundaries', async () => {
         const user = userEvent.setup()
         const onSelect = vi.fn()
