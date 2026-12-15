@@ -243,7 +243,7 @@ test('shows a current financial overview consistent with Accounts and Transactio
             accounts: 1,
             budgets: 1,
             budgetSections: 0,
-            overview: 0,
+            overview: 1,
             history: 0,
         })
 

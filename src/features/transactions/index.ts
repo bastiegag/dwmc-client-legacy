@@ -8,6 +8,10 @@ export { useTransactionOptions } from './hooks/use-transaction-options'
 export { transactionQueryKeys, useTransactionOverview } from './hooks/use-transactions'
 export { useUpdateTransaction } from './hooks/use-update-transaction'
 export type { TransactionFormValues } from './schemas/transaction.schema'
+export type {
+    TransactionOverview,
+    TransactionOverviewDailyCashFlow,
+} from './types/transaction.types'
 export {
     toCreateTransactionPayload,
     toUpdateTransactionPayload,

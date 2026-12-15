@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { Alert } from '@/components/ui'
@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth'
 import { useBudgets } from '@/features/budgets'
 import { DashboardAccountsCard } from '@/features/dashboard/components/DashboardAccountsCard'
 import { DashboardBudgetCard } from '@/features/dashboard/components/DashboardBudgetCard'
+import { DashboardCalendarCard } from '@/features/dashboard/components/DashboardCalendarCard'
 import { DashboardSavingsGoalsCard } from '@/features/dashboard/components/DashboardSavingsGoalsCard'
 import RecentTransactionsCard from '@/features/dashboard/components/RecentTransactionsCard'
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
@@ -26,23 +27,27 @@ import {
     useDeleteTransaction,
     useTransaction,
     useTransactionOptions,
+    useTransactionOverview,
     useUpdateTransaction,
 } from '@/features/transactions'
 
 import { formatLocalDate, formatLocalizedDate } from '@/shared/date'
 import { getErrorMessage } from '@/shared/errors'
-import { useCurrentMonth } from '@/shared/month'
+import { getCurrentMonth, useCurrentMonth } from '@/shared/month'
 import { usePrimaryAction } from '@/shared/primary-action'
 
 export const DashboardPage = () => {
     const month = useCurrentMonth()
     const [today, setToday] = useState(() => new Date())
+    const [calendarMonth, setCalendarMonth] = useState(getCurrentMonth)
+    const previousCurrentMonth = useRef(month)
     const [searchParams, setSearchParams] = useSearchParams()
     const { user } = useAuth()
     const summaryQuery = useMonthlySummary({ month, recentLimit: 5 })
     const data = summaryQuery.data
     const accountsQuery = useAccounts()
     const budgetsQuery = useBudgets({ month })
+    const calendarOverviewQuery = useTransactionOverview({ month: calendarMonth })
     const [dialogMode, setDialogMode] = useState<'create' | 'edit' | null>(null)
     const [activeTransactionId, setActiveTransactionId] = useState<string | null>(null)
     const isDialogOpen = dialogMode !== null
@@ -78,6 +83,13 @@ export const DashboardPage = () => {
     const deleteTransaction = useDeleteTransaction()
     const transactionQuery = useTransaction(activeTransactionId ?? '')
     const [formError, setFormError] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (calendarMonth === previousCurrentMonth.current) {
+            setCalendarMonth(month)
+        }
+        previousCurrentMonth.current = month
+    }, [calendarMonth, month])
 
     useEffect(() => {
         const now = new Date()
@@ -239,6 +251,20 @@ export const DashboardPage = () => {
                 />
 
                 <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <DashboardCalendarCard
+                        month={calendarMonth}
+                        overview={calendarOverviewQuery.data}
+                        isLoading={calendarOverviewQuery.isLoading}
+                        isError={calendarOverviewQuery.isError}
+                        isFetching={calendarOverviewQuery.isFetching}
+                        errorMessage={
+                            calendarOverviewQuery.isError
+                                ? getErrorMessage(calendarOverviewQuery.error, '')
+                                : null
+                        }
+                        onRetry={() => void calendarOverviewQuery.refetch()}
+                        onMonthChange={setCalendarMonth}
+                    />
                     <DashboardBudgetCard
                         budgets={budgetsQuery.data}
                         month={month}
