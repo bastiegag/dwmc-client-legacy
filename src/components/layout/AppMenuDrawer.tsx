@@ -1,16 +1,15 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { ChevronRight, LogOut, Menu, Settings, Tags, UserRound, X } from 'lucide-react'
+import { ChevronRight, LogOut, Menu, Settings, Tags, UserRound } from 'lucide-react'
 
 import { Button } from '@/components/ui'
 import {
     Drawer,
     DrawerBody,
-    DrawerClose,
     DrawerContent,
-    DrawerHandle,
     DrawerHeader,
+    DrawerHeaderClose,
     DrawerTitle,
     DrawerTrigger,
 } from '@/components/ui/overlays'
@@ -67,23 +66,9 @@ export const AppMenuDrawer = ({ onLogout, isLoggingOut = false }: AppMenuDrawerP
             />
 
             <DrawerContent>
-                <DrawerHandle />
-                <DrawerHeader className="flex-row items-center justify-between">
+                <DrawerHeader>
                     <DrawerTitle>Menu</DrawerTitle>
-                    <DrawerClose
-                        render={
-                            <Button
-                                type="button"
-                                variant="link"
-                                color="default"
-                                icon
-                                aria-label="Close menu"
-                                className="size-11 min-h-11 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                            >
-                                <X aria-hidden="true" />
-                            </Button>
-                        }
-                    />
+                    <DrawerHeaderClose label="Close menu" />
                 </DrawerHeader>
 
                 <DrawerBody className="pt-4">

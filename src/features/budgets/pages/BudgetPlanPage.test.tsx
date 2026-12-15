@@ -343,13 +343,15 @@ describe('BudgetPlanPage', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'A budget already exists for this category and month.',
         )
-        expect(screen.getByRole('dialog', { name: 'New Budget' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'New Budget — Household' })).toBeInTheDocument()
         expect(screen.getByRole('combobox', { name: 'Category' })).toHaveTextContent('Groceries')
         expect(amount.value).toContain('125,25')
 
         await user.click(screen.getByRole('button', { name: 'Create budget' }))
         await waitFor(() => {
-            expect(screen.queryByRole('dialog', { name: 'New Budget' })).not.toBeInTheDocument()
+            expect(
+                screen.queryByRole('dialog', { name: 'New Budget — Household' }),
+            ).not.toBeInTheDocument()
         })
         expect(payloads).toEqual([
             {
@@ -560,7 +562,7 @@ describe('BudgetPlanPage', () => {
 
         await waitForElementToBeRemoved(() => screen.queryByText(/Loading budgets/i))
         await user.click(screen.getByRole('button', { name: /Groceries/ }))
-        const editDialog = await screen.findByRole('dialog', { name: 'Groceries' })
+        const editDialog = await screen.findByRole('dialog', { name: 'Groceries — Household' })
         expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
 
         fireEvent.click(screen.getByTestId('set-selected-month'))

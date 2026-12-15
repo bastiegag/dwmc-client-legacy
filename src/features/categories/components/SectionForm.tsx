@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { ColorPickerField, FormError, TextField } from '@/components/form'
+import { ColorPickerField, FormDeleteButton, FormError, TextField } from '@/components/form'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 
 import { sectionFormSchema, type SectionFormValues } from '@/features/categories/schemas'
@@ -90,30 +90,36 @@ export const SectionForm = ({
                         )}
                     />
                 </DrawerBody>
-                <DrawerFooter className="mt-0">
+                <DrawerFooter className="mt-0 pt-3">
                     <FormError message={errorMessage} />
                     {onDelete ? (
+                        <div className="flex w-full items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete section"
+                                disabled={isBusy}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
+                                onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                isLoading={isBusy}
+                                loadingText="Saving..."
+                            >
+                                {submitLabel}
+                            </Button>
+                        </div>
+                    ) : (
                         <Button
-                            type="button"
-                            variant="outlined"
-                            color="destructive"
+                            type="submit"
                             className="w-full"
-                            disabled={isBusy}
-                            isLoading={isDeletePending}
-                            loadingText="Deleting..."
-                            onClick={onDelete}
+                            isLoading={isBusy}
+                            loadingText="Saving..."
                         >
-                            Delete section
+                            {submitLabel}
                         </Button>
-                    ) : null}
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        isLoading={isBusy}
-                        loadingText="Saving..."
-                    >
-                        {submitLabel}
-                    </Button>
+                    )}
                 </DrawerFooter>
             </fieldset>
         </form>

@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useMemo } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { Check, Trash2 } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 import {
     AccountSelectionField,
@@ -12,6 +12,7 @@ import {
     FieldError,
     FieldLegend,
     Fieldset,
+    FormDeleteButton,
     FormError,
     TextareaField,
     TextField,
@@ -416,20 +417,13 @@ export const TransactionForm = ({
             </DrawerBody>
             <DrawerFooter className="mt-0 flex-row gap-3 pt-3">
                 {onDelete ? (
-                    <Button
-                        type="button"
-                        color="destructive"
-                        variant="outlined"
-                        className="h-11 min-w-0 flex-1"
+                    <FormDeleteButton
+                        label="Delete transaction"
                         disabled={isPending || isSubmitting || isDeletePending}
                         isLoading={isDeletePending}
                         loadingText="Deleting..."
-                        aria-label="Delete transaction"
                         onClick={onDelete}
-                    >
-                        <Trash2 aria-hidden="true" />
-                        <span>Delete</span>
-                    </Button>
+                    />
                 ) : null}
                 <Button
                     type="submit"

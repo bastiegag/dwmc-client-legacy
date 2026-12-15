@@ -56,7 +56,7 @@ describe('BudgetDialog', () => {
             />,
         )
 
-        expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Groceries — Household' })).toBeInTheDocument()
         expect(screen.queryByText('Budget month')).not.toBeInTheDocument()
         expect(screen.queryByLabelText(/^Month$/)).not.toBeInTheDocument()
         expect(screen.getByLabelText<HTMLInputElement>(/Amount/).value).toContain('125')
@@ -89,10 +89,10 @@ describe('BudgetDialog', () => {
             />,
         )
 
-        expect(screen.getByRole('dialog')).toHaveAccessibleDescription('Household')
+        expect(screen.getByRole('dialog')).toHaveAccessibleName('Groceries — Household')
         await user.click(screen.getByRole('combobox', { name: 'Budget section' }))
         await user.click(await screen.findByRole('option', { name: 'Transport' }))
-        expect(screen.getByRole('dialog')).toHaveAccessibleDescription('Transport')
+        expect(screen.getByRole('dialog')).toHaveAccessibleName('Groceries — Transport')
     })
 
     it('offers delete confirmation only in edit mode and reports delete errors in place', async () => {
@@ -124,7 +124,7 @@ describe('BudgetDialog', () => {
         await user.click(within(confirmation).getByRole('button', { name: 'Delete budget' }))
         expect(await within(confirmation).findByRole('alert')).toHaveTextContent('Delete denied')
         await user.click(within(confirmation).getByRole('button', { name: 'Cancel' }))
-        expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Groceries — Household' })).toBeInTheDocument()
 
         rerender(
             <BudgetDialog

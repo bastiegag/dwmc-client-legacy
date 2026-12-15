@@ -69,7 +69,7 @@ export const BudgetDialog = ({
         name: string | undefined
         baseId: string
     }>()
-    const title = mode === 'create' ? 'New Budget' : (categoryName ?? 'Edit budget')
+    const titleBase = mode === 'create' ? 'New Budget' : (categoryName ?? 'Edit budget')
 
     const values = useMemo(
         () =>
@@ -89,9 +89,11 @@ export const BudgetDialog = ({
         selectedBudgetSection?.baseId === values.budgetSectionId
             ? selectedBudgetSection.name
             : (initialBudgetSectionName ?? budgetSectionName)
+    const title = sectionName ? `${titleBase} — ${sectionName}` : titleBase
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && (isPending || isDeletePending)) return
+        if (!nextOpen) setSelectedBudgetSection(undefined)
         onOpenChange(nextOpen)
     }
 
@@ -102,12 +104,7 @@ export const BudgetDialog = ({
                 onOpenChange={handleOpenChange}
                 preventClose={isPending || isDeletePending}
                 title={title}
-                description={
-                    sectionName ??
-                    (mode === 'edit' && categoryName
-                        ? `Edit the monthly budget for ${categoryName}.`
-                        : 'Set a monthly spending target for a category.')
-                }
+                description="Set a monthly spending target for a category."
                 closeLabel="Close budget dialog"
                 className="lg:max-w-md"
             >

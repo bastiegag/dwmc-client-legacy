@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { TextField } from '@/components/form'
+import { FormDeleteButton, TextField } from '@/components/form'
 import { FormError } from '@/components/form/FormError'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 
@@ -82,23 +82,32 @@ export const BudgetSectionForm = ({
                 </DrawerBody>
                 <DrawerFooter className="mt-0">
                     <FormError message={errorMessage} />
-                    <Button type="submit" className="w-full" isLoading={isPending || isSubmitting}>
-                        {mode === 'create' ? 'Create section' : 'Save section'}
-                    </Button>
                     {mode === 'edit' && canDelete && onDelete ? (
-                        <div className="border-t border-border/60 pt-3">
-                            <Button
-                                type="button"
-                                color="destructive"
-                                variant="outlined"
-                                className="w-full"
+                        <div className="flex w-full items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete budget section"
                                 disabled={disabled}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
                                 onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                isLoading={isPending || isSubmitting}
                             >
-                                Delete section
+                                Save section
                             </Button>
                         </div>
-                    ) : null}
+                    ) : (
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            isLoading={isPending || isSubmitting}
+                        >
+                            {mode === 'create' ? 'Create section' : 'Save section'}
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         variant="outlined"

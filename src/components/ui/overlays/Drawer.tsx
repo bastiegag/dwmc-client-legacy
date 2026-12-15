@@ -13,6 +13,9 @@ import {
 } from 'react'
 
 import { Dialog as DialogPrimitive, type DialogPopupState } from '@base-ui/react/dialog'
+import { X } from 'lucide-react'
+
+import { Button } from '@/components/ui/actions/Button'
 
 import { cn } from '@/lib/utils'
 
@@ -137,8 +140,19 @@ export const DrawerContent = forwardRef<
         if (!(event.target instanceof Element)) {
             return
         }
+        if (event.target.closest('button')) return
+        const targetDialog = event.target.closest('[role="dialog"]')
+        if (targetDialog && targetDialog !== popupRef.current) return
         const handle = event.target.closest('[data-drawer-handle]')
-        if (!handle || !popupRef.current?.contains(handle)) return
+        if (
+            !handle ||
+            !popupRef.current?.contains(handle) ||
+            handle.closest('[role="dialog"]') !== popupRef.current
+        )
+            return
+
+        event.stopPropagation()
+        event.nativeEvent.stopImmediatePropagation()
 
         if (gestureRef.current) return
 
@@ -196,7 +210,17 @@ export const DrawerContent = forwardRef<
             setDragDistance(0)
             setIsDragging(false)
 
-            if (shouldDismiss) rootActionsRef?.current?.close()
+            if (shouldDismiss) {
+                window.setTimeout(() => {
+                    const closeButton =
+                        popupRef.current?.querySelector<HTMLElement>('[data-drawer-close]')
+                    if (closeButton) {
+                        closeButton.click()
+                    } else {
+                        rootActionsRef?.current?.close()
+                    }
+                }, 0)
+            }
         }
 
         const handleCancel = (cancelEvent: PointerEvent) => {
@@ -292,10 +316,43 @@ export const DrawerHandle = ({ className, ...props }: HTMLAttributes<HTMLDivElem
 DrawerHandle.displayName = 'DrawerHandle'
 
 export const DrawerHeader = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-    <div className={cn('flex shrink-0 flex-col gap-1.5 text-left', className)} {...props} />
+    <div
+        className={cn(
+            'relative flex min-h-11 shrink-0 items-center justify-center px-11 text-center',
+            className,
+        )}
+        {...props}
+    />
 )
 
 DrawerHeader.displayName = 'DrawerHeader'
+
+export type DrawerHeaderCloseProps = {
+    label: string
+    disabled?: boolean
+}
+
+export const DrawerHeaderClose = ({ label, disabled = false }: DrawerHeaderCloseProps) => (
+    <DrawerClose
+        render={
+            <Button
+                type="button"
+                data-drawer-close=""
+                variant="link"
+                color="default"
+                icon
+                className="absolute right-0 top-1/2 size-11 min-h-11 -translate-y-1/2 rounded-md"
+                disabled={disabled}
+                aria-label={label}
+                onClick={(event) => event.stopPropagation()}
+            />
+        }
+    >
+        <X aria-hidden="true" />
+    </DrawerClose>
+)
+
+DrawerHeaderClose.displayName = 'DrawerHeaderClose'
 
 export const DrawerBody = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
     <div
@@ -326,7 +383,11 @@ export const DrawerTitle = forwardRef<
     <DialogPrimitive.Title
         {...props}
         ref={ref}
-        className={cn('text-lg font-semibold text-foreground', className)}
+        className={cn(
+            'min-w-0 max-w-full cursor-grab select-none truncate text-lg font-semibold text-foreground active:cursor-grabbing',
+            className,
+        )}
+        data-drawer-handle=""
     />
 ))
 

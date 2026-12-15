@@ -161,6 +161,7 @@ export {
     DrawerFooter,
     DrawerHandle,
     DrawerHeader,
+    DrawerHeaderClose,
     DrawerOverlay,
     DrawerPortal,
     DrawerTitle,

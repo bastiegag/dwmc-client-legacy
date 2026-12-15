@@ -13,7 +13,6 @@ import {
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
-    DrawerHandle,
     DrawerTitle,
     DrawerTrigger,
 } from './Drawer'
@@ -23,7 +22,6 @@ const renderDrawer = (preventClose = false) =>
         <Drawer preventClose={preventClose}>
             <DrawerTrigger render={<Button />}>Open drawer</DrawerTrigger>
             <DrawerContent>
-                <DrawerHandle data-testid="drawer-handle" />
                 <DrawerTitle>Transaction filters</DrawerTitle>
                 <DrawerDescription>Narrow the transaction list.</DrawerDescription>
                 <DrawerBody data-testid="drawer-body">
@@ -65,7 +63,6 @@ const NestedDrawers = ({ preventChildClose = false }: { preventChildClose?: bool
     return (
         <Drawer defaultOpen>
             <DrawerContent>
-                <DrawerHandle />
                 <DrawerTitle>Parent drawer</DrawerTitle>
                 <DrawerBody>
                     <Input aria-label="Parent field" defaultValue="Keep this value" />
@@ -76,7 +73,6 @@ const NestedDrawers = ({ preventChildClose = false }: { preventChildClose?: bool
                     >
                         <DrawerTrigger render={<Button />}>Open child drawer</DrawerTrigger>
                         <DrawerContent>
-                            <DrawerHandle />
                             <DrawerTitle>Child drawer</DrawerTitle>
                             <DrawerBody data-testid="child-body">Child drawer content</DrawerBody>
                             <DrawerFooter>
@@ -189,7 +185,7 @@ describe('Drawer', () => {
 
         await user.click(screen.getByRole('button', { name: 'Open drawer' }))
         const dialog = await screen.findByRole('dialog')
-        const handle = screen.getByTestId('drawer-handle')
+        const handle = screen.getByRole('heading', { name: 'Transaction filters' })
 
         fireEvent.pointerDown(handle, {
             pointerId: 1,
@@ -229,7 +225,7 @@ describe('Drawer', () => {
 
         await user.click(screen.getByRole('button', { name: 'Open drawer' }))
         const dialog = await screen.findByRole('dialog')
-        const handle = screen.getByTestId('drawer-handle')
+        const handle = screen.getByRole('heading', { name: 'Transaction filters' })
 
         fireEvent.pointerDown(handle, {
             pointerId: 1,
@@ -267,7 +263,7 @@ describe('Drawer', () => {
             const { unmount } = renderDrawer()
             await user.click(screen.getByRole('button', { name: 'Open drawer' }))
             const dialog = await screen.findByRole('dialog')
-            dragHandle(screen.getByTestId('drawer-handle'), endX, endY)
+            dragHandle(screen.getByRole('heading', { name: 'Transaction filters' }), endX, endY)
 
             expect(dialog).toBeVisible()
             unmount()
@@ -312,7 +308,7 @@ describe('Drawer', () => {
         await user.keyboard('{Escape}')
         expect(dialog).toBeVisible()
 
-        dragHandle(screen.getByTestId('drawer-handle'), 20, 260)
+        dragHandle(screen.getByRole('heading', { name: 'Transaction filters' }), 20, 260)
         expect(dialog).toBeVisible()
         expect(dialog.style.transform).toBe('')
 

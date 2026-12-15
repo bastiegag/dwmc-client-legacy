@@ -2,7 +2,12 @@ import { useEffect } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import { CategorySelectionField, CurrencyInput, SelectField } from '@/components/form'
+import {
+    CategorySelectionField,
+    CurrencyInput,
+    FormDeleteButton,
+    SelectField,
+} from '@/components/form'
 import { FormError } from '@/components/form/FormError'
 import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
 
@@ -270,31 +275,36 @@ export const BudgetForm = ({
                             ) : null}
                         </div>
                     ) : null}
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={isBudgetQueryPending || hasBudgetQueryError}
-                        isLoading={isDisabled}
-                        loadingText="Saving..."
-                    >
-                        {submitLabel}
-                    </Button>
                     {onDelete ? (
-                        <div className="border-t border-border/60 pt-4">
-                            <Button
-                                type="button"
-                                color="destructive"
-                                variant="outlined"
-                                className="w-full"
+                        <div className="flex w-full items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete budget"
                                 disabled={isDisabled}
                                 isLoading={isDeletePending}
                                 loadingText="Deleting..."
                                 onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                disabled={isBudgetQueryPending || hasBudgetQueryError}
+                                isLoading={isDisabled}
+                                loadingText="Saving..."
                             >
-                                Delete budget
+                                {submitLabel}
                             </Button>
                         </div>
-                    ) : null}
+                    ) : (
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={isBudgetQueryPending || hasBudgetQueryError}
+                            isLoading={isDisabled}
+                            loadingText="Saving..."
+                        >
+                            {submitLabel}
+                        </Button>
+                    )}
                 </DrawerFooter>
             </fieldset>
         </form>

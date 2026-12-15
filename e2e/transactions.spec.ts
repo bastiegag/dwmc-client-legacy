@@ -1162,7 +1162,7 @@ test('keeps long transaction content and the dialog within supported viewports',
         expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(width)
         const handle = dialog.locator('[data-drawer-handle]')
         if (width >= 1024) {
-            await expect(handle).toBeHidden()
+            await expect(handle).toBeVisible()
             expect(
                 Math.abs((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0) / 2 - width / 2),
             ).toBeLessThan(1)

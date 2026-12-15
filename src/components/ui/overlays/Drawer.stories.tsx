@@ -12,7 +12,6 @@ import {
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
-    DrawerHandle,
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
@@ -28,7 +27,7 @@ const meta = {
                 component: [
                     'Use Drawer for mobile-first secondary tasks that benefit from a bottom-up surface. On desktop the same Base UI dialog instance is centered, so resizing does not replace the mounted form or create another focus trap.',
                     'Use Dialog for conventional centered modal workflows and ConfirmDialog for destructive confirmation. Drawer is not a replacement for existing dialogs unless a feature is explicitly migrated.',
-                    'A DrawerHandle adds optional pointer swipe dismissal. Dragging starts only on this handle; content scrolls normally. A short downward drag returns to rest, while a longer or sufficiently fast downward drag requests close.',
+                    'The title is the optional pointer swipe dismissal surface; content scrolls normally. A short downward drag returns to rest, while a longer or sufficiently fast downward drag requests close.',
                     'Pass `preventClose` while an operation is pending or unsaved work must be protected. It cancels swipe, Escape, close-button, and backdrop dismissal until the prop is removed. Nested drawers force-render Base UI backdrops; nested portal order places the child backdrop above the parent popup and below the child popup. Base UI manages focus trapping, Escape priority, and focus restoration.',
                     'The mobile surface animates its vertical translate and the desktop surface animates scale/opacity. The transitions respect the operating system reduced-motion preference.',
                     'Always provide DrawerTitle, an accessible close control, and explicit actions. The handle is decorative and never the only way to dismiss the drawer.',
@@ -60,7 +59,6 @@ const DrawerExample = ({
         <Drawer preventClose={dismissalBlocked}>
             <DrawerTrigger render={<Button />}>Open drawer</DrawerTrigger>
             <DrawerContent fullScreen={fullScreen}>
-                <DrawerHandle data-testid="drawer-handle" />
                 <DrawerHeader>
                     <DrawerTitle>{title}</DrawerTitle>
                     <DrawerDescription>{description}</DrawerDescription>
@@ -105,7 +103,6 @@ const FormDrawer = () => (
     <Drawer>
         <DrawerTrigger render={<Button />}>Add transaction</DrawerTrigger>
         <DrawerContent>
-            <DrawerHandle data-testid="drawer-handle" />
             <DrawerHeader>
                 <DrawerTitle>Add transaction</DrawerTitle>
                 <DrawerDescription>Enter the payee and amount.</DrawerDescription>
@@ -134,7 +131,6 @@ const NestedDrawerExample = () => {
     return (
         <Drawer defaultOpen>
             <DrawerContent fullScreen>
-                <DrawerHandle data-testid="drawer-handle" />
                 <DrawerHeader>
                     <DrawerTitle>Transaction</DrawerTitle>
                     <DrawerDescription>The parent form remains mounted.</DrawerDescription>
@@ -149,7 +145,6 @@ const NestedDrawerExample = () => {
                             Choose category
                         </DrawerTrigger>
                         <DrawerContent>
-                            <DrawerHandle data-testid="drawer-handle" />
                             <DrawerHeader>
                                 <DrawerTitle>Choose category</DrawerTitle>
                                 <DrawerDescription>
@@ -227,7 +222,7 @@ export const SwipeFollowsFinger: Story = {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
         const dialog = await canvas.findByRole('dialog', { name: 'Swipe panel' })
-        const handle = canvas.getByTestId('drawer-handle')
+        const handle = canvas.getByRole('heading', { name: 'Swipe panel' })
         const rect = handle.getBoundingClientRect()
         const startX = rect.left + rect.width / 2
         const startY = rect.top + rect.height / 2
@@ -266,7 +261,7 @@ export const BelowThresholdReturnsToRest: Story = {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
         const dialog = await canvas.findByRole('dialog', { name: 'Short swipe' })
-        const handle = canvas.getByTestId('drawer-handle')
+        const handle = canvas.getByRole('heading', { name: 'Short swipe' })
         const rect = handle.getBoundingClientRect()
         const startX = rect.left + rect.width / 2
         const startY = rect.top + rect.height / 2
@@ -302,7 +297,7 @@ export const DismissalPrevented: Story = {
         const canvas = within(canvasElement.ownerDocument.body)
         await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }))
         const dialog = await canvas.findByRole('dialog', { name: 'Protected form' })
-        const handle = canvas.getByTestId('drawer-handle')
+        const handle = canvas.getByRole('heading', { name: 'Protected form' })
         const rect = handle.getBoundingClientRect()
         const startX = rect.left + rect.width / 2
         const startY = rect.top + rect.height / 2
@@ -343,7 +338,7 @@ export const NestedDrawers: Story = {
         await userEvent.click(childTrigger)
 
         const child = await canvas.findByRole('dialog', { name: 'Choose category' })
-        await expect(within(child).getByTestId('drawer-handle')).toBeVisible()
+        await expect(within(child).getByRole('heading', { name: 'Choose category' })).toBeVisible()
         const document = canvasElement.ownerDocument
         const backdrops = Array.from(document.querySelectorAll('[role="presentation"][data-open]'))
         expect(backdrops).toHaveLength(2)
@@ -373,7 +368,9 @@ export const NestedDrawers: Story = {
 
         await userEvent.click(childTrigger)
         const reopenedChild = await canvas.findByRole('dialog', { name: 'Choose category' })
-        const reopenedHandle = within(reopenedChild).getByTestId('drawer-handle')
+        const reopenedHandle = within(reopenedChild).getByRole('heading', {
+            name: 'Choose category',
+        })
         const rect = reopenedHandle.getBoundingClientRect()
         const startX = rect.left + rect.width / 2
         const startY = rect.top + rect.height / 2
@@ -408,7 +405,6 @@ export const KeyboardInteraction: Story = {
             <Drawer>
                 <DrawerTrigger render={<Button />}>Open with keyboard</DrawerTrigger>
                 <DrawerContent>
-                    <DrawerHandle />
                     <DrawerTitle>Keyboard panel</DrawerTitle>
                     <DrawerDescription>Press Escape to close.</DrawerDescription>
                     <DrawerBody className="py-4">

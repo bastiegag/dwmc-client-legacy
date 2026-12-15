@@ -1,7 +1,5 @@
-import { X } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 
-import { Button } from '@/components/ui/actions/Button'
 import { Input } from '@/components/ui/forms/Input'
 
 import { cn } from '@/lib/utils'
@@ -9,12 +7,11 @@ import { cn } from '@/lib/utils'
 import {
     Drawer,
     DrawerBody,
-    DrawerClose,
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
-    DrawerHandle,
     DrawerHeader,
+    DrawerHeaderClose,
     DrawerTitle,
     DrawerTrigger,
 } from './Drawer'
@@ -50,27 +47,12 @@ export const SelectionDrawer = ({
     <Drawer open={open} onOpenChange={onOpenChange} preventClose={preventClose}>
         <DrawerTrigger render={trigger} />
         <DrawerContent className={cn('overflow-hidden', className)}>
-            <DrawerHandle />
-            <DrawerHeader className="flex-row items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <DrawerTitle>{title}</DrawerTitle>
-                    <DrawerDescription className="sr-only">
-                        Choose an option. Your current form will remain open.
-                    </DrawerDescription>
-                </div>
-                <DrawerClose
-                    render={
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            icon
-                            disabled={preventClose}
-                            aria-label={`Close ${title.toLowerCase()}`}
-                        />
-                    }
-                >
-                    <X aria-hidden="true" />
-                </DrawerClose>
+            <DrawerHeader>
+                <DrawerTitle>{title}</DrawerTitle>
+                <DrawerDescription className="sr-only">
+                    Choose an option. Your current form will remain open.
+                </DrawerDescription>
+                <DrawerHeaderClose label={`Close ${title.toLowerCase()}`} disabled={preventClose} />
             </DrawerHeader>
             {search ? (
                 <div className="shrink-0 py-4">

@@ -1,17 +1,13 @@
-import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-
-import { Button } from '@/components/ui/actions/Button'
 
 import { cn } from '@/lib/utils'
 
 import {
     Drawer,
-    DrawerClose,
     DrawerContent,
     DrawerDescription,
-    DrawerHandle,
     DrawerHeader,
+    DrawerHeaderClose,
     DrawerTitle,
 } from './Drawer'
 
@@ -40,25 +36,12 @@ export const FormDrawer = ({
 }: FormDrawerProps) => (
     <Drawer open={open} onOpenChange={onOpenChange} preventClose={preventClose}>
         <DrawerContent fullScreen={fullScreen} className={cn('overflow-hidden', className)}>
-            <DrawerHandle />
-            <DrawerHeader className="flex-row items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <DrawerTitle>{title}</DrawerTitle>
-                    {description ? <DrawerDescription>{description}</DrawerDescription> : null}
-                </div>
-                <DrawerClose
-                    render={
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            icon
-                            disabled={preventClose}
-                            aria-label={closeLabel}
-                        />
-                    }
-                >
-                    <X aria-hidden="true" />
-                </DrawerClose>
+            <DrawerHeader>
+                <DrawerTitle>{title}</DrawerTitle>
+                {description ? (
+                    <DrawerDescription className="sr-only">{description}</DrawerDescription>
+                ) : null}
+                <DrawerHeaderClose label={closeLabel} disabled={preventClose} />
             </DrawerHeader>
             {children}
         </DrawerContent>

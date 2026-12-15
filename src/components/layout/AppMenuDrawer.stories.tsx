@@ -111,9 +111,9 @@ export const SwipeDismissal: Story = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }))
 
         const dialog = await body.findByRole('dialog', { name: 'Menu' })
-        const handle = dialog.querySelector('[data-drawer-handle]')
+        const handle = within(dialog).getByRole('heading', { name: 'Menu' })
         if (!(handle instanceof HTMLElement)) {
-            throw new Error('The menu drawer handle was not rendered.')
+            throw new Error('The menu drawer title was not rendered.')
         }
 
         fireEvent.pointerDown(handle, {

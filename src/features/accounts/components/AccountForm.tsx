@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
     ColorPickerField,
     CurrencyInput,
+    FormDeleteButton,
     FormError,
     IconPickerField,
     TextField,
@@ -189,21 +190,11 @@ export const AccountForm = ({
 
                 <FormError message={errorMessage} />
             </DrawerBody>
-            <DrawerFooter className="mt-0 sm:flex-col-reverse">
-                <Button
-                    type="submit"
-                    className="w-full"
-                    isLoading={isPending || isSubmitting}
-                    disabled={isDeletePending}
-                    loadingText="Saving..."
-                >
-                    {submitLabel}
-                </Button>
-
+            <DrawerFooter className="mt-0 pt-3">
                 {onDelete ? (
-                    <div className="border-t border-border/60 pt-4">
+                    <div className="w-full space-y-3">
                         {deleteDisabledReason ? (
-                            <p className="mb-3 text-sm text-muted-foreground" role="status">
+                            <p className="text-sm text-muted-foreground" role="status">
                                 {deleteDisabledReason}
                             </p>
                         ) : null}
@@ -211,27 +202,43 @@ export const AccountForm = ({
                             <Button
                                 type="button"
                                 variant="link"
-                                className="mb-2 w-full"
+                                className="w-full"
                                 disabled={isFormBusy}
                                 onClick={onRetryDeleteCheck}
                             >
                                 Retry balance check
                             </Button>
                         ) : null}
-                        <Button
-                            type="button"
-                            color="destructive"
-                            variant="outlined"
-                            className="w-full"
-                            disabled={isFormBusy || Boolean(deleteDisabledReason)}
-                            isLoading={isDeletePending}
-                            loadingText="Deleting..."
-                            onClick={onDelete}
-                        >
-                            Delete account
-                        </Button>
+                        <div className="flex items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete account"
+                                disabled={isFormBusy || Boolean(deleteDisabledReason)}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
+                                onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                isLoading={isPending || isSubmitting}
+                                disabled={isDeletePending}
+                                loadingText="Saving..."
+                            >
+                                {submitLabel}
+                            </Button>
+                        </div>
                     </div>
-                ) : null}
+                ) : (
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        isLoading={isPending || isSubmitting}
+                        disabled={isDeletePending}
+                        loadingText="Saving..."
+                    >
+                        {submitLabel}
+                    </Button>
+                )}
             </DrawerFooter>
         </form>
     )
