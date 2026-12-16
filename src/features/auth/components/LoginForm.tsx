@@ -8,7 +8,10 @@ import { AppLink, Button } from '@/components/ui'
 import { useLogin } from '@/features/auth/hooks'
 import { type LoginInput, loginSchema } from '@/features/auth/schemas'
 
+import { featureFlags } from '@/shared/config'
+
 type ReturnLocation = string | { pathname?: string; search?: string; hash?: string }
+type LoginFormProps = { showSignupLink?: boolean }
 
 const getDestination = (state: unknown): string => {
     const from = (state as { from?: ReturnLocation } | null)?.from
@@ -19,7 +22,7 @@ const getDestination = (state: unknown): string => {
     return `${from.pathname ?? ''}${from.search ?? ''}${from.hash ?? ''}` || '/dashboard'
 }
 
-export const LoginForm = () => {
+export const LoginForm = ({ showSignupLink = featureFlags.signup }: LoginFormProps) => {
     const navigate = useNavigate()
     const location = useLocation()
     const { login, isPending } = useLogin()
@@ -77,9 +80,11 @@ export const LoginForm = () => {
             >
                 Sign in
             </Button>
-            <p className="text-center text-sm">
-                Don&apos;t have an account? <AppLink to="/signup">Sign up</AppLink>
-            </p>
+            {showSignupLink && (
+                <p className="text-center text-sm">
+                    Don&apos;t have an account? <AppLink to="/signup">Sign up</AppLink>
+                </p>
+            )}
         </form>
     )
 }

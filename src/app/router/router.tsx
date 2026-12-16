@@ -147,9 +147,12 @@ const router = createBrowserRouter([
                 children: [
                     { index: true, element: <Navigate to="/login" replace /> },
                     { path: 'login', element: <LoginPage /> },
-                    { path: 'signup', element: <SignupPage /> },
                     { path: 'forgot-password', element: <ForgotPasswordPage /> },
                 ],
+            },
+            {
+                element: <AnonymousRoute requiresSignupEnabled />,
+                children: [{ path: 'signup', element: <SignupPage /> }],
             },
             { path: 'reset-password', element: <ResetPasswordPage /> },
         ],

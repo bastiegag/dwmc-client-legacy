@@ -38,11 +38,21 @@ jobs:
 
             - name: Run Playwright tests
               env:
-                  VITE_APP_URL: http://localhost:5182
+                  VITE_APP_URL: http://localhost:5183
                   VITE_API_URL: /api/v1
                   VITE_SUPABASE_URL: https://example.supabase.co
                   VITE_SUPABASE_ANON_KEY: test-anon-key
+                  VITE_FEATURE_SIGNUP: 'true'
               run: npm run test:e2e
+
+            - name: Run disabled Signup tests
+              env:
+                  VITE_APP_URL: http://localhost:5184
+                  VITE_API_URL: /api/v1
+                  VITE_SUPABASE_URL: https://example.supabase.co
+                  VITE_SUPABASE_ANON_KEY: test-anon-key
+                  VITE_FEATURE_SIGNUP: 'false'
+              run: npm run test:e2e:signup-disabled
 
             - name: Upload Playwright report
               if: always()

@@ -3,8 +3,8 @@
 ## Local workflow
 
 1. Copy `.env.example` to `.env.local`.
-2. Configure `VITE_APP_URL`, `VITE_API_URL`, `VITE_SUPABASE_URL`, and
-   `VITE_SUPABASE_ANON_KEY`.
+2. Configure `VITE_APP_URL`, `VITE_API_URL`, `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY`, and `VITE_FEATURE_SIGNUP`.
 3. Start the local `dwmc-api` service when using the application against
    backend data.
 4. Run `npm run dev`.
@@ -27,11 +27,18 @@ Open `https://<computer-LAN-IP>:5182` on the device. For Supabase signup
 redirects, set `VITE_APP_URL` to that HTTPS origin for the mobile run and allow
 the URL in the Supabase Auth redirect settings. `VITE_API_URL` and the API
 proxy remain unchanged. Stop the mobile server before starting normal
-development or Playwright; both modes use port `5182`.
+development; both modes use port `5182`. Playwright starts its own Vite
+servers on ports `5183` and `5184`, which must be available.
 
 Supabase is used for Auth only. All `VITE_*` values are browser-visible;
 database credentials, service-role keys, and deployment secrets never belong in
 this repository.
+
+`VITE_FEATURE_SIGNUP` defaults to `false`; set it to the exact string `true` in
+`.env.local` when exercising public registration locally. Missing or invalid
+values keep registration disabled. Vite resolves this flag at build time:
+restart the development server after changing it, and rebuild/redeploy to
+change it in a deployed bundle.
 
 ### Password policy
 

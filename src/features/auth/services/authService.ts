@@ -5,6 +5,7 @@ import {
 } from '@/features/auth/types'
 
 import { supabase } from '@/lib/supabase'
+import { featureFlags } from '@/shared/config'
 
 type AuthOperation = 'login' | 'signup' | 'recovery' | 'reset' | 'logout' | 'session'
 
@@ -87,6 +88,13 @@ export const authService = {
     },
 
     async signup({ email, password }: Omit<SignupCredentials, 'confirmPassword'>) {
+        if (!featureFlags.signup) {
+            throw new AuthServiceError(
+                'Account registration is currently unavailable.',
+                'SIGNUP_DISABLED',
+            )
+        }
+
         const { data, error } = await supabase.auth.signUp({
             email,
             password,

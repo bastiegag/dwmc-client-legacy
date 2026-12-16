@@ -20,11 +20,15 @@ The current route map includes:
 - `/tools/settings`
 - `/categories`
 - `/login`
-- `/signup`
+- `/signup` (only when `VITE_FEATURE_SIGNUP=true`; otherwise redirects to `/login`)
 - `/forgot-password`
 - `/reset-password`
 
 The root route redirects to `/login`.
+Signup visibility and routing use the centralized build-time
+`featureFlags.signup` value. Disabled signup redirects anonymous users to
+`/login` with replacement navigation; authenticated users continue to redirect
+to `/dashboard`.
 The protected app index route redirects to `/dashboard`.
 The protected `/tools` index redirects to `/tools/settings`.
 The `/tools/categories` path redirects to `/categories`.

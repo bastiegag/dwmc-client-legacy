@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 
 import { LoginForm } from '@/features/auth/components/LoginForm'
@@ -27,6 +27,7 @@ vi.mock('react-router-dom', async () => {
 })
 
 beforeEach(() => {
+    vi.stubEnv('VITE_FEATURE_SIGNUP', 'false')
     vi.clearAllMocks()
     locationState.current = null
     vi.mocked(useLogin).mockReturnValue({
@@ -34,6 +35,10 @@ beforeEach(() => {
         isPending: false,
         error: null,
     })
+})
+
+afterEach(() => {
+    vi.unstubAllEnvs()
 })
 
 describe('LoginForm', () => {
@@ -49,8 +54,16 @@ describe('LoginForm', () => {
     })
 
     it('renders link to sign up', () => {
+        vi.stubEnv('VITE_FEATURE_SIGNUP', 'true')
         render(<LoginForm />)
         expect(screen.getByRole('link', { name: /sign up/i })).toBeInTheDocument()
+    })
+
+    it('hides signup while keeping sign in and password recovery available', () => {
+        render(<LoginForm />)
+        expect(screen.queryByRole('link', { name: /sign up/i })).not.toBeInTheDocument()
+        expect(screen.getByRole('link', { name: /forgot your password/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
     })
 
     it('renders link to forgot password', () => {

@@ -33,6 +33,17 @@ section requests needed to render authenticated pages. Keep protected API mocks
 explicit and add a handler for each endpoint a workflow needs; do not globally
 bypass unexpected `/api` requests.
 
+Playwright uses isolated configurations for Signup: the full suite runs with
+`VITE_FEATURE_SIGNUP=true` on port 5183, while
+`npm run test:e2e:signup-disabled` runs
+`e2e/signup-disabled.spec.ts` with it `false` on port 5184. The environment is
+explicit in `playwright.config.ts` and
+`playwright.signup-disabled.config.ts`; stop other servers using these ports
+before running E2E tests. Storybook sets Signup enabled for authentication
+interaction stories, while LoginForm stories explicitly show both link states.
+Unit tests cover the centralized flag parser and service guard without relying
+on a developer's local `.env` values.
+
 The authentication E2E boundary includes successful login, anonymous-only route
 redirects, logout protection and cache isolation, invalid and valid password
 recovery links, and authenticated API page rendering. Password recovery tests use
@@ -130,11 +141,12 @@ deterministic Auth and API route mocks, so the standard suite does not require
 a live API, database, or Supabase project.
 
 The normal Vitest and Playwright suites use mocks and do not require a running
-PostgreSQL database or live Supabase credentials. Playwright starts the normal
-HTTP Vite server at `http://localhost:5182`, matching its configured base URL;
-it does not require local TLS certificates. Stop `npm run dev:mobile` before
-running Playwright because the mobile server uses the same port. Local E2E
-runs use the deterministic Auth and API route fixtures in `e2e/`.
+PostgreSQL database or live Supabase credentials. The enabled Playwright suite
+starts Vite at `http://localhost:5183`; the disabled-Signup suite starts it at
+`http://localhost:5184`. These match their respective configured base URLs and
+do not require local TLS certificates. Stop other servers using those ports
+before running E2E tests. Local E2E runs use the deterministic Auth and API
+route fixtures in `e2e/`.
 
 ## Testing Guidelines
 

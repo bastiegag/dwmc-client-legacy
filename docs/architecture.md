@@ -82,7 +82,12 @@ The root route redirects to `/login`. Protected application routes include:
 - `/tools/profile`
 - `/tools/settings`
 
-Anonymous auth routes are `/login`, `/signup`, and `/forgot-password`.
+Anonymous auth routes are `/login` and `/forgot-password`; `/signup` is
+available only when the centralized `featureFlags.signup` setting is enabled.
+When disabled, anonymous `/signup` navigation is replaced with `/login`, while
+authenticated users retain the existing redirect to `/dashboard`. This
+build-time frontend flag is a UX control only; Supabase must independently
+disable public registration for a private beta.
 `/reset-password` remains available for an authenticated recovery session.
 `/tools/categories` redirects to `/categories`; unmatched routes render the
 not-found page.
