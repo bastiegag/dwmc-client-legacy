@@ -30,6 +30,14 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const SignupEnabled: Story = {
+    args: { showSignupLink: true },
+}
+
+export const SignupDisabled: Story = {
+    args: { showSignupLink: false },
+}
+
 export const ValidationErrors: Story = {
     play: async ({ canvas, userEvent }) => {
         await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }))

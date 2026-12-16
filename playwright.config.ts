@@ -8,13 +8,13 @@ export default defineConfig({
     workers: process.env.CI ? 1 : undefined,
     reporter: 'html',
     use: {
-        baseURL: 'http://localhost:5182',
+        baseURL: 'http://localhost:5183',
         trace: 'on-first-retry',
     },
     projects: [
         {
             name: 'chromium',
-            testIgnore: /mobile-smoke\.spec\.ts/,
+            testIgnore: [/mobile-smoke\.spec\.ts/, /signup-disabled\.spec\.ts/],
             use: { ...devices['Desktop Chrome'] },
         },
         {
@@ -24,11 +24,13 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: 'npm run dev',
-        url: 'http://localhost:5182',
-        reuseExistingServer: !process.env.CI,
+        command: 'npm run dev -- --port 5183 --strictPort --bypass-lock',
+        url: 'http://localhost:5183',
+        reuseExistingServer: false,
         env: {
             BROWSER: 'none',
+            VITE_FEATURE_SIGNUP: 'true',
+            VITE_APP_URL: 'http://localhost:5183',
         },
     },
 })

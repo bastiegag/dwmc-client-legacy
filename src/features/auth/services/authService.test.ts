@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { authService } from '@/features/auth/services'
 
@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 
 afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
 })
 
 describe('authService', () => {
@@ -57,6 +58,23 @@ describe('authService', () => {
     })
 
     describe('signup', () => {
+        beforeEach(() => {
+            vi.stubEnv('VITE_FEATURE_SIGNUP', 'true')
+        })
+
+        it('does not send a registration request when signup is disabled', async () => {
+            vi.stubEnv('VITE_FEATURE_SIGNUP', 'false')
+            const signUp = vi.spyOn(supabase.auth, 'signUp')
+
+            await expect(
+                authService.signup({ email: 'newuser@example.com', password: 'Password123!' }),
+            ).rejects.toMatchObject({
+                message: 'Account registration is currently unavailable.',
+                code: 'SIGNUP_DISABLED',
+            })
+            expect(signUp).not.toHaveBeenCalled()
+        })
+
         it('returns user data for a new email', async () => {
             const result = await authService.signup({
                 email: 'newuser@example.com',

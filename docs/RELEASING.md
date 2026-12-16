@@ -23,7 +23,39 @@ credentials.
 ## Environment
 
 The frontend requires `VITE_APP_URL`, `VITE_API_URL`, `VITE_SUPABASE_URL`, and
-`VITE_SUPABASE_ANON_KEY`. All `VITE_*` values are browser-visible.
+`VITE_SUPABASE_ANON_KEY`. `VITE_FEATURE_SIGNUP` controls the registration UI
+and defaults to `false`. All `VITE_*` values are browser-visible and are
+resolved when Vite builds the bundle; changing a deployment value requires a
+new build and redeployment.
+
+## Private beta registration
+
+Set `VITE_FEATURE_SIGNUP=false` in the private-beta build. This hides the
+registration link, redirects anonymous `/signup` navigation to `/login`, and
+blocks the frontend registration service. The flag is not an authorization
+boundary: direct requests to Supabase Auth can bypass frontend behavior.
+
+Before beta release, disable public registration in the Supabase project:
+open **Authentication → Settings → General** and turn off **Allow new users
+to sign up**. Keep the Email provider enabled so existing users can continue
+to sign in and request password resets. Supabase documents that with public
+signups disabled, only existing users can sign in. Verify an existing user's
+password login, recovery email, configured reset redirect, and password update
+against the selected project before launch; no live project was changed or
+verified during this task.
+
+Supabase also provides administrative user invitation and provisioning
+operations, including `auth.admin.inviteUserByEmail` and `auth.admin.createUser`.
+These require a trusted admin context and must never use a service-role key in
+this frontend. This application does not implement an invitation/provisioning
+flow. If beta users are to be invited, verify the chosen project's behavior
+with public signups disabled and provision them only through a trusted
+administrator or server process.
+
+For a future public release, explicitly set `VITE_FEATURE_SIGNUP=true` in the
+build environment and enable public signups in Supabase, then rebuild and
+redeploy. Do not enable the frontend alone; Supabase's project-level setting
+must match the intended registration policy.
 
 See [API integration](api.md), [testing](testing.md), and the repository README
 for setup details. Future production deployment is deliberate future work and

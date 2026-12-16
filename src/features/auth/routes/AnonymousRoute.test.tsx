@@ -1,7 +1,8 @@
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AnonymousRoute } from '@/features/auth/routes/AnonymousRoute'
 
@@ -9,17 +10,38 @@ const useAuthMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/features/auth/hooks', () => ({ useAuth: useAuthMock }))
 
-const renderRoute = () =>
+const LocationProbe = () => {
+    const location = useLocation()
+    const navigate = useNavigate()
+
+    return (
+        <>
+            <output data-testid="current-path">{location.pathname}</output>
+            <button onClick={() => navigate(-1)}>Go back</button>
+        </>
+    )
+}
+
+const renderRoute = (initialEntries = ['/login']) =>
     render(
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={initialEntries}>
             <Routes>
                 <Route element={<AnonymousRoute />}>
                     <Route path="/login" element={<div>login</div>} />
+                    <Route path="/forgot-password" element={<div>forgot password</div>} />
+                </Route>
+                <Route element={<AnonymousRoute requiresSignupEnabled />}>
+                    <Route path="/signup" element={<div>signup form</div>} />
                 </Route>
                 <Route path="/dashboard" element={<div>dashboard</div>} />
             </Routes>
+            <LocationProbe />
         </MemoryRouter>,
     )
+
+afterEach(() => {
+    vi.unstubAllEnvs()
+})
 
 describe('AnonymousRoute', () => {
     it('renders its child for signed-out users', () => {
@@ -44,6 +66,42 @@ describe('AnonymousRoute', () => {
         renderRoute()
 
         expect(screen.getByRole('status', { name: /checking authentication/i })).toBeInTheDocument()
+        expect(screen.queryByText('login')).not.toBeInTheDocument()
+    })
+
+    it('allows anonymous users to access signup when enabled', () => {
+        vi.stubEnv('VITE_FEATURE_SIGNUP', 'true')
+        useAuthMock.mockReturnValue({ isAuthenticated: false, isLoading: false })
+
+        renderRoute(['/signup'])
+
+        expect(screen.getByText('signup form')).toBeVisible()
+    })
+
+    it('redirects disabled signup to login with replacement navigation', async () => {
+        vi.stubEnv('VITE_FEATURE_SIGNUP', 'false')
+        useAuthMock.mockReturnValue({ isAuthenticated: false, isLoading: false })
+        const user = userEvent.setup()
+
+        renderRoute(['/forgot-password', '/signup'])
+
+        expect(screen.getByText('login')).toBeVisible()
+        expect(screen.queryByText('signup form')).not.toBeInTheDocument()
+        expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
+
+        await user.click(screen.getByRole('button', { name: /go back/i }))
+
+        expect(screen.getByText('forgot password')).toBeVisible()
+        expect(screen.getByTestId('current-path')).toHaveTextContent('/forgot-password')
+    })
+
+    it('preserves authenticated-user redirection when signup is disabled', () => {
+        vi.stubEnv('VITE_FEATURE_SIGNUP', 'false')
+        useAuthMock.mockReturnValue({ isAuthenticated: true, isLoading: false })
+
+        renderRoute(['/signup'])
+
+        expect(screen.getByText('dashboard')).toBeVisible()
         expect(screen.queryByText('login')).not.toBeInTheDocument()
     })
 })

@@ -10,6 +10,7 @@ export type AuthServiceErrorCode =
     | 'RESET_FAILED'
     | 'WEAK_PASSWORD'
     | 'LOGOUT_FAILED'
+    | 'SIGNUP_DISABLED'
     | 'AUTH_FAILED'
 
 export class AuthServiceError extends Error {
