@@ -41,8 +41,9 @@ Playwright uses isolated configurations for Signup: the full suite runs with
 `npm run test:e2e:signup-disabled` runs
 `e2e/signup-disabled.spec.ts` with it `false` on port 5184. The environment is
 explicit in `playwright.config.ts` and
-`playwright.signup-disabled.config.ts`; stop other servers using these ports
-before running E2E tests. Storybook sets Signup enabled for authentication
+`playwright.signup-disabled.config.ts`; the full suite uses one worker to keep
+the Vite mock-server workload deterministic; stop other servers using these
+ports before running E2E tests. Storybook sets Signup enabled for authentication
 interaction stories, while LoginForm stories explicitly show both link states.
 Unit tests cover the centralized flag parser and service guard without relying
 on a developer's local `.env` values.

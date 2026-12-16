@@ -24,8 +24,11 @@ export default defineConfig({
         reuseExistingServer: false,
         env: {
             BROWSER: 'none',
+            VITE_API_URL: '/api/v1',
             VITE_FEATURE_SIGNUP: 'false',
             VITE_APP_URL: 'http://localhost:5184',
+            VITE_SUPABASE_URL: 'http://localhost:8788',
+            VITE_SUPABASE_ANON_KEY: 'test-anon-key',
         },
     },
 })
