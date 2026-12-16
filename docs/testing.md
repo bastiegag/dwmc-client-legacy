@@ -2,7 +2,7 @@
 
 ## Bundle profiling
 
-Run `npm run profile:build` to build the production bundle and report JavaScript/CSS asset counts, raw sizes, and per-asset gzip/Brotli estimates. The report lists the largest assets, checks JavaScript against Vite's configured 500 kB warning threshold, follows the Vite manifest to measure the initial static dependency closure and each route's additional static assets, and summarizes shared vendor chunks and emitted module contributions.
+Run `npm run profile:build` to build the production bundle and report JavaScript/CSS asset counts, raw sizes, and per-asset gzip/Brotli estimates. The report lists the largest assets, checks JavaScript against Vite's configured 500 kB warning threshold, follows the Vite manifest to measure the initial static dependency closure and each route's additional static assets, and summarizes shared vendor chunks and emitted module contributions. Supply the same explicit, non-secret Supabase/API build values when comparing revisions; see [Performance](performance.md).
 
 Route sizes exclude nested dynamic imports, and gzip/Brotli values are estimates for each asset independently—not measured network transfers. Keep build-time environment configuration consistent when comparing revisions; for example, missing Supabase configuration can let production tree shaking remove the Supabase SDK and make a baseline incomparable.
 
@@ -44,6 +44,12 @@ interaction stories, while LoginForm stories explicitly show both link states.
 Unit tests cover the centralized flag parser and service guard without relying
 on a developer's local `.env` values.
 
+For `npm run validate`, set `VITE_FEATURE_SIGNUP=true` or leave the variable
+unset. A process-level `false` overrides Storybook's Signup-enabled story
+configuration and fails its Signup interaction stories. The full validation
+build then has Signup enabled; use the separate `false` production build
+command in [Development](development.md) to verify the private-beta artifact.
+
 The production-preview regression suite runs
 `npm run test:e2e:production` with `playwright.production.config.ts`. It serves
 the existing `dist/` build with Vite Preview on port 5185 and tests desktop and
@@ -67,15 +73,17 @@ hash so the browser lifecycle remains deterministic.
 Unit-test pure month/date utilities, formatters, storage helpers, schemas, and transformations. Component and integration tests should cover forms, loading/error/empty states, navigation, dialog flows, query behavior, contextual actions, and API-error presentation. End-to-end tests should cover important authenticated workflows such as sign-in, transaction and budget entry, month navigation, responsive navigation, and the contextual action. Transactions Overview browser coverage should exercise aggregate rendering, filter-preserving History navigation, retry behavior, mutation refresh, and mobile overflow.
 Date-only values use the shared local-calendar helpers in `src/shared/date`; test local date formatting, month boundaries, and remembered transaction dates without parsing `YYYY-MM-DD` strings as UTC timestamps.
 Dashboard tests should verify that the current local month drives summary data regardless of URL month parameters, that obsolete Dashboard month parameters are removed without dropping unrelated parameters, and that month rollover updates without polling.
-Dashboard coverage should also verify independent monthly-summary, account, and
-budget loading/error states; current account balance versus monthly cash flow;
-budget totals and visual clamping; savings-goal progress; zero monthly activity
-with existing financial data; and cached data after background failures. Verify
-the Dashboard reuses Accounts and Budgets query keys, makes no budget-section or
-Overview/history request for its summary, and does not duplicate the account
-request when transaction options open. Playwright should check the Dashboard
-links, cross-page financial totals, transaction dialog behavior, and mobile
-overflow.
+Dashboard coverage should also verify independent monthly-summary, account,
+budget, and monthly Overview loading/error states; current account balance
+versus monthly cash flow; budget totals and visual clamping; savings-goal
+progress; zero monthly activity with existing financial data; and cached data
+after background failures. Verify the Dashboard reuses Accounts and Budgets
+query keys and loads current-month plus three prior-month Overview aggregates
+for trend/calendar data, without issuing a paginated History request or a
+budget-section request for its aggregate. Verify transaction options reuse the
+account query when the dialog opens and defer category/section requests until
+needed. Playwright should check the Dashboard links, cross-page financial
+totals, transaction dialog behavior, and mobile overflow.
 
 Category and Section tests should also cover cursor-page consumption,
 protected system records, reassignment when deleting categories or sections,
@@ -138,17 +146,18 @@ When changing these areas, preserve or extend the relevant behavior:
 Use the package scripts that exist in `package.json`.
 
 - `npm run test`
-- `npm run test:watch`
 - `npm run test:coverage`
+- `npm run test:watch`
 - `npm run test:e2e`
 - `npm run test:e2e:production`
 - `npm run test:e2e:ui`
 - `npm run storybook`
 - `npm run build-storybook`
 
-CI runs formatting, linting, typechecking, unit tests, the production build,
-and the Storybook build in `.github/workflows/ci.yml` for pushes and pull
-requests targeting `main`. Playwright runs separately in
+The CI workflow runs formatting, linting, dependency checks, typechecking,
+unit tests, the production build, production-preview smoke tests, and the
+Storybook build in `.github/workflows/ci.yml` for pushes and pull requests
+targeting `main`. The development-server Playwright suites run separately in
 `.github/workflows/e2e.yml`; it starts the local Vite server and uses
 deterministic Auth and API route mocks, so the standard suite does not require
 a live API, database, or Supabase project.
@@ -160,6 +169,13 @@ starts Vite at `http://localhost:5183`; the disabled-Signup suite starts it at
 do not require local TLS certificates. Stop other servers using those ports
 before running E2E tests. Local E2E runs use the deterministic Auth and API
 route fixtures in `e2e/`.
+
+The production-preview suite is separate from the development-server E2E
+suite. Build `dist/` first with deterministic non-secret `VITE_*` values, then
+run `npm run test:e2e:production`; it serves the generated artifact with Vite
+Preview and does not rebuild. See [Development](development.md) for the exact
+safe build command and [Deployment](deployment.md) for the current absence of
+a production hosting workflow.
 
 ## Testing Guidelines
 

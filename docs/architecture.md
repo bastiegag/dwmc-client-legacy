@@ -14,10 +14,10 @@ Browser -> dwmc-web -> dwmc-api -> Prisma -> local PostgreSQL
 
 The backend remains authoritative for ownership, validation, persistence,
 balances, budgets, and summaries. Frontend route protection improves user
-experience but is not authorization. See the sibling repository's
-[API documentation](../../dwmc-api/docs/api.md) and
-[authentication documentation](../../dwmc-api/docs/domains/auth.md) for server
-implementation details.
+experience but is not authorization. See the backend
+[API contract](https://github.com/bastiegag/dwmc-api/blob/main/docs/api.md)
+and [security model](https://github.com/bastiegag/dwmc-api/blob/main/docs/security.md)
+for server implementation details.
 
 ## Application flow
 
@@ -67,7 +67,13 @@ feature's root barrel.
 error boundary, application providers, and router. Providers currently include
 TanStack Query, the theme provider, Supabase auth-session synchronization, and
 the toast renderer. Routes are lazy-loaded and render through auth or
-application layouts.
+application layouts. Forms use React Hook Form and Zod schemas; the shared
+API client and query hooks own backend communication and server state. Global
+CSS defines Tailwind theme tokens, typography, and reduced-motion behavior.
+There is no app-wide translation provider. Date and number formatting uses
+`Intl`/date-fns and component locale props; current defaults vary between
+`en-CA` and `fr-CA`, so locale-sensitive behavior should be explicit when
+consistency matters.
 
 The root route redirects to `/login`. Protected application routes include:
 
@@ -129,13 +135,22 @@ invalidate them when section names/colors change because Overview returns
 current category and section metadata. Category and section deletions already
 invalidate the transaction query family.
 
+The API client unwraps the backend's successful response envelope and maps
+backend/network failures to a shared `ApiError`; it does not perform runtime
+schema validation of successful response bodies. Backend request and response
+contracts remain authoritative. See [API integration](api.md).
+
 ## Dashboard financial home
 
 The Dashboard presents the current financial situation rather than duplicating
-Transactions Overview analysis. It loads the current-month monthly summary
-(including at most five recent transactions), current accounts, and current-month
-budgets independently and in parallel. It does not request Overview data,
-transaction history, or budget sections for its aggregate.
+the full Transactions History listing. It loads the current-month monthly
+summary (including at most five recent transactions), current accounts,
+current-month budgets, and monthly transaction Overview aggregates for the
+current month plus three preceding months. The summary, accounts, budgets, and
+four Overview requests are independent and can run in parallel; the initial
+current-month Overview request is shared by the Dashboard's trend and calendar
+consumers through its query key. It does not request the paginated History
+list. Budget sections are not fetched for the Dashboard aggregate.
 
 The primary balance is the integer-cent sum of stored account balances, including
 system, zero-balance, negative-balance, and savings-goal accounts. Monthly income,
@@ -144,14 +159,14 @@ excludes transfers. Budget totals use the shared integer-cent budget summary and
 usage calculation. Savings goal percentages use the Accounts feature calculation,
 with only their visual progress indicators clamped.
 
-Each Dashboard section keeps its own loading, empty, retry, and stale-data state.
-The account and budget sections use the same TanStack Query keys as Accounts and
-Budgets, so cached results are reused across routes. Transaction options observe
-the Dashboard account query rather than issuing another account request; category
-and section options remain lazy and are fetched only when a transaction dialog
-opens or recent transaction color metadata is missing. Existing transaction,
-account, budget, category, and section mutation invalidations keep dependent
-Dashboard data synchronized.
+Each Dashboard section keeps its own loading, empty, retry, and stale-data
+state. The account and budget sections use the same TanStack Query keys as
+Accounts and Budgets, so cached results are reused across routes. Transaction
+options observe the Dashboard account query rather than issuing another
+account request. Category/section options are deferred until the transaction
+dialog opens, with a sections-query fallback if recent transaction color
+metadata is missing. Existing transaction, account, budget, category, and
+section mutation invalidations keep dependent Dashboard data synchronized.
 
 ## Month and navigation rules
 
@@ -228,4 +243,7 @@ resolution, dependency cycles, and application/feature boundaries.
 For frontend conventions, testing, API integration, routing details, and design
 system rules, see [development](development.md), [testing](testing.md),
 [API integration](api.md), [routing](frontend-routing.md), and
-[design system](design-system.md).
+[design system](design-system.md). The [security](security.md),
+[accessibility](accessibility.md), [performance](performance.md),
+[Storybook](storybook.md), and [deployment](deployment.md) guides cover those
+cross-cutting concerns.

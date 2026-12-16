@@ -85,9 +85,10 @@ Examples:
 Transactions shares one layout and URL-backed month/filter selection across its
 two child views:
 
-- **Overview** at `/transactions` is a structural landing page for future
-  transaction insights. It reports the matching transaction count without
-  loading the full History list.
+- **Overview** at `/transactions` presents backend-calculated monthly totals,
+  transaction counts, a daily cash-flow chart/table, and expense groups for
+  the selected month and applied filters. It uses the aggregate Overview API
+  rather than loading the full History list; see [API integration](api.md).
 - **History** at `/transactions/list` owns the existing transaction list,
   pagination, editing, and permanent deletion workflows.
 - The secondary Overview/History navigation is available on both views.

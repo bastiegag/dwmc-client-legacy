@@ -221,53 +221,9 @@ colors or maintaining separate icon maps.
 
 ## Storybook
 
-Run `npm run storybook` for local component development or
-`npm run build-storybook` for a production Storybook build. Stories should
-represent implemented states, including light/dark themes, hover/focus,
-disabled, loading, empty, error, and validation states where relevant. Use
-deterministic data and avoid live API calls.
-
-Keep story files colocated with their implementations; use explicit `title`
-metadata to organize the sidebar independently from source directories. The
-Storybook hierarchy distinguishes:
-
-- **Foundations** (`Design System/Foundations/*`) for design tokens and visual
-  foundations.
-- **Primitives** (`Design System/Primitives/*`) for low-level controls and
-  building blocks that consumers can combine into custom compositions.
-- **Form Fields** (`Design System/Form Fields/*`) for recommended ready-to-use
-  controls with integrated labels, descriptions, validation, and accessibility
-  behavior.
-- **Patterns** (`Design System/Patterns/*`) for reusable interactions and
-  multi-component examples, such as form validation and loading states.
-- **Product** (`Design System/Product/*`) for real DWMC feature components and
-  domain-specific compositions.
-
-Use `tags: ['autodocs']` on component stories and document public props and
-composition guidance in their story metadata. `.storybook/preview.ts` defines
-the top-level order and alphabetizes entries within each group. Keep primitive
-and composed-field stories separate; avoid duplicating the same example under
-both categories.
-
-### Design workspace
-
-- **Foundations** show the live token values read from the CSS: primitive
-  palettes, semantic colors with light and dark columns, radius, shadows,
-  borders, breakpoints, motion, spacing, typography, surfaces, and icons.
-- **Primitives** document the standalone controls and layout, navigation,
-  overlay, feedback, data-display, and disclosure building blocks.
-- **Form Fields** document complete field components, including
-  `PasswordField`, beside `TextField`, `CurrencyInput`, and the other composed
-  fields.
-- **Patterns** compose primitives and form fields into loading, form-validation,
-  error, and empty states using deterministic data.
-- **Product** documents feature-level components from accounts, budgets,
-  categories, dashboard, transactions, authentication, profile, and settings.
-- **Viewports** use the presets in `.storybook/preview.ts`: small mobile (320),
-  large mobile (430), tablet (768), and desktop (1280). Select one from the
-  Storybook toolbar.
-- **Theme** is toggled from the toolbar (light or dark). Storybook has no
-  "system" option, so the OS preference is not previewed automatically.
+Storybook documents the implemented reusable UI, examples, and states. See the
+[Storybook guide](storybook.md) for commands, hierarchy, deterministic data,
+theme and viewport presets, interaction testing, and coverage gaps.
 
 Where to edit each kind of value:
 
@@ -278,7 +234,6 @@ Where to edit each kind of value:
 | Base radius                         | `src/styles/radius.css`     |
 | Shared utilities and motion guard   | `src/styles/utilities.css`  |
 | Component variants and states       | the component's `.tsx` file |
-| Storybook layout or viewports       | `.storybook/preview.ts`     |
 
 Token decisions:
 
