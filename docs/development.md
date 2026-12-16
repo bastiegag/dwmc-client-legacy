@@ -84,10 +84,11 @@ dependencies are not tree-shaken differently. See [Testing](testing.md) and
 ### Full validation
 
 The Storybook browser tests exercise Signup stories. For `npm run validate`,
-use non-secret values and set Signup to `true`; setting it to `false` in the
-process environment overrides Storybook's enabled Signup story configuration
-and causes those stories to fail. The tests use mocks and do not submit
-requests to Supabase.
+use non-secret values and set Signup to `true` so the application build uses
+the enabled-feature configuration. The Storybook test project stubs Signup
+enabled independently of the shell environment, and Storybook auth requests
+use a loopback-only test origin with MSW handlers; these stories do not contact
+a live Supabase project.
 
 ```bash
 VITE_APP_URL=http://localhost:5182 \

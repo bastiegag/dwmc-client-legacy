@@ -3,8 +3,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TransactionOverviewTotals } from './TransactionOverviewTotals'
 
 const meta = {
-    title: 'Features/Transactions/Overview/Monthly Totals',
+    title: 'Design System/Product/Transactions/Overview/Monthly Totals',
     component: TransactionOverviewTotals,
+    tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Summarizes monthly income, expenses, transfers, and net cash flow. Net cash flow excludes transfers, with sign-based emphasis.',
+            },
+        },
+    },
 } satisfies Meta<typeof TransactionOverviewTotals>
 
 export default meta

@@ -3,8 +3,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TransactionExpenseBreakdown } from './TransactionExpenseBreakdown'
 
 const meta = {
-    title: 'Features/Transactions/Overview/Expense Breakdown',
+    title: 'Design System/Product/Transactions/Overview/Expense Breakdown',
     component: TransactionExpenseBreakdown,
+    tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Shows category expense totals and their share of matching expenses, preserving usable fallbacks when category metadata is unavailable.',
+            },
+        },
+    },
 } satisfies Meta<typeof TransactionExpenseBreakdown>
 
 export default meta

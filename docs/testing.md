@@ -23,9 +23,12 @@ workflow tests remain under `e2e/`.
 
 Storybook interaction tests use the deterministic API origin
 `http://localhost:8787`, configured in `.storybook/main.ts` and
-`vitest.config.ts`. Story-specific MSW handlers must match that origin and the
-API paths used by `apiClient`; do not assume the development proxy path `/api/v1`
-when mocking Storybook requests.
+`vitest.config.ts`. Auth stories use the local test origin
+`http://localhost:8788`; both are loopback-only, with dummy credentials, so
+unhandled requests cannot reach a live API or Supabase project. Story-specific
+MSW handlers must match the configured origin and API paths used by
+`apiClient`; do not assume the development proxy path `/api/v1` when mocking
+Storybook requests.
 
 Authentication browser tests use deterministic Supabase response routes from
 `e2e/auth-fixtures.ts`. The fixture also mocks the protected summary, account, and
@@ -45,10 +48,13 @@ Unit tests cover the centralized flag parser and service guard without relying
 on a developer's local `.env` values.
 
 For `npm run validate`, set `VITE_FEATURE_SIGNUP=true` or leave the variable
-unset. A process-level `false` overrides Storybook's Signup-enabled story
-configuration and fails its Signup interaction stories. The full validation
-build then has Signup enabled; use the separate `false` production build
-command in [Development](development.md) to verify the private-beta artifact.
+unset so the application build exercises the enabled feature. The Storybook
+Vitest project independently stubs Signup enabled in
+`.storybook/vitest.setup.ts`, and Storybook's Vite build defines the same test
+value; a process-level `false` does not change those stories. The regular unit
+tests and production application still use their configured feature flag. Use
+the separate `false` production build command in [Development](development.md)
+to verify the private-beta artifact.
 
 The production-preview regression suite runs
 `npm run test:e2e:production` with `playwright.production.config.ts`. It serves

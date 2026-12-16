@@ -15,7 +15,17 @@ const BottomNavigationStory = ({ route }: { route: string }) => (
 const meta = {
     title: 'Design System/Patterns/Navigation/Mobile Bottom Navigation',
     component: AppBottomNavigation,
-    parameters: { layout: 'fullscreen', viewport: { defaultViewport: 'smallMobile' } },
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'fullscreen',
+        viewport: { defaultViewport: 'smallMobile' },
+        docs: {
+            description: {
+                component:
+                    'Mobile primary navigation for Dashboard, Transactions, Budgets, and Accounts. The active route is announced, while month and transaction filters are preserved in relevant destinations.',
+            },
+        },
+    },
     render: () => <BottomNavigationStory route="/dashboard" />,
 } satisfies Meta<typeof AppBottomNavigation>
 

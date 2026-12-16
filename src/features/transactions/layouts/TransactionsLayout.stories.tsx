@@ -143,9 +143,17 @@ const LayoutStory = ({
 }
 
 const meta = {
-    title: 'Features/Transactions/Transactions Layout',
+    title: 'Design System/Product/Transactions/Transactions Layout',
     component: TransactionsLayout,
-    parameters: { layout: 'fullscreen' },
+    parameters: {
+        layout: 'fullscreen',
+        docs: {
+            description: {
+                component:
+                    'Product-level composition for Transactions Overview and History. Stories seed a QueryClient with deterministic data and demonstrate shared month/filter state, navigation, and transaction actions without a live API.',
+            },
+        },
+    },
     render: () => <LayoutStory initialEntry="/transactions?month=2026-11" />,
 } satisfies Meta<typeof TransactionsLayout>
 

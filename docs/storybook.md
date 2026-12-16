@@ -68,12 +68,17 @@ retries disabled, ThemeProvider, and toaster where a story needs app context.
 | A component or product story                        | Colocated `*.stories.tsx` file     |
 
 Stories must use synthetic deterministic data. API-facing stories should use
-story-level MSW handlers at the configured test API origin
-`http://localhost:8787`; do not call a live API or Supabase project and do not
-reuse a production `.env.local` configuration. Auth-related stories use the
-test Supabase URL and dummy public key defined by Storybook config. Storybook
-Signup is enabled only to exercise both authentication-link states; it does
-not enable a real registration service.
+story-level MSW handlers at the configured local API origin
+`http://localhost:8787`. Auth-related stories use the local Supabase-compatible
+test origin `http://localhost:8788` and a dummy public key. Both endpoints are
+forced by Storybook/Vitest configuration so application `.env` values cannot
+redirect stories to a live API or Supabase project. Unhandled requests can only
+reach these local test origins; do not reuse a production `.env.local`
+configuration. Storybook Signup is enabled only to exercise both
+authentication-link states; it does not enable a real registration service.
+The Vitest Storybook project stubs the Signup flag in
+`.storybook/vitest.setup.ts`, independently of the shell environment. The
+regular unit-test project and production application flag are unchanged.
 
 ## Adding a shared component story
 
@@ -92,17 +97,76 @@ not enable a real registration service.
 See [Design System](design-system.md) for component ownership, tokens, and
 composition rules, and [Testing](testing.md) for Storybook browser testing.
 
-## Coverage candidates for the next Storybook review
+## Storybook readiness review
 
-The current checkout contains 137 tracked `*.stories.tsx` files. A basic
-colocation inventory found no adjacent stories for `FormDrawer`, `FinanceIcon`,
-`FormDeleteButton`, `SelectionFieldRow`, and `FormError`. These are review
-candidates, not automatic omissions: some are internal composition helpers
-that may be adequately demonstrated by higher-level stories. The next
-Storybook review should decide whether each has independent public behavior
-worth documenting and check product/story coverage beyond this file inventory.
+The reviewed inventory contains 139 colocated `*.stories.tsx` files and 760
+named story exports. All metadata titles are unique and grouped under
+`Design System`; shared primitives/patterns are separated from Product
+examples. Six component stories now expose Autodocs and focused documentation.
+The 16 remaining files without Autodocs are the 15 token/pattern reference
+pages and the product-level Transactions layout, where generated component
+prop documentation would not add useful guidance.
 
-The historical architecture audit recorded oversized Storybook `runtime` and
-`axe` build assets. Those were Storybook-only assets, not production app
-chunks; confirm their current size during the next Storybook review rather than
-treating old measurements as current.
+| Shared component area   | Source modules | Colocated stories | Coverage decision                                                                   |
+| ----------------------- | -------------: | ----------------: | ----------------------------------------------------------------------------------- |
+| `src/components/ui`     |             43 |                43 | All shared UI primitives have stories.                                              |
+| `src/components/form`   |             23 |                20 | The three missing standalone stories are reviewed below and covered in composition. |
+| `src/components/layout` |             11 |                 5 | The remaining shell utilities do not all need independent component pages.          |
+
+| Candidate           | Decision                                                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FormDrawer`        | Added a dedicated story for controlled open/close, full-screen mobile presentation, and dismissal prevention while saving. Its interaction checks verify dialog content and close/reopen behavior. |
+| `FinanceIcon`       | Added a registry gallery, controls for registry icons and semantic colors, and an accessible unknown-icon fallback example.                                                                        |
+| `FormDeleteButton`  | No standalone story. It is exercised in edit-form stories for accounts, categories, sections, budgets, and transactions, where its delete action has the relevant form context.                    |
+| `SelectionFieldRow` | No standalone story. It is covered through responsive selects and composed color/icon selection fields.                                                                                            |
+| `FormError`         | No standalone story. Auth/profile form error stories show it in context, and its focused component tests cover empty and alert behavior.                                                           |
+
+The six layout modules without colocated stories are `AppTopBar`,
+`ContextualFloatingActionButton`, `Container`, `Logo`, `SkipLink`, and
+`ThemeToggle`. `Container` is a styling wrapper; `Logo` is visible in the
+sidebar examples; the theme toolbar and `ThemeToggle` tests cover theme
+switching; and the remaining modules are app-shell composition or
+accessibility helpers. A complete `AppLayout` story would be a useful
+post-beta enhancement, but is not required to publish this component-focused
+Storybook.
+
+The mobile bottom navigation and desktop sidebar have Autodocs descriptions;
+four Transactions Overview summaries also document their aggregate data and
+empty/fallback behavior. `TransactionsLayout` remains documented as a
+product-level composition rather than a reusable primitive. Navigation and
+dialog stories use the existing responsive presets; the Storybook a11y addon
+is available for manual review, while interaction stories assert important
+roles, labels, and keyboard/user actions.
+
+### Static build measurements and publication
+
+The 2026-12-16 static build contains 323 JavaScript assets and one CSS asset
+under `storybook-static/assets/`; the complete output is 677 files and 14.93
+MiB. The CSS is 87.2 KiB. The largest preview assets are Storybook-only:
+`runtime` is 792.7 KiB raw (224.6 KiB gzip, 184.5 KiB Brotli), and `axe` is
+645.0 KiB raw (182.2 KiB gzip, 150.0 KiB Brotli). Vite continues to warn about
+these two assets exceeding its 500 kB threshold; they are not production
+application chunks.
+
+The historical [architecture audit](../FRONTEND_ARCHITECTURE_AUDIT.md)
+recorded 311 JavaScript assets and the same raw `runtime` and `axe` sizes. The
+current preview asset directory contains 12 more JavaScript files. The full
+14.93 MiB static output also includes Storybook manager/addon assets, so that
+total is not directly comparable to the prior asset count. No chunking
+configuration or warning threshold was changed.
+
+Validation completed on the static output: `npm run validate` passed with 310
+test files and 1,753 tests; the complete Storybook project also passed with
+`VITE_FEATURE_SIGNUP=false` (139 files, 760 tests). A separate safe app build
+and a `VITE_FEATURE_SIGNUP=false npm run build-storybook` both passed. Chromium
+smoke checks rendered the full-screen drawer and finance icon registry at
+320 × 640, and the desktop sidebar in dark theme at 1280 × 800. The Signup
+enabled/disabled Login stories rendered the expected link states, with no
+uncaught page errors. The test blocked non-local requests and stubbed the
+shared stylesheet's Google Fonts request; no Auth/API request reached an
+external host.
+
+Storybook is not currently published or hosted by a repository workflow. The
+static build is a local review artifact; its configured API/Auth URLs are
+loopback-only test endpoints, and no production environment file or real
+credentials should be included when building or publishing it.

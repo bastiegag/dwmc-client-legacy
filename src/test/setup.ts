@@ -8,6 +8,7 @@ import * as axeMatchers from 'vitest-axe/matchers'
 import { server } from './mocks/server'
 
 expect.extend(axeMatchers)
+vi.stubEnv('VITE_SUPABASE_URL', 'https://test.supabase.co')
 
 beforeAll(() => {
     const originalGetComputedStyle = window.getComputedStyle
