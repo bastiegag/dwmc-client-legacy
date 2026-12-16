@@ -568,7 +568,20 @@ test('renders complete browser-visible rings for over-budget categories', async 
         'aria-valuetext',
         /150% used\. Over budget by .*50,00.*\. The visual ring is capped at 100%\./,
     )
-    await expect(progress).toHaveScreenshot('budget-over-budget-ring.png')
+    await expect(progress).toHaveCSS('width', '72px')
+    await expect(progress).toHaveCSS('height', '72px')
+    const ringBounds = await progress.boundingBox()
+    if (ringBounds === null)
+        throw new Error('Budget ring is not visible for screenshot comparison.')
+    // Locator screenshot bounds expand fractional edges; compare a fixed 72px CSS-pixel crop.
+    await expect(page).toHaveScreenshot('budget-over-budget-ring.png', {
+        clip: {
+            x: Math.ceil(ringBounds.x),
+            y: Math.floor(ringBounds.y),
+            width: 72,
+            height: 72,
+        },
+    })
 })
 
 const expectBudgetValues = async (
