@@ -61,7 +61,8 @@ describe('DashboardCalendarCard', () => {
             <DashboardCalendarCard month="2026-06" overview={overview} onMonthChange={() => {}} />,
         )
 
-        expect(screen.getByRole('heading', { name: /juin 2026/i })).toBeInTheDocument()
+        expect(screen.getByRole('region', { name: /calendar for juin 2026/i })).toBeInTheDocument()
+        expect(screen.getAllByText('June 2026')).toHaveLength(1)
         expect(screen.getAllByTestId('dashboard-calendar-day')).not.toHaveLength(0)
         expect(getDay('2026-06-05')).toHaveTextContent('+350,00')
         expect(getDay('2026-06-05')).toHaveAccessibleDescription(
@@ -114,7 +115,13 @@ describe('DashboardCalendarCard', () => {
         )
 
         expect(screen.getByText('Calendar unavailable')).toBeInTheDocument()
-        expect(screen.queryByText(/0,00/)).not.toBeInTheDocument()
+        expect(screen.getByRole('region', { name: /calendar for juin 2026/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
+        expect(getDay('2026-06-05')).toHaveTextContent('—')
+        expect(getDay('2026-06-05')).toHaveAccessibleDescription(
+            expect.stringContaining('Financial activity is unavailable'),
+        )
     })
 
     it('keeps cached data visible with a stale warning', () => {

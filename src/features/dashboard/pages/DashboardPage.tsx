@@ -211,7 +211,7 @@ export const DashboardPage = () => {
                 <h1 id="dashboard-heading" className="sr-only">
                     Dashboard
                 </h1>
-                <p className="text-sm font-medium text-muted-foreground">
+                <p className="text-center text-sm font-medium text-muted-foreground">
                     <time dateTime={formatLocalDate(today)}>{formatLocalizedDate(today)}</time>
                 </p>
 

@@ -81,6 +81,7 @@ const formatDayDescription = (
 type FinancialDayProps = DayProps & {
     dailyCashFlowByDate: ReadonlyMap<string, TransactionOverviewDailyCashFlow>
     isLoading: boolean
+    isDataUnavailable: boolean
     today: string
 }
 
@@ -89,6 +90,7 @@ const FinancialDay = ({
     modifiers,
     dailyCashFlowByDate,
     isLoading,
+    isDataUnavailable,
     today,
     className,
     children: _children,
@@ -99,7 +101,7 @@ const FinancialDay = ({
     const dailyCashFlow = dailyCashFlowByDate.get(dateKey)
     const isCurrentDay = dateKey === today
     const isFuture = dateKey > today
-    const isUnavailable = isLoading && dailyCashFlow === undefined
+    const isUnavailable = isDataUnavailable || (isLoading && dailyCashFlow === undefined)
     const hasActivity =
         dailyCashFlow !== undefined &&
         (dailyCashFlow.incomeTotal !== 0 ||
@@ -176,16 +178,14 @@ export const DashboardCalendarCard = ({
             dailyCashFlow,
         ]),
     )
-    const showCalendar = overview !== undefined || isLoading
+    const showCalendar = overview !== undefined || isLoading || isError
     const titleId = 'dashboard-calendar-heading'
 
     return (
-        <Card
-            className="min-w-0"
-            title={<span id={titleId}>{formatMonthLabel(month)}</span>}
-            role="region"
-            aria-labelledby={titleId}
-        >
+        <Card className="min-w-0" role="region" aria-labelledby={titleId}>
+            <h2 id={titleId} className="sr-only">
+                Calendar for {formatMonthLabel(month)}
+            </h2>
             {isError && overview ? (
                 <Alert
                     variant="warning"
@@ -236,6 +236,7 @@ export const DashboardCalendarCard = ({
                                 {...props}
                                 dailyCashFlowByDate={dailyCashFlowByDate}
                                 isLoading={isLoading && !overview}
+                                isDataUnavailable={isError && !overview}
                                 today={today}
                             />
                         ),

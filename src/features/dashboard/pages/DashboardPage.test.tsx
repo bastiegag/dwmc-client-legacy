@@ -128,6 +128,7 @@ describe('DashboardPage', () => {
         render(<DashboardPage />, { initialEntries: ['/dashboard?month=2026-06'] })
         expect(await screen.findByText(/1\s*500,00\s*\$/)).toBeInTheDocument()
         expect(screen.getByText('Monday, June 15, 2026')).toBeInTheDocument()
+        expect(screen.getByText('Monday, June 15, 2026').closest('p')).toHaveClass('text-center')
         expect(screen.getByText('Total current balance')).toBeInTheDocument()
         expect(screen.getByText('Income this month')).toBeInTheDocument()
         expect(screen.getByText('Expenses this month')).toBeInTheDocument()

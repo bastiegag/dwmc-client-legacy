@@ -2,8 +2,8 @@ import { useId, useMemo } from 'react'
 
 import {
     Area,
-    AreaChart,
     CartesianGrid,
+    ComposedChart,
     Line,
     ReferenceDot,
     ResponsiveContainer,
@@ -145,7 +145,7 @@ export const DashboardSpendingTrendCard = ({
                                 three completed calendar months.
                             </span>
                             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                                <AreaChart
+                                <ComposedChart
                                     data={series}
                                     accessibilityLayer
                                     margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
@@ -233,7 +233,7 @@ export const DashboardSpendingTrendCard = ({
                                         ]}
                                     />
                                     <Area
-                                        type="stepAfter"
+                                        type="monotone"
                                         dataKey="current"
                                         name="current"
                                         stroke="var(--color-destructive)"
@@ -245,7 +245,7 @@ export const DashboardSpendingTrendCard = ({
                                     />
                                     {hasHistoricalAverage ? (
                                         <Line
-                                            type="stepAfter"
+                                            type="monotone"
                                             dataKey="average"
                                             name="average"
                                             stroke="var(--color-muted-foreground)"
@@ -266,7 +266,7 @@ export const DashboardSpendingTrendCard = ({
                                             strokeWidth={2}
                                         />
                                     ) : null}
-                                </AreaChart>
+                                </ComposedChart>
                             </ResponsiveContainer>
                         </div>
                         <div

@@ -216,6 +216,31 @@ test('shows a current financial overview consistent with Accounts and Transactio
     await expect(page.getByLabel('Go to previous month')).toBeHidden()
     await expect(page.getByLabel('Go to next month')).toBeHidden()
 
+    const dashboardDate = page.locator('#dashboard-heading + p time')
+    await expect(dashboardDate).toHaveAttribute('dateTime', '2026-06-15')
+    await expect(dashboardDate.locator('..')).toHaveCSS('text-align', 'center')
+
+    const calendar = page.getByRole('region', { name: /calendar for/i })
+    await expect(calendar.getByRole('status')).toHaveText('June 2026')
+    await expect(calendar.getByRole('button', { name: 'Go to the Previous Month' })).toBeVisible()
+    await expect(calendar.getByRole('button', { name: 'Go to the Next Month' })).toBeVisible()
+
+    await expect(page.locator('.recharts-area-curve')).toBeVisible()
+    await expect(page.locator('.recharts-line-curve')).toBeVisible()
+    await expect(page.locator('.recharts-reference-dot')).toBeVisible()
+
+    const lightCalendarBackground = await calendar.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+    )
+    await page.locator('html').evaluate((element) => element.classList.add('dark'))
+    await expect
+        .poll(() => calendar.evaluate((element) => getComputedStyle(element).backgroundColor))
+        .not.toBe(lightCalendarBackground)
+    await expect(calendar.getByRole('status')).toHaveText('June 2026')
+    await expect(page.locator('.recharts-area-curve')).toBeVisible()
+    await expect(page.locator('.recharts-line-curve')).toBeVisible()
+    await page.locator('html').evaluate((element) => element.classList.remove('dark'))
+
     const totalBalance = page.getByText('Total current balance').locator('..')
     await expect(totalBalance).toContainText(/1.*750,05/)
     const incomeMetric = page.getByText('Income this month').locator('..')
@@ -405,7 +430,7 @@ test('keeps long financial labels and values within responsive dashboard layouts
         ),
     ).toBeVisible()
 
-    for (const width of [320, 430, 768, 1280]) {
+    for (const width of [320, 390, 430, 768, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
