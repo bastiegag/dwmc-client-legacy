@@ -77,6 +77,7 @@ export const TransactionsPage = () => {
                 errorMessage={getErrorMessage(transactionsQuery.error, '')}
                 fallbackErrorMessage="Please refresh and try again in a moment."
                 onRetry={() => void transactionsQuery.refetch()}
+                className="mb-0"
             />
 
             {hasTransactionsData && transactions.length === 0 ? <EmptyTransactionsState /> : null}

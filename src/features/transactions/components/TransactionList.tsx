@@ -62,7 +62,7 @@ export const TransactionList = ({
                                     className="space-y-2"
                                 >
                                     {group.items.map((transaction) => (
-                                        <li key={transaction.id} className="py-1">
+                                        <li key={transaction.id}>
                                             <TransactionItem
                                                 transaction={transaction}
                                                 onEdit={onEdit}

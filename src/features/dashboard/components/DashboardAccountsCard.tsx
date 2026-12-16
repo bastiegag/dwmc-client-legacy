@@ -63,7 +63,7 @@ export const DashboardAccountsCard = ({
             ) : null}
 
             {hasData && accounts.length > 0 ? (
-                <ul aria-label="Current account balances" className="space-y-3">
+                <ul aria-label="Current account balances" className="space-y-2">
                     {accounts.map((account) => (
                         <li key={account.id} className="flex min-w-0 items-center gap-3">
                             <FinanceIcon

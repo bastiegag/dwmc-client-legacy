@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import {
@@ -12,10 +13,33 @@ import {
 import { useLogout } from '@/features/auth'
 import { getTransactionNavigationSearch } from '@/features/transactions/navigation'
 
+import { cn } from '@/lib/utils'
 import { MonthNavigator, useSelectedMonth } from '@/shared/month'
-import { PrimaryActionProvider } from '@/shared/primary-action'
+import { PrimaryActionContext, PrimaryActionProvider } from '@/shared/primary-action'
 
 const monthNavRoutes = ['/budgets']
+
+const AppMain = () => {
+    const primaryAction = useContext(PrimaryActionContext)
+    const hasContextualAction = Boolean(
+        primaryAction?.action && primaryAction.action.isVisible !== false,
+    )
+
+    return (
+        <main
+            id="main-content"
+            tabIndex={-1}
+            className={cn(
+                'flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-8',
+                hasContextualAction
+                    ? 'pb-[calc(11rem+env(safe-area-inset-bottom))]'
+                    : 'pb-[calc(6rem+1.5rem+env(safe-area-inset-bottom))]',
+            )}
+        >
+            <Outlet />
+        </main>
+    )
+}
 
 const getSectionNavigation = (pathname: string, search: string) => {
     if (pathname === '/transactions' || pathname === '/transactions/list') {
@@ -74,7 +98,7 @@ export const AppLayout = () => {
                     ) : null}
 
                     {showMonthNav && (
-                        <div className="flex p-4 items-center justify-center">
+                        <div className="flex items-center justify-center px-4 py-4 lg:px-8">
                             <MonthNavigator
                                 label={label}
                                 onPreviousMonth={goToPreviousMonth}
@@ -83,13 +107,7 @@ export const AppLayout = () => {
                         </div>
                     )}
 
-                    <main
-                        id="main-content"
-                        tabIndex={-1}
-                        className="flex-1 px-4 py-6 pb-[calc(6rem+1.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8 lg:pb-8"
-                    >
-                        <Outlet />
-                    </main>
+                    <AppMain />
                 </div>
 
                 <AppBottomNavigation />

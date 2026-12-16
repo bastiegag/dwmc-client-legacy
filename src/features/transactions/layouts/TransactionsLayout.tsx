@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { PageHeader } from '@/components/layout'
-import { Button } from '@/components/ui'
+import { Button, Stack } from '@/components/ui'
 
 import { useAuth } from '@/features/auth'
 import TransactionDialog from '@/features/transactions/components/TransactionDialog'
@@ -253,8 +253,10 @@ export const TransactionsLayout = () => {
                     ) : null}
                 </div>
 
-                {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
-                <Outlet context={context} />
+                <Stack gap={3}>
+                    {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
+                    <Outlet context={context} />
+                </Stack>
 
                 <TransactionFilterDialog
                     open={isFilterDialogOpen}

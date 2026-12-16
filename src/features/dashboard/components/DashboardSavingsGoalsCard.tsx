@@ -66,7 +66,7 @@ export const DashboardSavingsGoalsCard = ({
                     className="py-8"
                 />
             ) : (
-                <ul aria-label="Savings goal progress" className="space-y-4">
+                <ul aria-label="Savings goal progress" className="space-y-3">
                     {savingsGoals.map(({ account, goal, progress }) => {
                         const percentage = progress.percentage
                         const status =

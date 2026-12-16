@@ -18,7 +18,7 @@ export const BudgetCategoryItem = ({ budget, onEdit }: BudgetCategoryItemProps) 
         ? category.section.color
         : undefined
     return (
-        <li className="min-w-0 py-1">
+        <li className="min-w-0">
             <button
                 type="button"
                 className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-accent/70 active:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"

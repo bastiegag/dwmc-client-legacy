@@ -13,7 +13,7 @@ export const BudgetRemainingPage = () => {
     const detailsBudget = budgets.find((budget) => budget.id === detailsBudgetId) ?? null
 
     return (
-        <section className="space-y-4 pb-16 md:pb-0" aria-label="Budget remaining page">
+        <section className="space-y-4" aria-label="Budget remaining page">
             {hasPlanData ? <BudgetRemainingSummary sections={groupedSections} /> : null}
             {hasPlanData && remainingSections.length > 0 ? (
                 <BudgetList

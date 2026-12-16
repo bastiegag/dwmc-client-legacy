@@ -86,7 +86,7 @@ export const RecentTransactionsCard = ({
                 <div className="text-sm text-muted-foreground">No recent transactions.</div>
             ) : null}
             {isDataAvailable && transactions.length > 0 ? (
-                <ul aria-label="Recent transactions" className="space-y-4">
+                <ul aria-label="Recent transactions" className="space-y-3">
                     {transactions.map((transaction) => (
                         <RecentTransactionItem
                             key={transaction.id}

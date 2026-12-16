@@ -84,6 +84,7 @@ export const TransactionsOverviewPage = () => {
                 errorMessage={getErrorMessage(overviewQuery.error, '')}
                 fallbackErrorMessage="Please refresh and try again in a moment."
                 onRetry={retry}
+                className="mb-0"
             />
 
             {overview ? (
