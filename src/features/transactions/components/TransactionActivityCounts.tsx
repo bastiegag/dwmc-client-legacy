@@ -30,8 +30,8 @@ export const TransactionActivityCounts = ({ counts }: Props) => (
                     <li key={key} className="flex min-w-0 items-center gap-3">
                         <TransactionIconBadge type={type} size="sm" />
                         <div className="min-w-0">
-                            <p className="text-sm text-muted-foreground">{label}</p>
-                            <p className="break-words text-lg font-semibold tabular-nums">
+                            <p className="text-sm font-medium text-foreground">{label}</p>
+                            <p className="break-words text-xs font-normal tabular-nums text-muted-foreground">
                                 {count} {getCountLabel(key, count)}
                             </p>
                         </div>

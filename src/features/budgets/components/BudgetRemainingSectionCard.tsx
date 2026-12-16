@@ -43,16 +43,19 @@ export const BudgetRemainingSectionCard = ({
                             </p>
                         ) : null}
                     </div>
-                    <div className="min-w-0 shrink-0 text-right">
-                        <p
+                    <p className="flex min-w-0 max-w-[55%] shrink items-baseline justify-end gap-1 text-right">
+                        <span
                             className={cn(
                                 'break-all text-base font-semibold tabular-nums',
                                 section.totalRemaining < 0 && 'text-destructive-border',
                             )}
                         >
-                            {formatCurrency(section.totalRemaining)} remaining
-                        </p>
-                    </div>
+                            {formatCurrency(section.totalRemaining)}
+                        </span>
+                        <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                            remaining
+                        </span>
+                    </p>
                 </header>
 
                 {section.budgets.length > 0 ? (

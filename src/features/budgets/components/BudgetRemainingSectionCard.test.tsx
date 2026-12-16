@@ -10,7 +10,7 @@ import { render, screen, within } from '@/test/utils/render'
 import { BudgetRemainingSectionCard } from './BudgetRemainingSectionCard'
 
 describe('BudgetRemainingSectionCard', () => {
-    it('shows inline remaining text, over-budget counts, and selects category indicators', async () => {
+    it('shows separate remaining amount and label, over-budget counts, and selects category indicators', async () => {
         const user = userEvent.setup()
         const budgets = [
             createBudget({
@@ -41,13 +41,46 @@ describe('BudgetRemainingSectionCard', () => {
 
         const card = screen.getByRole('region', { name: 'Household' })
         expect(card.querySelector('header span.rounded-full')).not.toBeInTheDocument()
-        expect(within(card).getByText(/remaining$/)).toHaveTextContent(
-            `${formatCurrency(35).replace(/\u00a0/g, ' ')} remaining`,
+        const remainingAmount = card.querySelector('header > p > span')
+        expect(remainingAmount).toHaveTextContent(formatCurrency(35).replace(/\u00a0/g, ' '))
+        expect(remainingAmount).toHaveClass('text-base', 'font-semibold', 'tabular-nums')
+        expect(within(card).getByText('remaining')).toHaveClass(
+            'text-xs',
+            'font-normal',
+            'text-muted-foreground',
         )
         expect(within(card).getByText('1 category over budget')).toBeInTheDocument()
 
         await user.click(within(card).getByRole('button', { name: /Groceries/ }))
         expect(onSelectBudget).toHaveBeenCalledWith(budgets[0])
+    })
+
+    it('wraps long section names and large remaining amounts without changing their values', () => {
+        const section = groupBudgetsBySection([
+            createBudget({
+                amount: 9876543.21,
+                spent: 123.21,
+                remaining: 9876420,
+                budgetSection: {
+                    id: 'section-long',
+                    name: 'Household essentials and recurring home maintenance expenses',
+                    month: '2026-06',
+                },
+            }),
+        ])[0]
+
+        render(<BudgetRemainingSectionCard section={section} onSelectBudget={vi.fn()} />)
+
+        const remainingAmount = screen.getByRole('region').querySelector('header > p > span')
+        expect(remainingAmount).toHaveTextContent(
+            formatCurrency(section.totalRemaining).replace(/\u00a0/g, ' '),
+        )
+        expect(screen.getByText('remaining')).toBeInTheDocument()
+        expect(
+            screen.getByRole('heading', {
+                name: 'Household essentials and recurring home maintenance expenses',
+            }),
+        ).toBeInTheDocument()
     })
 
     it('renders empty sections without budget management actions', () => {

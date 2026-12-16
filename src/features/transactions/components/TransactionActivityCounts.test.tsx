@@ -20,4 +20,17 @@ describe('TransactionActivityCounts', () => {
         expect(screen.getByText('0 expense transactions')).toBeInTheDocument()
         expect(screen.getByText('0 transfers')).toBeInTheDocument()
     })
+
+    it('uses the financial list typography hierarchy for activity items', () => {
+        render(<TransactionActivityCounts counts={{ income: 2, expense: 5, transfer: 1 }} />)
+
+        expect(screen.getByText('Income')).toHaveClass('text-sm', 'font-medium', 'text-foreground')
+        expect(screen.getByText('2 income transactions')).toHaveClass(
+            'text-xs',
+            'font-normal',
+            'tabular-nums',
+            'text-muted-foreground',
+        )
+        expect(screen.getByText('1 transfer')).toBeInTheDocument()
+    })
 })
