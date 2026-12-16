@@ -2,6 +2,12 @@
 
 This repository is a local-first V1. There is no staging or production deployment pipeline.
 
+The host, production API origin, and beta release process are not configured.
+This guide covers the existing code quality workflow only; it is not evidence
+that a production deployment has been completed. See
+[Deployment](deployment.md) for the provider-neutral release verification
+requirements and [Security](security.md) for the audit limitations.
+
 ## Local Workflow
 
 1. Start the local `dwmc-api` service.
@@ -15,10 +21,11 @@ which validates it and reads application data from local PostgreSQL through Pris
 
 ## Quality Gate
 
-GitHub Actions runs formatting, linting, typechecking, unit tests, and the build
-on pull requests and pushes to `main`. The E2E workflow starts the local Vite
-server. CI does not deploy, run remote migrations, or require hosted database
-credentials.
+GitHub Actions runs formatting, linting, dependency checks, typechecking, unit
+tests, a production build followed by production-preview smoke tests, and the
+Storybook build on pull requests and pushes to `main`. A separate E2E workflow
+starts the local Vite server. CI does not deploy, run remote migrations, or
+require hosted database credentials.
 
 ## Environment
 
@@ -58,5 +65,6 @@ redeploy. Do not enable the frontend alone; Supabase's project-level setting
 must match the intended registration policy.
 
 See [API integration](api.md), [testing](testing.md), and the repository README
-for setup details. Future production deployment is deliberate future work and
-is not configured here.
+for setup details. The package remains private at `0.1.0`; `v1.0.0-beta.1`
+is a planned target, not a published release. Future production deployment is
+deliberate future work and is not configured here.

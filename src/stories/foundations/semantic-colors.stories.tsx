@@ -11,7 +11,7 @@ type SemanticToken = {
 
 const tokenGroups: { title: string; tokens: SemanticToken[] }[] = [
     {
-        title: 'Base',
+        title: 'Design System/Foundations/Colors/Semantic Colors',
         tokens: [
             {
                 name: 'background',

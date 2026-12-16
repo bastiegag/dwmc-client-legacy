@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase/client'
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { ResetPasswordForm } from './ResetPasswordForm'
 
-const authStorageKey = 'sb-test-auth-token'
+const authStorageKey = 'sb-localhost-auth-token'
 
 let weakPasswordRequestCount = 0
 let weakPasswordRequestBody: unknown

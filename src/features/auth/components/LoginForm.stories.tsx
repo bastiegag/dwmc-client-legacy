@@ -32,10 +32,16 @@ export const Default: Story = {}
 
 export const SignupEnabled: Story = {
     args: { showSignupLink: true },
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('link', { name: 'Sign up' })).toBeVisible()
+    },
 }
 
 export const SignupDisabled: Story = {
     args: { showSignupLink: false },
+    play: async ({ canvas }) => {
+        await expect(canvas.queryByRole('link', { name: 'Sign up' })).not.toBeInTheDocument()
+    },
 }
 
 export const ValidationErrors: Story = {

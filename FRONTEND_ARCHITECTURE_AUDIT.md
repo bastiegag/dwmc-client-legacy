@@ -5,6 +5,14 @@
 **Audit date:** 2026-12-08  
 **Scope:** Initial read-only architecture review plus implementation follow-ups for F-02, F-03, and F-04. The follow-ups preserve existing application behavior while improving shared form associations, import structure, and dependency checks.
 
+> **Historical audit:** This report preserves the findings and measurements for
+> the 2026-12-08 revision; it is not the current performance or deployment
+> assessment. Subsequent product work expanded Dashboard data fetching and
+> resolved the PERF-01 production runtime failure. See the current
+> [architecture](./docs/architecture.md), [performance](./docs/performance.md),
+> [security](./docs/security.md), and [deployment](./docs/deployment.md)
+> guides for the current implementation and release limitations.
+
 ## Executive summary
 
 The frontend has a clear, practical feature-slice architecture. The backend remains authoritative for domain and financial rules, TanStack Query owns server state, and page routes are lazy-loaded. The nested Budgets and Transactions layouts have meaningful shared responsibilities and should remain.
@@ -39,11 +47,13 @@ The initial inventory counts use tracked files from `git ls-files src`; dependen
 
 **Finding and evidence:** The Dashboard called `useTransactionOptions()` unconditionally, starting account and section queries alongside the monthly summary. The account list is used only by transaction forms. Recent transactions use category section IDs for their badge colors, so section data also had a Dashboard display consumer.
 
-**Summary completeness review:** The backend's [summary.repository.ts](../../dwmc-api/src/modules/summary/summary.repository.ts) reads all transactions and recent transactions with the same month predicate. [summary.service.ts](../../dwmc-api/src/modules/summary/summary.service.ts) builds the expense and income category breakdowns from every categorized monthly transaction, without truncating them, and includes each category's section color. Recent transaction category objects include a section ID but not its color. Thus, for a consistent summary response, the category breakdowns provide colors for all recent income/expense categories. The Dashboard also checks for any recent category whose section color is absent and enables the sections query as a fallback; this covers incomplete summary data or a write between the backend's separate summary queries.
+**Summary completeness review:** The backend's [summary.repository.ts](https://github.com/bastiegag/dwmc-api/blob/main/src/modules/summary/summary.repository.ts) reads all transactions and recent transactions with the same month predicate. [summary.service.ts](https://github.com/bastiegag/dwmc-api/blob/main/src/modules/summary/summary.service.ts) builds the expense and income category breakdowns from every categorized monthly transaction, without truncating them, and includes each category's section color. Recent transaction category objects include a section ID but not its color. Thus, for a consistent summary response, the category breakdowns provide colors for all recent income/expense categories. The Dashboard also checks for any recent category whose section color is absent and enables the sections query as a fallback; this covers incomplete summary data or a write between the backend's separate summary queries.
 
 **Implementation:** `useAccounts` and `useSections` accept optional `enabled` settings that do not alter query keys or API parameters. `useTransactionOptions` supports independent account and section enablement. On a normal Dashboard visit, only the monthly summary request runs; its category metadata supplies recent-transaction colors. Sections are enabled only when the summary misses a required color, and both accounts and sections are enabled while the transaction dialog is open. The Dashboard no longer renders transaction-form loading/errors while the dialog is closed. Select controls stay disabled until their option data exists, while successful empty lists remain distinguishable from loading or failed queries. Closing the dialog disables the queries without clearing their cache. The Transactions layout keeps both option queries enabled by default and continues to use the same query keys and invalidation behavior.
 
 **Request behavior:** Before the change, a cold Dashboard visit started the monthly summary, account, and section requests. After the change, a normal visit starts only the monthly summary request; a missing recent-category color conditionally starts the sections request. Opening a transaction dialog enables both option requests (subject to existing cache data). React Query caching can suppress network requests in either case.
+
+**Historical scope note:** The “summary-only” request behavior above describes the Dashboard immediately after F-01. Later Dashboard trend/calendar work added current-month and prior-month Overview aggregate requests. The current request graph is documented in [Frontend Architecture](./docs/architecture.md) and measured separately in [Frontend Performance](./docs/performance.md); do not use this historical request count as the current baseline.
 
 **Remaining dependency:** The current API response can omit section color from an individual recent-category object, so the Dashboard retains a conditional sections-query fallback for a recent category absent from summary category metadata. A future backend enhancement could include the section's ID and color on each recent transaction category, eliminating this fallback without changing frontend behavior.
 
@@ -104,6 +114,11 @@ A repository-wide search of the current frontend source/configuration/docs/tests
 ## Performance and validation
 
 ### Bundle profiling follow-up
+
+The measurements in this section belong to the separate 2026-12-08
+architecture/import-refactor comparison. They are retained as historical
+evidence and are not directly comparable to the later post-PERF-01 baseline in
+[performance.md](./docs/performance.md).
 
 `npm run profile:build` now reports asset counts and raw/per-asset gzip/Brotli sizes, the largest and over-threshold JavaScript assets, manifest-derived initial and route static closures, shared vendor chunks, Rolldown module contributions, and repeated modules. Compressed values are estimates—not network measurements—and route closures exclude nested dynamic imports.
 

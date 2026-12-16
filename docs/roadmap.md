@@ -30,7 +30,8 @@ The current codebase shows a focus on:
 - Supabase authentication flows and protected routing.
 - Dashboard monthly summary.
 - Sections and categories.
-- Accounts and computed account balances.
+- Accounts with backend-stored balances that are updated by transaction
+  changes and editable through the account API.
 - Transactions for income, expense, and transfer types.
 - Monthly category budgets.
 - Section-grouped monthly budget planning with a Remaining view for category usage, spending, and balances left within budgets.
@@ -45,7 +46,9 @@ The current codebase shows a focus on:
 ## Placeholder or In Progress
 
 - The Tools area has real Categories, Profile, and Settings destinations.
-- Dashboard visualizations, responsive polish, accessibility polish, and broader component coverage may continue to evolve with the current product.
+- The Dashboard already includes monthly summaries, cash-flow views, and
+  recent activity; additional analytics and responsive, accessibility, and
+  component-coverage improvements may continue to evolve with the product.
 
 ## Planned or Unconfirmed
 

@@ -9,7 +9,10 @@ page or hook
 → dwmc-api
 ```
 
-The backend API documentation is the contract authority. See the sibling repository's `docs/api.md`, `docs/domains/auth.md`, and relevant domain documentation for server-side details.
+The backend API documentation is the contract authority. See the
+[backend API contract](https://github.com/bastiegag/dwmc-api/blob/main/docs/api.md)
+and [backend security model](https://github.com/bastiegag/dwmc-api/blob/main/docs/security.md)
+for server-side details.
 
 ## Client Behavior
 
@@ -77,7 +80,10 @@ Errors use:
 { "error": { "code": "VALIDATION_ERROR", "message": "Validation failed", "issues": {} } }
 ```
 
-The exact request schemas, filters, status codes, and resource endpoints are maintained in `dwmc-api/docs/api.md` and the backend route/schema files.
+The exact request schemas, filters, status codes, and resource endpoints are
+maintained in the
+[backend API contract](https://github.com/bastiegag/dwmc-api/blob/main/docs/api.md)
+and backend route/schema files.
 
 ## Feature Modules and Queries
 
@@ -105,7 +111,7 @@ Overview query keys include the selected month and normalized applied filters
 and are separate from History list keys. Transaction create, edit, and delete
 invalidate overview queries. Category name/icon changes and section name/color
 changes also invalidate them because the expense groups include current
-metadata. See [the backend API contract](../../dwmc-api/docs/api.md#monthly-transaction-overview)
+metadata. See [the backend API contract](https://github.com/bastiegag/dwmc-api/blob/main/docs/api.md#monthly-transaction-overview)
 for the response fields, calculations, empty behavior, and error responses.
 
 Section, category, and budget section list clients consume the backend cursor contract internally and fetch all pages for selector-facing data. Budget section queries are scoped to the selected `month=YYYY-MM`. Budget creation and edits send `budgetSectionId`; budget updates do not send a month. Lists include all remaining records. Deletion permanently removes records; there is no restore flow.
@@ -116,10 +122,15 @@ Current invalidation behavior is documented in [architecture](architecture.md). 
 
 Supabase owns browser authentication. The backend validates the access token and scopes domain data to the authenticated user's `UserProfile`. Frontend route protection improves UX but is not authorization; the backend remains authoritative.
 
-The backend auth contract includes bearer-token validation on protected routes and `GET /api/v1/auth/me` profile synchronization. See `../dwmc-api/docs/domains/auth.md` for the canonical behavior.
+The backend auth contract includes bearer-token validation on protected routes
+and `GET /api/v1/auth/me` profile synchronization. See the
+[backend security model](https://github.com/bastiegag/dwmc-api/blob/main/docs/security.md)
+for the canonical security boundary.
 
 The authenticated profile contract is `GET/PATCH /api/v1/profile`. The client sends only editable application fields; identity comes from the bearer token and email remains Supabase Auth data.
 
 On logout or any auth event that removes the session, the frontend removes cached user-sensitive domain queries while preserving the auth-session query so protected-route loading can settle correctly.
 
-When changing an API-dependent feature, inspect `../dwmc-api` when available before changing request types, response handling, filters, or mutation behavior.
+When changing an API-dependent feature, inspect the
+[backend repository](https://github.com/bastiegag/dwmc-api) before changing
+request types, response handling, filters, or mutation behavior.

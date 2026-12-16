@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SectionNavigation } from './SectionNavigation'
 
 const meta = {
-    title: 'Components/Layout/Section Navigation',
+    title: 'Design System/Patterns/Navigation/Section Navigation',
     component: SectionNavigation,
     tags: ['autodocs'],
     parameters: {

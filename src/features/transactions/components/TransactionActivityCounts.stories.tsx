@@ -3,8 +3,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TransactionActivityCounts } from './TransactionActivityCounts'
 
 const meta = {
-    title: 'Features/Transactions/Overview/Activity Counts',
+    title: 'Design System/Product/Transactions/Overview/Activity Counts',
     component: TransactionActivityCounts,
+    tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Displays the income, expense, and transfer counts for the selected Transactions Overview result.',
+            },
+        },
+    },
 } satisfies Meta<typeof TransactionActivityCounts>
 
 export default meta

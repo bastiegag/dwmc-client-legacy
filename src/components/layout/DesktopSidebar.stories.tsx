@@ -15,7 +15,16 @@ const SidebarStory = ({ route }: { route: string }) => (
 const meta = {
     title: 'Design System/Patterns/Navigation/Desktop Sidebar',
     component: DesktopSidebar,
-    parameters: { layout: 'fullscreen' },
+    tags: ['autodocs'],
+    parameters: {
+        layout: 'fullscreen',
+        docs: {
+            description: {
+                component:
+                    'Desktop primary navigation for Dashboard, Transactions, Budgets, and Accounts. The active route is indicated and month or transaction filter state is preserved where applicable.',
+            },
+        },
+    },
     render: () => <SidebarStory route="/dashboard" />,
 } satisfies Meta<typeof DesktopSidebar>
 

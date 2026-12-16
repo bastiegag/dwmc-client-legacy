@@ -14,8 +14,17 @@ const zeroSeries = mixedSeries.map((day) => ({
 }))
 
 const meta = {
-    title: 'Features/Transactions/Overview/Daily Cash Flow',
+    title: 'Design System/Product/Transactions/Overview/Daily Cash Flow',
     component: TransactionCashFlowChart,
+    tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'Accessible daily income and expense chart for the selected month. Transfers are excluded, and a data table provides exact daily values.',
+            },
+        },
+    },
 } satisfies Meta<typeof TransactionCashFlowChart>
 
 export default meta

@@ -34,11 +34,74 @@ Supabase is used for Auth only. All `VITE_*` values are browser-visible;
 database credentials, service-role keys, and deployment secrets never belong in
 this repository.
 
+### Environment variables
+
+| Variable                 | Required | Local purpose                                                           | Safe example                  |
+| ------------------------ | -------- | ----------------------------------------------------------------------- | ----------------------------- |
+| `VITE_APP_URL`           | Yes      | Frontend origin used in Supabase Auth redirects.                        | `http://localhost:5182`       |
+| `VITE_API_URL`           | Yes      | Backend API base path or trusted origin.                                | `/api/v1`                     |
+| `VITE_SUPABASE_URL`      | Yes      | Supabase browser Auth endpoint.                                         | `https://example.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Yes      | Public Supabase anon/publishable key.                                   | `test-anon-key`               |
+| `VITE_FEATURE_SIGNUP`    | No       | Enables public signup UI only when exactly `true`; defaults to `false`. | `false`                       |
+
+These are Vite build-time variables, not runtime secrets. The Supabase anon
+key is public client configuration. Never use a service-role key, database
+URL, or private credential. The frontend flag does not disable registration
+in the Supabase project; see [Security](security.md) and
+[Deployment](deployment.md) for private-beta requirements.
+
 `VITE_FEATURE_SIGNUP` defaults to `false`; set it to the exact string `true` in
 `.env.local` when exercising public registration locally. Missing or invalid
 values keep registration disabled. Vite resolves this flag at build time:
 restart the development server after changing it, and rebuild/redeploy to
 change it in a deployed bundle.
+
+### Isolated production-preview tests
+
+Playwright uses deterministic Auth and API mocks. The production-preview
+suite reads an already-built `dist/` directory, so build it with explicit
+non-secret values before running the suite. This avoids embedding any
+developer-specific `.env.local` configuration:
+
+```bash
+VITE_APP_URL=http://localhost:5185 \
+VITE_API_URL=/api/v1 \
+VITE_SUPABASE_URL=https://example.supabase.co \
+VITE_SUPABASE_ANON_KEY=test-anon-key \
+VITE_FEATURE_SIGNUP=false \
+npm run build
+
+npm run test:e2e:production
+```
+
+`npm run test:e2e` and `npm run test:e2e:signup-disabled` start isolated Vite
+development servers and do not require a live API, database, or Supabase
+project. `npm run profile:build` also creates a production build; pass the
+same explicit values when profiling or comparing bundle sizes so configured
+dependencies are not tree-shaken differently. See [Testing](testing.md) and
+[Performance](performance.md).
+
+### Full validation
+
+The Storybook browser tests exercise Signup stories. For `npm run validate`,
+use non-secret values and set Signup to `true` so the application build uses
+the enabled-feature configuration. The Storybook test project stubs Signup
+enabled independently of the shell environment, and Storybook auth requests
+use a loopback-only test origin with MSW handlers; these stories do not contact
+a live Supabase project.
+
+```bash
+VITE_APP_URL=http://localhost:5182 \
+VITE_API_URL=/api/v1 \
+VITE_SUPABASE_URL=https://example.supabase.co \
+VITE_SUPABASE_ANON_KEY=test-anon-key \
+VITE_FEATURE_SIGNUP=true \
+npm run validate
+```
+
+`npm run validate` therefore builds with Signup enabled. To verify the
+private-beta production configuration, separately build with
+`VITE_FEATURE_SIGNUP=false` using the production-preview command above.
 
 ### Password policy
 
