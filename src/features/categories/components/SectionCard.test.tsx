@@ -39,6 +39,11 @@ describe('SectionCard', () => {
             name: 'Edit section Food and household essentials',
         })
         expect(editButton).toHaveClass('min-h-11', 'min-w-0', 'whitespace-normal')
+        expect(editButton).toHaveClass('focus-visible:ring-2')
+        expect(editButton).not.toHaveClass(
+            'hover:bg-(--button-tint)',
+            'active:bg-(--button-tint-active)',
+        )
         expect(editButton.querySelector('.lucide-pencil')).toBeInTheDocument()
         await user.click(editButton)
         expect(onEditSection).toHaveBeenCalledWith(section)
@@ -80,5 +85,28 @@ describe('SectionCard', () => {
         expect(onEditSection).toHaveBeenCalledWith(section)
         expect(onEditCategory).toHaveBeenCalledWith(category)
         expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
+
+    it('supports keyboard activation for the section edit action', async () => {
+        const user = userEvent.setup()
+        const section = createSectionWithCategories([], { name: 'General' })
+        const onEditSection = vi.fn()
+
+        render(
+            <SectionCard
+                section={section}
+                onEditSection={onEditSection}
+                onAddCategory={vi.fn()}
+                onEditCategory={vi.fn()}
+            />,
+        )
+
+        const editButton = screen.getByRole('button', { name: 'Edit section General' })
+        editButton.focus()
+        await user.keyboard('{Enter}')
+        await user.keyboard(' ')
+
+        expect(onEditSection).toHaveBeenCalledTimes(2)
+        expect(editButton.querySelector('.lucide-pencil')).toBeInTheDocument()
     })
 })

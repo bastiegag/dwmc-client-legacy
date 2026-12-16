@@ -48,7 +48,6 @@ export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
                         <Progress
                             value={savingsGoalProgress.visualProgress}
                             color={account.color}
-                            className="h-1.5"
                             aria-label={`Progress toward savings goal for ${account.name}`}
                             aria-valuetext={progressText}
                         />

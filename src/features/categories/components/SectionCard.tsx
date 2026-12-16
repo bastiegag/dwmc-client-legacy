@@ -27,16 +27,15 @@ export const SectionCard = ({
                         id={`section-${section.id}-heading`}
                         className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold leading-6"
                     >
-                        <Button
+                        <button
                             type="button"
-                            variant="link"
-                            className="min-h-11 min-w-0 max-w-full shrink whitespace-normal justify-start gap-1.5 rounded-md px-0 text-left hover:text-primary"
+                            className="inline-flex min-h-11 min-w-0 max-w-full shrink whitespace-normal items-center gap-1.5 rounded-md text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none"
                             aria-label={`Edit section ${section.name}`}
                             onClick={() => onEditSection(section)}
                         >
                             <span className="min-w-0 break-words">{section.name}</span>
                             <Pencil className="size-3.5 shrink-0" aria-hidden="true" />
-                        </Button>
+                        </button>
                         {section.isSystem ? <Badge variant="outline">Default</Badge> : null}
                     </h2>
                 </header>
