@@ -765,8 +765,14 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
         card.getByRole('progressbar', { name: `${categoryName} budget usage` }),
     ).toBeVisible()
 
-    for (const width of [320, 430, 768, 1280]) {
-        await page.setViewportSize({ width, height: 800 })
+    for (const viewport of [
+        { width: 320, height: 800 },
+        { width: 390, height: 844 },
+        { width: 430, height: 800 },
+        { width: 768, height: 800 },
+        { width: 1280, height: 800 },
+    ]) {
+        await page.setViewportSize(viewport)
 
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -792,7 +798,7 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
         await expect(categoryRow).toBeEnabled()
         await expect(card.getByRole('button', { name: `Delete ${categoryName}` })).toHaveCount(0)
 
-        if (width < 1024) {
+        if (viewport.width < 1024) {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
         } else {
             await expect(page.getByTestId('mobile-bottom-nav')).toBeHidden()
@@ -830,13 +836,13 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
     await expect(editDialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(editDialog).not.toBeVisible()
-    await page.getByRole('link', { name: 'Remaining' }).click()
+    await remainingLink.click()
+    await expect(remainingLink).toHaveAttribute('aria-current', 'page')
 
     await page.setViewportSize({ width: 320, height: 800 })
-    await page.evaluate(() => {
-        document.documentElement.classList.add('dark')
-        window.scrollTo(0, document.documentElement.scrollHeight)
-    })
+    await page.locator('html').evaluate((element) => element.classList.add('dark'))
+    await expect(page.locator('html')).toHaveClass(/dark/)
+
     const finalCategoryRow = card.getByRole('button', { name: new RegExp(categoryName) })
     await expect(finalCategoryRow).toBeVisible()
     await expect(finalCategoryRow.getByText(formattedAmount, { exact: true })).toBeVisible()
@@ -844,18 +850,103 @@ test('keeps long-name, high-value budgets and dialogs usable at responsive viewp
         card.getByRole('progressbar', { name: `${categoryName} budget usage` }),
     ).toBeVisible()
     await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible()
+    await expect(page.getByTestId('primary-action-button')).toHaveCount(0)
+    await page.evaluate(async () => {
+        await document.fonts.ready
+    })
+    await page.waitForFunction(async (name) => {
+        const main = document.querySelector('#main-content')
+        const scrollingElement = document.scrollingElement
+        const categoryRow = [...document.querySelectorAll('button')].find((button) =>
+            button.textContent?.includes(name),
+        )
+        if (!main || !scrollingElement || !categoryRow) return false
+
+        const measureLayout = () => ({
+            documentHeight: scrollingElement.scrollHeight,
+            mainHeight: main.getBoundingClientRect().height,
+            rowTop: categoryRow.getBoundingClientRect().top,
+            rowHeight: categoryRow.getBoundingClientRect().height,
+        })
+        const first = measureLayout()
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        const second = measureLayout()
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        const third = measureLayout()
+
+        return (
+            first.documentHeight === second.documentHeight &&
+            second.documentHeight === third.documentHeight &&
+            first.mainHeight === second.mainHeight &&
+            second.mainHeight === third.mainHeight &&
+            first.rowTop === second.rowTop &&
+            second.rowTop === third.rowTop &&
+            first.rowHeight === second.rowHeight &&
+            second.rowHeight === third.rowHeight
+        )
+    }, categoryName)
+
+    const maximumScrollTop = await page.evaluate(() => {
+        const scrollingElement = document.scrollingElement
+        return scrollingElement
+            ? Math.max(0, scrollingElement.scrollHeight - window.innerHeight)
+            : 0
+    })
+    await page.evaluate((top) => window.scrollTo(0, top), maximumScrollTop)
+    await expect
+        .poll(() =>
+            page.evaluate(() => {
+                const scrollingElement = document.scrollingElement
+                return scrollingElement
+                    ? {
+                          scrollTop: scrollingElement.scrollTop,
+                          maximumScrollTop: Math.max(
+                              0,
+                              scrollingElement.scrollHeight - window.innerHeight,
+                          ),
+                      }
+                    : null
+            }),
+        )
+        .toEqual({
+            scrollTop: maximumScrollTop,
+            maximumScrollTop,
+        })
+
     expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)
 
+    const viewportHeight = await page.evaluate(() => window.innerHeight)
+    const mainPaddingBottom = await page
+        .locator('#main-content')
+        .evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingBottom))
     const navigationBox = await page.getByTestId('mobile-bottom-nav').boundingBox()
     const editBox = await finalCategoryRow.boundingBox()
     expect(navigationBox).not.toBeNull()
     expect(editBox).not.toBeNull()
     if (navigationBox && editBox) {
+        const layout = {
+            viewportHeight,
+            maximumScrollTop,
+            mainPaddingBottom,
+            categoryRow: editBox,
+            bottomNavigation: navigationBox,
+        }
+        expect(mainPaddingBottom).toBeGreaterThanOrEqual(navigationBox.height + 24)
+        expect(editBox.y).toBeGreaterThanOrEqual(0)
+        expect(editBox.y + editBox.height).toBeLessThanOrEqual(viewportHeight)
         expect(
             editBox.y + editBox.height <= navigationBox.y ||
                 editBox.y >= navigationBox.y + navigationBox.height,
+            `Budget category control overlaps fixed navigation: ${JSON.stringify(layout)}`,
         ).toBe(true)
     }
+
+    await finalCategoryRow.click()
+    const detailsDialog = page.getByRole('dialog', {
+        name: `${categoryName} budget details`,
+    })
+    await expect(detailsDialog).toBeVisible()
+    await expect(detailsDialog).toContainText(formattedAmount)
 })
