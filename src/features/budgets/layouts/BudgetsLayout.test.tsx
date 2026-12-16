@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BudgetRouteHarness } from '@/features/budgets/test-utils/BudgetRouteHarness'
 import { renderBudgetRoutes as render } from '@/features/budgets/test-utils/render-budget-routes'
 
+import { formatMonthLabel } from '@/shared/month'
 import { createBudget } from '@/test/fixtures/domain'
 import { server } from '@/test/mocks/server'
 import { MonthLocationProbe } from '@/test/utils/render'
@@ -58,6 +59,31 @@ describe('BudgetsLayout', () => {
             expect(budgetRequests).toBe(1)
             expect(sectionRequests).toBe(1)
         })
+    })
+
+    it('owns month navigation without adding a subtitle and updates the selected month', async () => {
+        const user = userEvent.setup()
+        render(
+            <>
+                <MonthLocationProbe />
+                <BudgetRouteHarness />
+            </>,
+            { initialEntries: ['/budgets?month=2026-06'] },
+        )
+
+        const previousButton = screen.getByRole('button', { name: 'Go to previous month' })
+        const monthNavigator = previousButton.parentElement
+        expect(monthNavigator).not.toBeNull()
+        expect(within(monthNavigator!).getAllByRole('status')).toHaveLength(1)
+        expect(within(monthNavigator!).getByRole('status')).toHaveTextContent(
+            formatMonthLabel('2026-06'),
+        )
+
+        await user.click(previousButton)
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-05')
+
+        await user.click(screen.getByRole('button', { name: 'Go to next month' }))
+        expect(screen.getByTestId('location-probe')).toHaveTextContent('/budgets?month=2026-06')
     })
 
     it('retries the shared budget query after an initial error', async () => {

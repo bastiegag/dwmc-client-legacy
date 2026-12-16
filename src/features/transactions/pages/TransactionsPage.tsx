@@ -32,7 +32,6 @@ export const TransactionsPage = () => {
             isError:
                 transactionsQuery.isError ||
                 (transactionsQuery.data !== undefined && typeof total !== 'number'),
-            retry,
         })
     }, [
         selectionKey,
@@ -51,19 +50,26 @@ export const TransactionsPage = () => {
 
     return (
         <section className="space-y-6" aria-label="Transaction history">
-            {transactionsQuery.isError && hasTransactionsData ? (
+            {(transactionsQuery.isError && hasTransactionsData) ||
+            (hasTransactionsData && typeof total !== 'number') ? (
                 <Alert
-                    variant="destructive"
+                    variant={transactionsQuery.isError ? 'destructive' : 'warning'}
                     role="status"
-                    title="Transaction list refresh failed"
+                    title={
+                        transactionsQuery.isError
+                            ? 'Transaction list refresh failed'
+                            : 'Transaction count unavailable'
+                    }
                     description={
-                        getErrorMessage(transactionsQuery.error, '') ||
-                        'Please try again in a moment.'
+                        transactionsQuery.isError
+                            ? getErrorMessage(transactionsQuery.error, '') ||
+                              'Please try again in a moment.'
+                            : 'Transaction count metadata is unavailable. Please try again.'
                     }
                     action={{
                         label: 'Retry',
                         disabled: transactionsQuery.isFetching,
-                        onClick: () => void transactionsQuery.refetch(),
+                        onClick: retry,
                     }}
                     className="mb-0"
                 />

@@ -155,10 +155,13 @@ describe('TransactionsPage', () => {
 
         expect(await screen.findByText('Transactions unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load transactions')
+        expect(screen.getByText('Transaction count unavailable')).toBeInTheDocument()
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
         expect(screen.queryByText('No transactions found')).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: /^Retry$/ }))
 
         expect(await screen.findByText('No transactions found')).toBeInTheDocument()
+        expect(screen.getByText('0 transactions')).toBeInTheDocument()
         expect(requestCount).toBe(2)
     })
 
@@ -594,9 +597,12 @@ describe('TransactionsPage', () => {
         renderTransactionsPage(null, '/transactions?month=2026-11&type=EXPENSE')
         expect(await screen.findByText('Overview unavailable')).toBeInTheDocument()
         expect(screen.getByRole('alert')).toHaveTextContent('Could not load transaction overview')
+        expect(screen.getByText('Transaction count unavailable')).toBeInTheDocument()
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Retry' }))
 
         expect(await screen.findByText('No matching transactions')).toBeInTheDocument()
+        expect(screen.getByText('0 transactions')).toBeInTheDocument()
         expect(screen.getByRole('heading', { name: 'Monthly totals' })).toBeInTheDocument()
         expect(
             getOverviewTotals()
@@ -634,6 +640,7 @@ describe('TransactionsPage', () => {
         await user.click(screen.getByRole('button', { name: 'Refresh overview' }))
 
         expect(await screen.findAllByText('Overview refresh failed')).toHaveLength(2)
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
         expect(
             getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
         ).toBeInTheDocument()
@@ -646,5 +653,97 @@ describe('TransactionsPage', () => {
         expect(
             getOverviewTotals().getByText(normalizeCurrency(formatCurrency(100))),
         ).toBeInTheDocument()
+    })
+
+    it('retries overview data when transaction count metadata is missing', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions/overview', ({ request }) => {
+                requestCount += 1
+                const month = new URL(request.url).searchParams.get('month') ?? '2026-11'
+                if (requestCount === 1) {
+                    const overview = createTransactionOverview({ month })
+                    const {
+                        totals: { incomeTotal, expenseTotal, transferTotal, netTotal },
+                    } = overview
+                    return HttpResponse.json({
+                        data: {
+                            ...overview,
+                            totals: { incomeTotal, expenseTotal, transferTotal, netTotal },
+                        },
+                    })
+                }
+                return HttpResponse.json({ data: createEmptyOverview(month) })
+            }),
+        )
+
+        renderTransactionsPage(null, '/transactions?month=2026-11')
+
+        expect(await screen.findByText('Transaction count unavailable')).toBeInTheDocument()
+        expect(
+            screen.getByText('Transaction count metadata is unavailable. Please try again.'),
+        ).toBeInTheDocument()
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Retry' }))
+
+        expect(await screen.findByText('0 transactions')).toBeInTheDocument()
+        expect(requestCount).toBe(2)
+    })
+
+    it('retries history data when pagination count metadata is missing', async () => {
+        const user = userEvent.setup()
+        let requestCount = 0
+        server.use(
+            http.get('http://localhost:8787/transactions', () => {
+                requestCount += 1
+                return requestCount === 1
+                    ? HttpResponse.json({ data: [] })
+                    : HttpResponse.json({
+                          data: [],
+                          meta: { page: 1, pageSize: 25, total: 4, totalPages: 1 },
+                      })
+            }),
+        )
+
+        renderTransactionsPage(null, '/transactions/list?month=2026-11')
+
+        expect(await screen.findByText('Transaction count unavailable')).toBeInTheDocument()
+        expect(
+            screen.getByText('Transaction count metadata is unavailable. Please try again.'),
+        ).toBeInTheDocument()
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Retry' }))
+
+        expect(await screen.findByText('4 transactions')).toBeInTheDocument()
+        expect(requestCount).toBe(2)
+    })
+
+    it('shows independent transaction option and overview retry alerts on an initial failure', async () => {
+        server.use(
+            http.get('http://localhost:8787/accounts*', () =>
+                HttpResponse.json({ error: { message: 'Accounts unavailable' } }, { status: 500 }),
+            ),
+            http.get('http://localhost:8787/sections*', () =>
+                HttpResponse.json(
+                    { error: { message: 'Categories unavailable' } },
+                    { status: 500 },
+                ),
+            ),
+            http.get('http://localhost:8787/transactions/overview', () =>
+                HttpResponse.json({ error: { message: 'Overview unavailable' } }, { status: 500 }),
+            ),
+        )
+
+        renderTransactionsPage(null, '/transactions?month=2026-11')
+
+        expect(await screen.findByText('Accounts unavailable')).toBeInTheDocument()
+        expect(screen.getByText('Categories unavailable')).toBeInTheDocument()
+        expect(screen.getByText('Overview unavailable')).toBeInTheDocument()
+        expect(screen.getByText('Transaction count unavailable')).toBeInTheDocument()
+        expect(screen.queryByText('Retry transaction count')).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Retry accounts' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Retry categories' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     })
 })

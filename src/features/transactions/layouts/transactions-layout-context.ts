@@ -9,7 +9,6 @@ export type TransactionCountReport = {
     total?: number
     isLoading: boolean
     isError: boolean
-    retry: () => void
 }
 
 export type TransactionsLayoutContext = {

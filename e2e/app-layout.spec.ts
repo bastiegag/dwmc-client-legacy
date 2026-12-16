@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 
 import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
 import { mockAuthenticatedSession, mockBudgetApi } from './auth-fixtures.js'
@@ -154,6 +154,236 @@ test.describe('App Layout', () => {
                 }
             }
         }
+    })
+
+    test('aligns feature month navigators and first content across responsive layouts', async ({
+        page,
+    }) => {
+        test.setTimeout(90_000)
+        const routes = [
+            {
+                path: '/transactions?month=2026-06',
+                navigation: 'Transactions views',
+                heading: 'Transactions',
+                emptyState: 'No transactions this month',
+                contentSelector: 'main section[aria-labelledby="transactions-overview-heading"]',
+            },
+            {
+                path: '/transactions/list?month=2026-06',
+                navigation: 'Transactions views',
+                heading: 'Transactions',
+                emptyState: 'No transactions found',
+                contentSelector: 'main section[aria-label="Transaction history"]',
+            },
+            {
+                path: '/budgets?month=2026-06',
+                navigation: 'Budget views',
+                heading: 'Budgets',
+                emptyState: 'No budgets yet',
+                contentSelector: 'main section[aria-label="Budget plan page"]',
+            },
+            {
+                path: '/budgets/remaining?month=2026-06',
+                navigation: 'Budget views',
+                heading: 'Budgets',
+                emptyState: 'No budgets to show',
+                contentSelector: 'main section[aria-label="Budget remaining page"]',
+            },
+        ]
+        const viewports = [
+            { width: 320, height: 800 },
+            { width: 390, height: 844 },
+            { width: 768, height: 900 },
+            { width: 1440, height: 900 },
+        ]
+
+        for (const viewport of viewports) {
+            await page.setViewportSize(viewport)
+            let referenceNavigator: { x: number; y: number; width: number } | null = null
+
+            for (const route of routes) {
+                await page.goto(route.path)
+                await expect(
+                    page.getByRole('heading', { name: route.heading, exact: true }),
+                ).toBeVisible()
+                await expect(
+                    page.getByRole('heading', { name: route.emptyState, exact: true }),
+                ).toBeVisible()
+
+                const sectionNavigation = page.getByRole('navigation', {
+                    name: route.navigation,
+                })
+                const previousMonthButton = page.getByRole('button', {
+                    name: 'Go to previous month',
+                })
+                const monthNavigator = previousMonthButton.locator('xpath=..')
+                const main = page.getByRole('main')
+                const content = page.locator(route.contentSelector)
+                const firstVisibleBlock =
+                    route.navigation === 'Transactions views' && viewport.width >= 1024
+                        ? page.getByRole('button', { name: 'Add transaction', exact: true })
+                        : content.locator(':scope > *:not(.sr-only):not([hidden])').first()
+                const [
+                    navigationBox,
+                    monthBox,
+                    mainBox,
+                    contentBox,
+                    firstVisibleBlockBox,
+                    padding,
+                ] = await Promise.all([
+                    sectionNavigation.boundingBox(),
+                    monthNavigator.boundingBox(),
+                    main.boundingBox(),
+                    content.boundingBox(),
+                    firstVisibleBlock.boundingBox(),
+                    main.evaluate((element) => {
+                        const style = getComputedStyle(element)
+                        return {
+                            left: Number.parseFloat(style.paddingLeft),
+                            right: Number.parseFloat(style.paddingRight),
+                        }
+                    }),
+                ])
+
+                expect(navigationBox).not.toBeNull()
+                expect(monthBox).not.toBeNull()
+                expect(mainBox).not.toBeNull()
+                expect(contentBox).not.toBeNull()
+                expect(firstVisibleBlockBox).not.toBeNull()
+                if (
+                    !navigationBox ||
+                    !monthBox ||
+                    !mainBox ||
+                    !contentBox ||
+                    !firstVisibleBlockBox
+                ) {
+                    throw new Error('Expected rendered navigation and page content boxes.')
+                }
+
+                expect(
+                    Math.abs(monthBox.y - navigationBox.y - navigationBox.height - 16),
+                ).toBeLessThan(0.5)
+                const contentGap = Math.abs(
+                    firstVisibleBlockBox.y - monthBox.y - monthBox.height - 16,
+                )
+                expect(contentGap, `${route.path} at ${viewport.width}px`).toBeLessThan(0.5)
+                expect(Math.abs(monthBox.x - mainBox.x - padding.left)).toBeLessThan(0.5)
+                expect(
+                    Math.abs(monthBox.width - mainBox.width + padding.left + padding.right),
+                ).toBeLessThan(0.5)
+                expect(Math.abs(contentBox.x - monthBox.x)).toBeLessThan(0.5)
+                expect(Math.abs(contentBox.width - monthBox.width)).toBeLessThan(0.5)
+
+                const currentNavigator = { x: monthBox.x, y: monthBox.y, width: monthBox.width }
+                if (referenceNavigator) {
+                    expect(Math.abs(currentNavigator.x - referenceNavigator.x)).toBeLessThan(0.5)
+                    expect(Math.abs(currentNavigator.y - referenceNavigator.y)).toBeLessThan(0.5)
+                    expect(
+                        Math.abs(currentNavigator.width - referenceNavigator.width),
+                    ).toBeLessThan(0.5)
+                } else {
+                    referenceNavigator = currentNavigator
+                }
+            }
+        }
+    })
+
+    test('keeps navigator spacing aligned during feature loading and error states', async ({
+        page,
+    }) => {
+        test.setTimeout(60_000)
+
+        const expectMonthGap = async (contentBlock: Locator) => {
+            const previousMonthButton = page.getByRole('button', {
+                name: 'Go to previous month',
+            })
+            const [monthBox, contentBox] = await Promise.all([
+                previousMonthButton.locator('xpath=..').boundingBox(),
+                contentBlock.boundingBox(),
+            ])
+
+            expect(monthBox).not.toBeNull()
+            expect(contentBox).not.toBeNull()
+            if (!monthBox || !contentBox) {
+                throw new Error('Expected the month navigator and state content to be rendered.')
+            }
+
+            expect(Math.abs(contentBox.y - monthBox.y - monthBox.height - 16)).toBeLessThan(0.5)
+        }
+
+        const createRequestGate = () => {
+            let releaseResponse: () => void = () => {}
+            let signalRequestStarted: () => void = () => {}
+            const responseGate = new Promise<void>((resolve) => {
+                releaseResponse = resolve
+            })
+            const requestStarted = new Promise<void>((resolve) => {
+                signalRequestStarted = resolve
+            })
+
+            return {
+                responseGate,
+                requestStarted,
+                releaseResponse,
+                signalRequestStarted,
+            }
+        }
+
+        await page.setViewportSize({ width: 390, height: 844 })
+        const overviewGate = createRequestGate()
+        let holdOverviewResponse = true
+        await page.route(/\/api\/v1\/transactions\/overview(?:\?.*)?$/, async (route) => {
+            if (holdOverviewResponse) {
+                holdOverviewResponse = false
+                overviewGate.signalRequestStarted()
+                await overviewGate.responseGate
+            }
+            await route.fulfill({
+                status: 503,
+                contentType: 'application/json',
+                body: JSON.stringify({ error: { message: 'Overview unavailable' } }),
+            })
+        })
+
+        await page.goto('/transactions?month=2026-06')
+        await overviewGate.requestStarted
+        const overviewLoading = page.getByText('Loading monthly overview').locator('xpath=..')
+        await expect(overviewLoading).toBeVisible()
+        await expectMonthGap(overviewLoading)
+        overviewGate.releaseResponse()
+
+        const overviewError = page.getByRole('alert')
+        await expect(overviewError).toContainText('Could not load transaction overview', {
+            timeout: 15_000,
+        })
+        await expectMonthGap(overviewError)
+
+        await page.goto('/dashboard')
+        const budgetGate = createRequestGate()
+        let holdBudgetResponse = true
+        await page.route(/\/api\/v1\/budgets(?:\?.*)?$/, async (route) => {
+            if (holdBudgetResponse) {
+                holdBudgetResponse = false
+                budgetGate.signalRequestStarted()
+                await budgetGate.responseGate
+            }
+            await route.fulfill({
+                status: 503,
+                contentType: 'application/json',
+                body: JSON.stringify({ error: { message: 'Budgets unavailable' } }),
+            })
+        })
+
+        await page.goto('/budgets?month=2026-06')
+        await budgetGate.requestStarted
+        const budgetLoading = page.getByText('Loading budgets').locator('xpath=..')
+        await expect(budgetLoading).toBeVisible()
+        await expectMonthGap(budgetLoading)
+        budgetGate.releaseResponse()
+
+        const budgetError = page.getByRole('alert')
+        await expect(budgetError).toContainText('Could not load budgets', { timeout: 15_000 })
+        await expectMonthGap(budgetError)
     })
 
     test.describe('Mobile viewport', () => {

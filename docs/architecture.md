@@ -158,21 +158,23 @@ filters never changes the month. Month arrows preserve active filters.
 
 Budgets uses a shared nested layout for Plan and Remaining. The layout owns
 the month-scoped budget and budget-section queries, shared loading/error
-behavior, and page header. `AppLayout` renders Plan/Remaining section
-navigation directly below `AppTopBar` and owns the shared month navigator. Plan
-owns budget and section mutations, forms, and category-selection data; Remaining
-is read-only and owns only its informational category-details dialog. Navigating
+behavior, page heading, and month navigator. `AppLayout` renders Plan/Remaining
+section navigation directly below `AppTopBar`; `BudgetsLayout` renders the
+feature-owned navigator inside the shared main content area. Plan owns budget
+and section mutations, forms, and category-selection data; Remaining is
+read-only and owns only its informational category-details dialog. Navigating
 between these routes preserves the URL-selected month and cached query data.
 Applying filters or navigating a month updates the URL as one history entry
 and resets pagination.
 
 Transactions uses a shared layout at `/transactions`: the index route is
 Overview, and `/transactions/list` is History. The layout owns the shared
-month/filter controls, result count, create/edit dialog, and primary action;
-History owns the existing transaction listing and pagination. `AppLayout`
-renders Overview/History section navigation below `AppTopBar`, preserving the
-month, filters, and unrelated query parameters while removing History's page
-parameter when switching views.
+month navigator and filter controls, result count, create/edit dialog, and
+primary action; History owns the existing transaction listing and pagination.
+`AppLayout` renders Overview/History section navigation below `AppTopBar` and
+provides the same main-content spacing used by Budgets. The layouts preserve
+the month, filters, and unrelated query parameters while removing History's
+page parameter when switching views.
 
 The Dashboard always requests the current local calendar month. Its
 `useCurrentMonth` hook updates at the next month boundary and refreshes on

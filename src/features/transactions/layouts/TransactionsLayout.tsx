@@ -219,16 +219,10 @@ export const TransactionsLayout = () => {
                 title="Transactions"
                 description="Explore and manage your transactions"
                 hideTitle
-                className="lg:mb-6"
-                actions={
-                    <Button className="hidden lg:inline-flex" onClick={openCreate}>
-                        Add transaction
-                    </Button>
-                }
             />
 
-            <section className="space-y-6" aria-labelledby="transactions-heading">
-                <div className="space-y-2">
+            <section aria-labelledby="transactions-heading">
+                <Stack gap={4}>
                     <MonthNavigator
                         label={formatMonthLabel(month, 'en-CA')}
                         subtitle={countSubtitle}
@@ -239,23 +233,15 @@ export const TransactionsLayout = () => {
                         centerActionLabel="Open transaction filters"
                         centerActionIndicator={activeFilterIndicator}
                     />
-                    {countIsError && currentCount ? (
-                        <div className="flex justify-center">
-                            <Button
-                                type="button"
-                                variant="link"
-                                size="sm"
-                                onClick={currentCount.retry}
-                            >
-                                Retry transaction count
-                            </Button>
-                        </div>
-                    ) : null}
-                </div>
 
-                <Stack gap={3}>
-                    {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
-                    <Outlet context={context} />
+                    <div className="hidden justify-end lg:flex">
+                        <Button onClick={openCreate}>Add transaction</Button>
+                    </div>
+
+                    <Stack gap={3}>
+                        {!isDialogOpen && !isFilterDialogOpen ? transactionOptionsState : null}
+                        <Outlet context={context} />
+                    </Stack>
                 </Stack>
 
                 <TransactionFilterDialog

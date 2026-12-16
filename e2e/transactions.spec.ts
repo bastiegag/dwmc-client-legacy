@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Route, test } from '@playwright/test'
 
 import { mockAuthenticatedSession } from './auth-fixtures.js'
 import { chooseOption, selectDate } from './form-helpers.js'
@@ -585,6 +585,141 @@ test('retries an initial overview error and renders the empty month state', asyn
     await expect(page.getByText('No transactions this month')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Monthly totals' })).toBeVisible()
     await expect(page.getByText('0 transactions')).toBeVisible()
+})
+
+test('keeps transaction failure alerts evenly spaced and retries count with page data', async ({
+    page,
+}) => {
+    test.setTimeout(90_000)
+    let backendAvailable = false
+    const unavailable = async (route: Route, message: string) =>
+        route.fulfill({
+            status: 503,
+            contentType: 'application/json',
+            body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message } }),
+        })
+
+    await mockAuthenticatedSession(page)
+    await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
+        backendAvailable
+            ? route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ data: [] }),
+              })
+            : unavailable(route, 'Accounts unavailable'),
+    )
+    await page.route(/\/api\/v1\/sections(?:\?.*)?$/, (route) =>
+        backendAvailable
+            ? route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ data: [], nextCursor: null }),
+              })
+            : unavailable(route, 'Categories unavailable'),
+    )
+    await page.route(/\/api\/v1\/transactions\/overview(?:\?.*)?$/, (route) =>
+        backendAvailable
+            ? route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({
+                      data: {
+                          month: '2026-11',
+                          totals: {
+                              incomeTotal: 0,
+                              expenseTotal: 25,
+                              transferTotal: 0,
+                              netTotal: -25,
+                              transactionCount: 2,
+                          },
+                          counts: { income: 0, expense: 2, transfer: 0 },
+                          dailyCashFlow: [],
+                          expenseBreakdown: [],
+                      },
+                  }),
+              })
+            : unavailable(route, 'Overview unavailable'),
+    )
+    await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, (route) =>
+        backendAvailable
+            ? route.fulfill({
+                  status: 200,
+                  contentType: 'application/json',
+                  body: JSON.stringify({
+                      data: [],
+                      meta: { page: 1, pageSize: 25, total: 2, totalPages: 1 },
+                  }),
+              })
+            : unavailable(route, 'Transactions unavailable'),
+    )
+    await login(page)
+
+    const expectAlertGaps = async () => {
+        const alerts = page.locator('main [role="alert"], main [role="status"]').filter({
+            hasText:
+                /Accounts unavailable|Categories unavailable|Overview unavailable|Transactions unavailable/,
+        })
+        await expect(alerts).toHaveCount(3, { timeout: 15_000 })
+        const boxes = await alerts.evaluateAll((elements) =>
+            elements.map((element) => {
+                const { y, height } = element.getBoundingClientRect()
+                return { y, height }
+            }),
+        )
+        for (let index = 1; index < boxes.length; index += 1) {
+            const previous = boxes[index - 1]
+            const current = boxes[index]
+            if (!previous || !current) {
+                throw new Error('Expected three rendered transaction error alerts.')
+            }
+            expect(Math.abs(current.y - previous.y - previous.height - 12)).toBeLessThan(1)
+        }
+        await expect(page.getByText('Transaction count unavailable')).toBeVisible()
+        await expect(page.getByText('Retry transaction count')).toHaveCount(0)
+    }
+
+    for (const path of ['/transactions?month=2026-11', '/transactions/list?month=2026-11']) {
+        backendAvailable = false
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.goto(path)
+        await expect(page.getByText('Accounts unavailable')).toBeVisible({ timeout: 15_000 })
+        await expect(page.getByText('Categories unavailable')).toBeVisible({ timeout: 15_000 })
+        await expect(
+            page.getByText(
+                path.startsWith('/transactions/list')
+                    ? 'Transactions unavailable'
+                    : 'Overview unavailable',
+            ),
+        ).toBeVisible({ timeout: 15_000 })
+        await expectAlertGaps()
+
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await page.locator('html').evaluate((element) => element.classList.add('dark'))
+        await expectAlertGaps()
+        await page.locator('html').evaluate((element) => element.classList.remove('dark'))
+
+        await page.reload()
+        await expect(page.getByText('Accounts unavailable')).toBeVisible({ timeout: 15_000 })
+        await expect(page.getByText('Categories unavailable')).toBeVisible({ timeout: 15_000 })
+        await expect(
+            page.getByText(
+                path.startsWith('/transactions/list')
+                    ? 'Transactions unavailable'
+                    : 'Overview unavailable',
+            ),
+        ).toBeVisible({ timeout: 15_000 })
+        await expectAlertGaps()
+
+        backendAvailable = true
+        await page.getByRole('button', { name: 'Retry accounts' }).click()
+        await expect(page.getByText('Accounts unavailable')).toHaveCount(0)
+        await page.getByRole('button', { name: 'Retry categories' }).click()
+        await expect(page.getByText('Categories unavailable')).toHaveCount(0)
+        await page.getByRole('alert').getByRole('button', { name: 'Retry' }).click()
+        await expect(page.getByText('Transaction count unavailable')).toHaveCount(0)
+        await expect(page.getByText('2 transactions', { exact: true })).toBeVisible()
+    }
 })
 
 test('refreshes Overview after creating a transaction on mobile without horizontal overflow', async ({

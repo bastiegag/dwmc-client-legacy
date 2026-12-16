@@ -238,10 +238,10 @@ export const OptionsError: Story = {
                     onRetry: fn(),
                 }}
                 categories={{
-                    hasData: true,
+                    hasData: false,
                     isLoading: false,
                     isFetching: false,
-                    error: null,
+                    error: new Error('Categories unavailable.'),
                     onRetry: fn(),
                 }}
             />

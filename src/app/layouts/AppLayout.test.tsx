@@ -58,17 +58,12 @@ describe('AppLayout', () => {
         expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument()
     })
 
-    it('renders the month navigator on Budgets', () => {
+    it('leaves the Budget month navigator to the nested Budgets layout', () => {
         renderAppLayout('/budgets?month=2026-06')
         const navigation = screen.getByRole('navigation', { name: 'Budget views' })
-        expect(screen.getByRole('button', { name: /previous month/i })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: /next month/i })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /previous month/i })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /next month/i })).not.toBeInTheDocument()
         expectNavigationBeforeMain(navigation)
-        expect(
-            navigation.compareDocumentPosition(
-                screen.getByRole('button', { name: /previous month/i }),
-            ) & Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy()
     })
 
     it('leaves the transaction month navigator to the nested Transactions layout', () => {
