@@ -44,6 +44,18 @@ interaction stories, while LoginForm stories explicitly show both link states.
 Unit tests cover the centralized flag parser and service guard without relying
 on a developer's local `.env` values.
 
+The production-preview regression suite runs
+`npm run test:e2e:production` with `playwright.production.config.ts`. It serves
+the existing `dist/` build with Vite Preview on port 5185 and tests desktop and
+Pixel 5 Chromium viewports; it never starts the development server and does not
+rebuild the app. Build first with deterministic non-secret values
+(`VITE_APP_URL=http://localhost:5185`,
+`VITE_API_URL=/api/v1`,
+`VITE_SUPABASE_URL=https://example.supabase.co`,
+`VITE_SUPABASE_ANON_KEY=test-anon-key`, and
+`VITE_FEATURE_SIGNUP=false`). The CI workflow builds with these settings before
+running the production-preview smoke tests.
+
 The authentication E2E boundary includes successful login, anonymous-only route
 redirects, logout protection and cache isolation, invalid and valid password
 recovery links, and authenticated API page rendering. Password recovery tests use
@@ -129,6 +141,7 @@ Use the package scripts that exist in `package.json`.
 - `npm run test:watch`
 - `npm run test:coverage`
 - `npm run test:e2e`
+- `npm run test:e2e:production`
 - `npm run test:e2e:ui`
 - `npm run storybook`
 - `npm run build-storybook`

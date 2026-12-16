@@ -14,7 +14,11 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            testIgnore: [/mobile-smoke\.spec\.ts/, /signup-disabled\.spec\.ts/],
+            testIgnore: [
+                /mobile-smoke\.spec\.ts/,
+                /production-smoke\.spec\.ts/,
+                /signup-disabled\.spec\.ts/,
+            ],
             use: { ...devices['Desktop Chrome'] },
         },
         {

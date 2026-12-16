@@ -95,7 +95,6 @@ export default defineConfig(({ command, isPreview, mode }) => {
                                 name: 'vendor',
                                 test: /node_modules[\\/]/,
                                 entriesAware: true,
-                                maxSize: 450 * 1024,
                             },
                         ],
                     },

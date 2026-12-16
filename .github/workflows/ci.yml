@@ -50,7 +50,16 @@ jobs:
               run: npm run test
 
             - name: Build
+              env:
+                  VITE_APP_URL: http://localhost:5185
+                  VITE_API_URL: /api/v1
+                  VITE_SUPABASE_URL: https://example.supabase.co
+                  VITE_SUPABASE_ANON_KEY: test-anon-key
+                  VITE_FEATURE_SIGNUP: 'false'
               run: npm run build
+
+            - name: Production-preview smoke tests
+              run: npm run test:e2e:production
 
             - name: Build Storybook
               run: npm run build-storybook
