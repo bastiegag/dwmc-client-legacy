@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui'
+
 import { ForgotPasswordForm } from '@/features/auth/components'
 
 export const ForgotPasswordPage = () => (

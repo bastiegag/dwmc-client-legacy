@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { authService } from '@/features/auth/services'
 
 export const authSessionQueryKey = ['auth', 'session'] as const

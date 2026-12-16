@@ -1,11 +1,12 @@
-import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import {
     CircleCheckIcon,
     CircleXIcon,
     InfoIcon,
-    TriangleAlertIcon,
     Loader2Icon,
+    TriangleAlertIcon,
 } from 'lucide-react'
+import { Toaster as Sonner, type ToasterProps } from 'sonner'
+
 import { useTheme } from '@/shared/theme'
 
 const defaultClassNames = {
@@ -40,13 +41,20 @@ export const Toaster = ({
     theme: themeOverride,
     ...props
 }: ToasterProps) => {
-    const { theme } = useTheme()
+    const { theme, toastThemeOverride } = useTheme()
+    const activeTheme = themeOverride ?? toastThemeOverride ?? theme ?? 'system'
+    const themeClass =
+        themeOverride === 'light' || themeOverride === 'dark'
+            ? themeOverride
+            : themeOverride === undefined
+              ? toastThemeOverride
+              : undefined
 
     return (
         <Sonner
             {...props}
-            theme={themeOverride ?? theme ?? 'system'}
-            className={['toaster group', className].filter(Boolean).join(' ')}
+            theme={activeTheme}
+            className={['toaster group', themeClass, className].filter(Boolean).join(' ')}
             toastOptions={{
                 ...toastOptions,
                 classNames: {

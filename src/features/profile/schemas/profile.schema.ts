@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { supportedCurrencies } from '../types/profile.types'
 
 export const profileFormSchema = z.object({

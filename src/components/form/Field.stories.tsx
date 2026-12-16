@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Input } from '@/components/ui'
+
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, Fieldset } from './Field'
 
 const meta = {
-    title: 'Design System/Components/Forms/Field',
+    title: 'Design System/Primitives/Forms/Field',
     component: Field,
     tags: ['autodocs'],
     parameters: {
@@ -11,7 +13,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Layout wrapper that connects a `FieldLabel`, control, `FieldDescription`, and `FieldError`. Pass `invalid` to mark the field, and pair the control with `aria-describedby` and `aria-invalid` so the description and error are announced. Use `Fieldset` with `FieldLegend` to group related controls such as radio options.',
+                    'Low-level layout and semantic primitives for custom or grouped compositions. Use `FormField` and its render prop for routine single-control fields; use `Fieldset` with `FieldLegend` to group related controls such as radio options.',
             },
         },
     },
@@ -90,5 +92,20 @@ export const GroupedFieldset: Story = {
                 <Input id="field-phone" type="tel" />
             </Field>
         </Fieldset>
+    ),
+}
+
+export const PickerFieldset: Story = {
+    name: 'Picker fieldset',
+    render: () => (
+        <Field disabled className="w-72">
+            <Fieldset className="space-y-1.5">
+                <FieldLegend variant="label">Section color</FieldLegend>
+                <Input disabled value="Primary" readOnly />
+                <FieldDescription>
+                    Uses the same label treatment as standard fields.
+                </FieldDescription>
+            </Fieldset>
+        </Field>
     ),
 }

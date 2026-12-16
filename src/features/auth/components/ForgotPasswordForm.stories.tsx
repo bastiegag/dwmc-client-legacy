@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { delay, http, HttpResponse } from 'msw'
 import { expect } from 'storybook/test'
+
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 
@@ -75,8 +76,9 @@ export const SuccessFeedback: Story = {
     play: async ({ canvas, userEvent }) => {
         await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
         await userEvent.click(canvas.getByRole('button', { name: 'Send reset link' }))
-        await expect(canvas.findByRole('status')).resolves.toHaveTextContent(
-            'Password reset link sent!',
+        await canvas.findByText('Reset link sent')
+        await expect(canvas.getByRole('region', { name: /notifications/i })).toHaveTextContent(
+            'Reset link sent',
         )
     },
 }

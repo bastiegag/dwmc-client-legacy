@@ -1,6 +1,7 @@
-import { useState, useCallback, useMemo, type ReactNode } from 'react'
-import { PrimaryActionContext } from './primary-action.context'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
+
 import type { PrimaryAction } from '../types/primary-action.types'
+import { PrimaryActionContext } from './primary-action.context'
 
 export const PrimaryActionProvider = ({ children }: { children: ReactNode }) => {
     const [registration, setRegistration] = useState<{

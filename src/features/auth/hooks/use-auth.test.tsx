@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { useAuth, authSessionQueryKey } from '@/features/auth/hooks'
 import type { Session } from '@supabase/supabase-js'
+import { describe, expect, it } from 'vitest'
+
+import { authSessionQueryKey, useAuth } from '@/features/auth/hooks'
+
 import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useAuth', () => {

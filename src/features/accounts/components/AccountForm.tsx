@@ -1,148 +1,132 @@
 import { useEffect } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm, useWatch } from 'react-hook-form'
-import { FormError } from '@/components/form/FormError'
-import { CurrencyInput } from '@/components/form/CurrencyInput'
-import { FormField } from '@/components/form/FormField'
+
 import {
-    Button,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui'
-import { TextField } from '@/components/form/TextField'
-import { MAX_MONEY_AMOUNT } from '@/shared/money'
+    ColorPickerField,
+    CurrencyInput,
+    FormDeleteButton,
+    FormError,
+    IconPickerField,
+    TextField,
+} from '@/components/form'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+
 import {
-    accountFormSchema,
     type AccountFormInput,
+    accountFormSchema,
+    type AccountFormSubmission,
     type AccountFormValues,
 } from '@/features/accounts/schemas/account.schema'
-import type { AccountType } from '@/features/accounts/types/account.types'
+
+import { MAX_MONEY_AMOUNT } from '@/shared/money'
 
 type AccountFormProps = {
     initialValues?: AccountFormValues
     submitLabel: string
+    isSystem?: boolean
     isPending?: boolean
+    isDeletePending?: boolean
+    deleteDisabledReason?: string | null
+    onRetryDeleteCheck?: () => void
     errorMessage?: string | null
-    onSubmit: (values: AccountFormValues) => Promise<void> | void
+    onDelete?: () => void
+    onSubmit: (values: AccountFormSubmission) => Promise<void> | void
 }
 
 const defaultValues: AccountFormValues = {
     name: '',
-    type: 'CHECKING',
-    startingBalance: 0,
+    currentBalance: 0,
     goal: null,
-    color: '#3b82f6',
+    color: 'primary',
     icon: 'wallet',
 }
-
-const accountTypeOptions: { value: AccountType; label: string }[] = [
-    { value: 'CHECKING', label: 'Checking' },
-    { value: 'SAVINGS', label: 'Savings' },
-    { value: 'CREDIT_CARD', label: 'Credit Card' },
-    { value: 'CASH', label: 'Cash' },
-    { value: 'INVESTMENT', label: 'Investment' },
-    { value: 'LOAN', label: 'Loan' },
-    { value: 'OTHER', label: 'Other' },
-]
 
 export const AccountForm = ({
     initialValues,
     submitLabel,
+    isSystem = false,
     isPending = false,
+    isDeletePending = false,
+    deleteDisabledReason,
+    onRetryDeleteCheck,
     errorMessage,
+    onDelete,
     onSubmit,
 }: AccountFormProps) => {
     const {
         register,
         handleSubmit,
         control,
-        setValue,
         reset,
-        formState: { errors, isSubmitting },
+        formState: { errors, isSubmitting, dirtyFields },
     } = useForm<AccountFormInput, unknown, AccountFormValues>({
         resolver: zodResolver(accountFormSchema),
         mode: 'onBlur',
         defaultValues: initialValues ?? defaultValues,
     })
 
-    const accountType = useWatch({ control, name: 'type' })
+    const isFormBusy = isPending || isSubmitting || isDeletePending
 
     useEffect(() => {
-        reset(initialValues ?? defaultValues)
+        reset(initialValues ?? defaultValues, { keepDirtyValues: true })
     }, [initialValues, reset])
-
-    useEffect(() => {
-        if (accountType !== 'SAVINGS') setValue('goal', null)
-    }, [accountType, setValue])
 
     return (
         <form
-            className="space-y-4"
-            onSubmit={handleSubmit(async (values) => await onSubmit(values))}
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={handleSubmit(async (values) => {
+                if (initialValues && !dirtyFields.currentBalance) {
+                    await onSubmit({
+                        name: values.name,
+                        goal: values.goal,
+                        color: values.color,
+                        icon: values.icon,
+                    })
+                    return
+                }
+
+                await onSubmit(values)
+            })}
             noValidate
         >
-            <TextField
-                id="account-name"
-                label="Account name"
-                placeholder="Checking"
-                required
-                {...register('name')}
-                error={errors.name?.message}
-            />
+            <DrawerBody className="space-y-4 py-4">
+                {isSystem ? (
+                    <p className="text-sm text-muted-foreground" role="note">
+                        This is your default account. It can be edited but cannot be deleted.
+                    </p>
+                ) : null}
+                <TextField
+                    id="account-name"
+                    label="Account name"
+                    placeholder="Checking"
+                    required
+                    {...register('name')}
+                    error={errors.name?.message}
+                />
 
-            <FormField id="account-type" label="Type" required error={errors.type?.message}>
                 <Controller
-                    name="type"
+                    name="currentBalance"
                     control={control}
-                    render={({ field }) => (
-                        <Select value={field.value} onValueChange={field.onChange} required>
-                            <SelectTrigger
-                                id="account-type"
-                                ref={field.ref}
-                                onBlur={field.onBlur}
-                                aria-invalid={Boolean(errors.type)}
-                                aria-describedby={errors.type ? 'account-type-error' : undefined}
-                            >
-                                <SelectValue placeholder="Select account type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {accountTypeOptions.map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                    render={({ field, fieldState }) => (
+                        <CurrencyInput
+                            id="current-balance"
+                            name={field.name}
+                            ref={field.ref}
+                            value={field.value === null ? null : String(field.value)}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            label="Current balance"
+                            currency="CAD"
+                            locale="fr-CA"
+                            allowNegative
+                            min={`-${MAX_MONEY_AMOUNT}`}
+                            max={MAX_MONEY_AMOUNT}
+                            error={fieldState.error?.message}
+                        />
                     )}
                 />
-            </FormField>
 
-            <Controller
-                name="startingBalance"
-                control={control}
-                render={({ field, fieldState }) => (
-                    <CurrencyInput
-                        id="starting-balance"
-                        name={field.name}
-                        ref={field.ref}
-                        value={field.value === null ? null : String(field.value)}
-                        onValueChange={field.onChange}
-                        onBlur={field.onBlur}
-                        label="Starting balance (at setup, optional)"
-                        currency="CAD"
-                        locale="fr-CA"
-                        allowNegative
-                        min={`-${MAX_MONEY_AMOUNT}`}
-                        max={MAX_MONEY_AMOUNT}
-                        error={fieldState.error?.message}
-                    />
-                )}
-            />
-
-            {accountType === 'SAVINGS' ? (
                 <Controller
                     name="goal"
                     control={control}
@@ -167,41 +151,95 @@ export const AccountForm = ({
                         />
                     )}
                 />
-            ) : null}
 
-            <p className="text-sm text-muted-foreground">
-                Use a balance adjustment transaction later when you need to reconcile this account
-                with reality.
-            </p>
+                <Controller
+                    name="icon"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <IconPickerField
+                            id="account-icon"
+                            label="Icon"
+                            required
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            disabled={isFormBusy}
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
 
-            <TextField
-                id="color"
-                label="Color"
-                type="color"
-                required
-                {...register('color' as const)}
-                error={errors.color?.message}
-            />
+                <Controller
+                    name="color"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <ColorPickerField
+                            id="account-color"
+                            label="Color"
+                            required
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            disabled={isFormBusy}
+                            error={fieldState.error?.message}
+                        />
+                    )}
+                />
 
-            <TextField
-                id="icon"
-                label="Icon"
-                placeholder="wallet"
-                required
-                {...register('icon' as const)}
-                error={errors.icon?.message}
-            />
-
-            <FormError message={errorMessage} />
-
-            <Button
-                type="submit"
-                className="w-full"
-                isLoading={isPending || isSubmitting}
-                loadingText="Saving..."
-            >
-                {submitLabel}
-            </Button>
+                <FormError message={errorMessage} />
+            </DrawerBody>
+            <DrawerFooter className="mt-0 pt-3">
+                {onDelete ? (
+                    <div className="w-full space-y-3">
+                        {deleteDisabledReason ? (
+                            <p className="text-sm text-muted-foreground" role="status">
+                                {deleteDisabledReason}
+                            </p>
+                        ) : null}
+                        {onRetryDeleteCheck ? (
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="w-full"
+                                disabled={isFormBusy}
+                                onClick={onRetryDeleteCheck}
+                            >
+                                Retry balance check
+                            </Button>
+                        ) : null}
+                        <div className="flex items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete account"
+                                disabled={isFormBusy || Boolean(deleteDisabledReason)}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
+                                onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                isLoading={isPending || isSubmitting}
+                                disabled={isDeletePending}
+                                loadingText="Saving..."
+                            >
+                                {submitLabel}
+                            </Button>
+                        </div>
+                    </div>
+                ) : (
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        isLoading={isPending || isSubmitting}
+                        disabled={isDeletePending}
+                        loadingText="Saving..."
+                    >
+                        {submitLabel}
+                    </Button>
+                )}
+            </DrawerFooter>
         </form>
     )
 }

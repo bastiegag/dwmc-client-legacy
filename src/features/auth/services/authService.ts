@@ -1,6 +1,10 @@
+import {
+    AuthServiceError,
+    type LoginCredentials,
+    type SignupCredentials,
+} from '@/features/auth/types'
+
 import { supabase } from '@/lib/supabase'
-import { AuthServiceError } from '@/features/auth/types'
-import type { LoginCredentials, SignupCredentials } from '@/features/auth/types'
 
 type AuthOperation = 'login' | 'signup' | 'recovery' | 'reset' | 'logout' | 'session'
 
@@ -29,6 +33,13 @@ const toAuthServiceError = (error: unknown, operation: AuthOperation): AuthServi
         (code === 'user_already_exists' || text.includes('already registered'))
     ) {
         return new AuthServiceError('An account with this email already exists.', 'EMAIL_IN_USE')
+    }
+
+    if ((operation === 'signup' || operation === 'reset') && code === 'weak_password') {
+        return new AuthServiceError(
+            'This password does not meet the security requirements. Please choose a stronger password.',
+            'WEAK_PASSWORD',
+        )
     }
 
     if (code === 'over_request_rate_limit' || text.includes('rate limit')) {

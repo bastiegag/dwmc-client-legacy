@@ -1,13 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { server } from '@/test/mocks/server'
+
 import { ProfilePage } from './ProfilePage'
 
 vi.mock('@/features/auth', () => ({
     useAuth: () => ({ user: { email: 'ada@example.com' } }),
+}))
+
+vi.mock('sonner', () => ({
+    toast: Object.assign(vi.fn(), {
+        success: vi.fn(),
+        error: vi.fn(),
+    }),
 }))
 
 const API_URL = 'http://localhost:8787'
@@ -40,6 +50,11 @@ const renderPage = (queryClient = createQueryClient()) => ({
 describe('ProfilePage', () => {
     beforeEach(() => {
         vi.stubEnv('VITE_API_URL', API_URL)
+        vi.clearAllMocks()
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
     })
 
     it('renders cached profile data when a background refresh fails and retries', async () => {
@@ -47,6 +62,14 @@ describe('ProfilePage', () => {
         const { queryClient } = renderPage()
 
         expect(await screen.findByLabelText('First name')).toHaveValue('Ada')
+        expect(screen.getByRole('heading', { name: 'Profile' })).toBeVisible()
+        expect(screen.getByText('Email address')).toBeVisible()
+        expect(screen.getByText('ada@example.com')).toBeVisible()
+        expect(screen.getByText('Read-only')).toBeVisible()
+        expect(screen.getByRole('heading', { name: 'Personal information' })).toBeVisible()
+        expect(
+            screen.getByRole('heading', { name: 'Personal information' }).closest('.rounded-xl'),
+        ).not.toBeNull()
 
         let shouldFailRefresh = true
         server.use(
@@ -130,7 +153,9 @@ describe('ProfilePage', () => {
         await user.type(screen.getByLabelText('Display name'), 'Grace Hopper')
         await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Profile saved.')
+        const { toast } = await import('sonner')
+        await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1))
+        expect(toast.success).toHaveBeenCalledWith('Profile saved.')
         finishRefetch()
         await staleRefetch
 

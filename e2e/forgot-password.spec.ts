@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
 
 test.describe('Forgot password page', () => {
     test.beforeEach(async ({ page }) => {
@@ -18,27 +18,16 @@ test.describe('Forgot password page', () => {
         await expect(page.getByText(/valid email address/i)).toBeVisible()
     })
 
-    test('shows a success message after submitting a valid email', async ({ page }) => {
+    test('shows a success toast and redirects to sign in after a valid email', async ({ page }) => {
         await page.route(/\/auth\/v1\/recover/, (route) =>
             route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
         )
 
         await page.getByLabel('Email').fill('test@example.com')
         await page.getByRole('button', { name: /send reset link/i }).click()
-
-        await expect(page.getByText(/password reset link sent/i)).toBeVisible()
-    })
-
-    test('"Back to sign in" link navigates to /login after success', async ({ page }) => {
-        await page.route(/\/auth\/v1\/recover/, (route) =>
-            route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
-        )
-
-        await page.getByLabel('Email').fill('test@example.com')
-        await page.getByRole('button', { name: /send reset link/i }).click()
-        await page.getByRole('link', { name: /back to sign in/i }).click()
 
         await expect(page).toHaveURL('/login')
+        await expect(page.getByText('Reset link sent')).toBeVisible()
     })
 
     test('has no accessibility violations', async ({ page }) => {

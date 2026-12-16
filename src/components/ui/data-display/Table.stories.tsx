@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import {
     Table,
     TableBody,
@@ -11,7 +12,7 @@ import {
 } from './Table'
 
 const meta = {
-    title: 'Design System/Components/Data Display/Table',
+    title: 'Design System/Primitives/Data Display/Table',
     component: Table,
     tags: ['autodocs'],
     parameters: {

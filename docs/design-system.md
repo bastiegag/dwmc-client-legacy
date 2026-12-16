@@ -13,6 +13,8 @@ a separate package.
   exports one component family. Stories and focused behavior tests are
   colocated beside components where they provide useful coverage; not every
   styling-only primitive needs a separate test file.
+- Interactive `DatePicker` belongs in `forms/`; the reusable `Calendar`
+  primitive it composes remains in `data-display/`.
 - Import primitives from the root barrel `@/components/ui`, which re-exports
   each category barrel. Inside `src/components/ui/`, primitives import sibling
   or cross-category files by relative path (for example `../actions/Button`)
@@ -30,10 +32,24 @@ a separate package.
 Prefer existing primitives and feature patterns before adding a new component.
 Do not duplicate a shared primitive inside a feature.
 
+### Card surfaces
+
+Cards use a flat surface with the semantic `bg-card` color, consistent
+rounding, and internal padding. The shared `Card` component must not add
+decorative borders, shadows, gradients, or elevation effects.
+
+Interactive cards remain flat. They may use a subtle semantic background-color
+change on hover and retain a visible `focus-visible` indicator, but must not
+use hover shadows, scale or translate effects, or decorative borders to imply
+interactivity. Internal separators, progress indicators, status indicators,
+and nested muted backgrounds remain appropriate when they communicate content
+structure or state.
+
 The shared primitive library includes overlays and interactions (dialog, drawer,
 sheet, dropdown menu, combobox, tooltip, accordion, and number field), form
-foundations (field, fieldset, input group, and currency input), and semantic
-content primitives (table, pagination, separator, skeleton, and scroll area).
+foundations (field, fieldset, input group, color picker, icon picker, and
+currency input), and semantic content primitives (table, pagination,
+separator, skeleton, and scroll area).
 These components own accessibility and interaction behavior, but not feature
 data fetching or business rules. Currency input values use decimal strings (or
 `null` for empty) so callers can preserve monetary precision without relying on
@@ -83,14 +99,107 @@ needs managed state and focus, such as dialogs, menus, comboboxes, tooltips,
 accordions, and number fields. Wrappers in `src/components/ui/` should add only
 styling and token-based defaults; they should not hide the Base UI API.
 
+### Overlay selection
+
+Use `Dialog` for conventional centered modal workflows and `ConfirmDialog` for
+destructive confirmation. Use `Drawer` for mobile-first secondary tasks that
+benefit from a bottom-up surface; it presents as a centered dialog on desktop
+using the same mounted Base UI root, so a viewport resize does not replace form
+state or create competing focus traps.
+
+Compose drawers with `DrawerTitle`, an accessible close control, and
+`DrawerBody`/`DrawerFooter` when content should scroll while actions remain
+visible. `DrawerHandle` is an optional visual drag affordance; drag dismissal
+starts only there, leaving native content scrolling and nested controls
+unaffected. Use `preventClose` while a save is pending or unsaved data must be
+protected. Swipe is an enhancement, not the only dismissal path.
+
+Feature create/edit forms use the shared `FormDrawer` composition for a stable
+header and responsive presentation. Keep form fields in `DrawerBody` and
+primary/destructive form actions in `DrawerFooter` within the same form so
+submission semantics and persistent actions are preserved.
+
+Nested drawers use Base UI's nested Dialog support for focus, Escape priority,
+and portal ordering. Base UI omits nested Backdrop primitives by default, so
+the shared Drawer explicitly force-renders its existing Base UI backdrop.
+Within the shared portal, equal layer tokens then order the child backdrop
+above the parent popup and below the child popup; nested backdrops use a lighter
+black overlay. Keep the parent mounted and its form state owned by the parent;
+do not add a separate global overlay manager or escalate z-index values per
+feature.
+
 ## Form fields and currency input
 
-Compose form fields with `Field`, `FieldLabel`, `FieldDescription`,
-`FieldError`, and `Fieldset`/`FieldLegend` from `src/components/form/`. The
-label, description, and error are linked to the control with `htmlFor` and
-`aria-describedby`; set `aria-invalid` on the control when `invalid` is true.
-Use `Controller` from React Hook Form for `CurrencyInput` and other controls
-that do not expose a native `ref` value.
+Use the composed fields exported from `src/components/form/` for the
+recommended form composition: `TextField`, `PasswordField`, `CurrencyInput`,
+`CheckboxField`, `SwitchField`, `TextareaField`, `SelectField`,
+`AccountSelectionField`, `CategorySelectionField`, `ComboboxField`,
+`RadioGroupField`, `NumberInputField`, `DatePickerField`, `DateNavigatorField`,
+`ColorPickerField`, and `IconPickerField`. These provide the field label,
+description, validation message, and accessibility relationships alongside
+their existing UI controls.
+Use the lower-level `Field`, `FieldLabel`,
+`FieldDescription`, `FieldError`, and `Fieldset`/`FieldLegend` primitives when
+a custom composition is needed; do not wrap an already-composed field in
+another field wrapper.
+
+For a single control, compose `FormField` with its typed render prop so the
+control ID, label association, description/error references, invalid
+state, required state, and disabled state stay in one place:
+
+```tsx
+<FormField id="email" label="Email" description="Used for account notices." required>
+    {(controlProps) => <Input {...controlProps} type="email" />}
+</FormField>
+```
+
+Spread `controlProps` onto native inputs. For custom controls, map the relevant
+properties to the actual focusable trigger/input, and map `disabled` or
+`required` to the custom control root when its API requires it. Do not spread
+field props onto decorative wrappers or secondary actions such as a password
+visibility button. Caller-provided `aria-describedby` IDs are merged and
+deduplicated with rendered description/error IDs. Caller-provided `aria-label`
+or `aria-labelledby` names are retained; a rendered error sets
+`aria-invalid="true"` and removes its association when the error clears.
+
+Use `Fieldset` and `FieldLegend` for grouped controls such as radio choices and
+pickers. These lower-level compositions keep their group/legend semantics and
+must associate the description and error with the actual group control.
+
+`SelectField` accepts `options` and `groups` for common choices, or custom
+popup `children` when option rendering needs more control. `ComboboxField`
+accepts string `options` and supports custom option rendering or popup
+children, while keeping the existing Combobox filtering and keyboard behavior.
+Keep short lists in `SelectField`. Use `AccountSelectionField` and
+`CategorySelectionField` for transaction and budget account/category choices:
+they retain the desktop select and use a searchable, keyboard-operable nested
+`SelectionDrawer` on mobile. Their mobile triggers use `SelectionFieldRow` to
+show the selected account or category with its registered finance icon and
+semantic color. `DatePickerField`, `ColorPickerField`, and
+`IconPickerField` likewise keep their desktop popover/inline controls and use
+the nested selection drawer on mobile; the icon selector searches the shared
+finance registry. Their mobile triggers preview the selected value.
+Selection drawers close after a choice and leave the parent form mounted. Do
+not nest a second form or add another overlay manager.
+Standard mobile select options use the same menu-row language as desktop
+`SelectItem`: a plain full-width row with a reserved leading check indicator,
+no individual card border, and a minimum 44px touch target. Category selection
+uses the same row treatment while retaining its search and grouped options;
+color and icon pickers remain specialized grids.
+Use `DateNavigatorField` for transaction dates that support local-calendar
+previous/next-day navigation. It wraps the existing calendar control; map its
+`Date` values to date-only form/API strings with
+`src/shared/date/date.utils.ts` so conversion remains local-calendar based.
+For React Hook Form, use `Controller` when a control's value or callback
+contract differs from a native input, such as `CurrencyInput`, select-like
+controls, pickers, and date controls. Connect labels, descriptions, and errors
+through the composed field props rather than duplicating their markup.
+
+Account and section colors use the finite semantic color options in
+`src/shared/semantic-colors.ts`; account and category icons use the shared
+finance icon registry in `src/shared/finance-icons.ts`. Pickers and feature
+displays must resolve from these registries rather than accepting arbitrary CSS
+colors or maintaining separate icon maps.
 
 `CurrencyInput` uses a `string | null` contract:
 
@@ -118,21 +227,42 @@ represent implemented states, including light/dark themes, hover/focus,
 disabled, loading, empty, error, and validation states where relevant. Use
 deterministic data and avoid live API calls.
 
-Each primitive has its own colocated `*.stories.tsx` beside its implementation
-(for example `src/components/ui/forms/Combobox.stories.tsx`). Titles follow
-`Design System/Components/<Category>/<Name>`. Use `tags: ['autodocs']` and
-document public props in the component's story metadata. Navigate to a single
-primitive in Storybook by its name under the category, and add a new story file
-rather than extending a shared catalogue.
+Keep story files colocated with their implementations; use explicit `title`
+metadata to organize the sidebar independently from source directories. The
+Storybook hierarchy distinguishes:
+
+- **Foundations** (`Design System/Foundations/*`) for design tokens and visual
+  foundations.
+- **Primitives** (`Design System/Primitives/*`) for low-level controls and
+  building blocks that consumers can combine into custom compositions.
+- **Form Fields** (`Design System/Form Fields/*`) for recommended ready-to-use
+  controls with integrated labels, descriptions, validation, and accessibility
+  behavior.
+- **Patterns** (`Design System/Patterns/*`) for reusable interactions and
+  multi-component examples, such as form validation and loading states.
+- **Product** (`Design System/Product/*`) for real DWMC feature components and
+  domain-specific compositions.
+
+Use `tags: ['autodocs']` on component stories and document public props and
+composition guidance in their story metadata. `.storybook/preview.ts` defines
+the top-level order and alphabetizes entries within each group. Keep primitive
+and composed-field stories separate; avoid duplicating the same example under
+both categories.
 
 ### Design workspace
 
-- **Foundations** (`Design System/Foundations/*`) show the live token values
-  read from the CSS: primitive palettes, semantic colors with light and dark
-  columns, radius, shadows, borders, breakpoints, motion, spacing, typography,
-  surfaces, and icons.
-- **Patterns** (`Design System/Patterns/*`) compose primitives into loading,
-  form-validation, error, and empty states using deterministic data.
+- **Foundations** show the live token values read from the CSS: primitive
+  palettes, semantic colors with light and dark columns, radius, shadows,
+  borders, breakpoints, motion, spacing, typography, surfaces, and icons.
+- **Primitives** document the standalone controls and layout, navigation,
+  overlay, feedback, data-display, and disclosure building blocks.
+- **Form Fields** document complete field components, including
+  `PasswordField`, beside `TextField`, `CurrencyInput`, and the other composed
+  fields.
+- **Patterns** compose primitives and form fields into loading, form-validation,
+  error, and empty states using deterministic data.
+- **Product** documents feature-level components from accounts, budgets,
+  categories, dashboard, transactions, authentication, profile, and settings.
 - **Viewports** use the presets in `.storybook/preview.ts`: small mobile (320),
   large mobile (430), tablet (768), and desktop (1280). Select one from the
   Storybook toolbar.

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getBudgets } from '@/features/budgets/api/budgets.api'
 import type { GetBudgetsParams } from '@/features/budgets/types/budget.types'
 
@@ -9,9 +10,10 @@ export const budgetQueryKeys = {
     detail: (id: string) => [...budgetQueryKeys.all, 'detail', id] as const,
 }
 
-export const useBudgets = (params?: GetBudgetsParams) => {
+export const useBudgets = (params?: GetBudgetsParams, enabled = true) => {
     return useQuery({
         queryKey: budgetQueryKeys.list(params),
         queryFn: () => getBudgets(params),
+        enabled,
     })
 }

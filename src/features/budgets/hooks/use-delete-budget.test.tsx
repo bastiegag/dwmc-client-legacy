@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useDeleteBudget } from '@/features/budgets/hooks/use-delete-budget'
+
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { useDeleteBudget } from '@/features/budgets/hooks/use-delete-budget'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useDeleteBudget', () => {
     beforeEach(() => {
@@ -13,7 +15,7 @@ describe('useDeleteBudget', () => {
         const { result, qc } = renderHookWithQuery(() => useDeleteBudget())
         const invalidateSpy = vi.spyOn(qc, 'invalidateQueries')
 
-        await result.current.mutateAsync('bud-1')
+        await result.current.mutateAsync({ id: 'bud-1', month: '2026-06' })
 
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })

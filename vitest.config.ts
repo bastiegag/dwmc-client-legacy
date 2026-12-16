@@ -1,9 +1,9 @@
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
+import path from 'path'
+import { defineConfig } from 'vitest/config'
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -14,6 +14,7 @@ export default defineConfig({
         },
     },
     define: {
+        'import.meta.env.VITE_API_URL': '"http://localhost:8787"',
         'import.meta.env.VITE_SUPABASE_URL': '"https://test.supabase.co"',
         'import.meta.env.VITE_SUPABASE_ANON_KEY': '"test-anon-key"',
         'import.meta.env.VITE_APP_URL': '"http://localhost:5182"',

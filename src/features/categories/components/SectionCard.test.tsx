@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
-import { SectionCard } from './SectionCard'
+import { describe, expect, it, vi } from 'vitest'
+
 import { createCategory, createSectionWithCategories } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
+import { SectionCard } from './SectionCard'
 
 describe('SectionCard', () => {
-    it('renders the section, its categories, and accessible actions', async () => {
+    it('renders the section and categories and edits from the section name button', async () => {
         const user = userEvent.setup()
         const section = createSectionWithCategories(
             [
@@ -15,115 +17,96 @@ describe('SectionCard', () => {
             { name: 'Food and household essentials' },
         )
         const onEditSection = vi.fn()
+        const onAddCategory = vi.fn()
 
         render(
             <SectionCard
                 section={section}
                 onEditSection={onEditSection}
-                onArchiveSection={vi.fn()}
+                onAddCategory={onAddCategory}
                 onEditCategory={vi.fn()}
-                onArchiveCategory={vi.fn()}
             />,
         )
 
         expect(
             screen.getByRole('heading', { name: 'Food and household essentials' }),
         ).toBeInTheDocument()
-        expect(screen.getByText('2 categories')).toBeInTheDocument()
         expect(screen.getByText('Groceries')).toBeInTheDocument()
         expect(screen.getByText('Dining out')).toBeInTheDocument()
+        expect(screen.queryByText('Default')).not.toBeInTheDocument()
 
-        await user.click(
-            screen.getByRole('button', { name: 'Edit section Food and household essentials' }),
+        const editButton = screen.getByRole('button', {
+            name: 'Edit section Food and household essentials',
+        })
+        expect(editButton).toHaveClass('min-h-11', 'min-w-0', 'whitespace-normal')
+        expect(editButton).toHaveClass('focus-visible:ring-2')
+        expect(editButton).not.toHaveClass(
+            'hover:bg-(--button-tint)',
+            'active:bg-(--button-tint-active)',
         )
+        expect(editButton.querySelector('.lucide-pencil')).toBeInTheDocument()
+        await user.click(editButton)
         expect(onEditSection).toHaveBeenCalledWith(section)
+        await user.click(
+            screen.getByRole('button', { name: 'Add category to Food and household essentials' }),
+        )
+        expect(onAddCategory).toHaveBeenCalledWith(section.id)
     })
 
-    it('labels archived sections and omits the archive action', () => {
-        const category = createCategory({ isArchived: true })
-        const section = createSectionWithCategories([category], { isArchived: true })
+    it('marks system records as default, keeps them editable, and allows category creation', async () => {
+        const user = userEvent.setup()
+        const category = createCategory({ isSystem: true, name: 'Miscellaneous' })
+        const section = createSectionWithCategories([category], {
+            isSystem: true,
+            name: 'General',
+        })
+        const onEditSection = vi.fn()
+        const onAddCategory = vi.fn()
+        const onEditCategory = vi.fn()
 
         render(
             <SectionCard
                 section={section}
-                onEditSection={vi.fn()}
-                onArchiveSection={vi.fn()}
-                onEditCategory={vi.fn()}
-                onArchiveCategory={vi.fn()}
+                onEditSection={onEditSection}
+                onAddCategory={onAddCategory}
+                onEditCategory={onEditCategory}
             />,
         )
 
-        expect(screen.getAllByText('Archived')).toHaveLength(2)
-        expect(
-            screen.queryByRole('button', { name: 'Archive section Food' }),
-        ).not.toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: 'Archive category Groceries' }),
-        ).not.toBeInTheDocument()
+        expect(screen.getAllByText('Default')).toHaveLength(2)
+        const editSectionButton = screen.getByRole('button', { name: 'Edit section General' })
+        const editCategoryButton = screen.getByRole('button', {
+            name: 'Edit category Miscellaneous',
+        })
+        await user.click(editSectionButton)
+        await user.click(editCategoryButton)
+        await user.click(screen.getByRole('button', { name: 'Add category to General' }))
+        expect(onAddCategory).toHaveBeenCalledWith(section.id)
+        expect(onEditSection).toHaveBeenCalledWith(section)
+        expect(onEditCategory).toHaveBeenCalledWith(category)
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     })
 
-    it('keeps archive failures in the confirmation dialog', async () => {
+    it('supports keyboard activation for the section edit action', async () => {
         const user = userEvent.setup()
-        const onArchiveSection = vi.fn().mockRejectedValue(new Error('Archive failed'))
-        const section = createSectionWithCategories()
+        const section = createSectionWithCategories([], { name: 'General' })
+        const onEditSection = vi.fn()
 
         render(
             <SectionCard
                 section={section}
-                onEditSection={vi.fn()}
-                onArchiveSection={onArchiveSection}
+                onEditSection={onEditSection}
+                onAddCategory={vi.fn()}
                 onEditCategory={vi.fn()}
-                onArchiveCategory={vi.fn()}
             />,
         )
 
-        await user.click(screen.getByRole('button', { name: 'Archive section Food' }))
-        const dialog = screen.getByRole('alertdialog')
-        expect(within(dialog).getByRole('heading', { name: 'Archive section?' })).toBeVisible()
-        expect(dialog).toHaveTextContent(
-            'and all categories in it. Existing transactions and budgets will remain associated',
-        )
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        const editButton = screen.getByRole('button', { name: 'Edit section General' })
+        editButton.focus()
+        await user.keyboard('{Enter}')
+        await user.keyboard(' ')
 
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive failed')
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(onArchiveSection).toHaveBeenCalledTimes(1)
-    })
-
-    it('prevents duplicate archive requests and dismissals while pending', async () => {
-        const user = userEvent.setup()
-        let finishArchive: (() => void) | undefined
-        const onArchiveSection = vi.fn(
-            () =>
-                new Promise<void>((resolve) => {
-                    finishArchive = resolve
-                }),
-        )
-
-        render(
-            <SectionCard
-                section={createSectionWithCategories()}
-                onEditSection={vi.fn()}
-                onArchiveSection={onArchiveSection}
-                onEditCategory={vi.fn()}
-                onArchiveCategory={vi.fn()}
-            />,
-        )
-
-        const archiveTrigger = screen.getByRole('button', { name: 'Archive section Food' })
-        await user.click(archiveTrigger)
-        const dialog = screen.getByRole('alertdialog')
-        const confirmButton = within(dialog).getByRole('button', { name: 'Archive' })
-        await user.click(confirmButton)
-        await waitFor(() => expect(confirmButton).toBeDisabled())
-
-        await user.keyboard('{Escape}')
-        await user.click(document.body)
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(onArchiveSection).toHaveBeenCalledTimes(1)
-
-        finishArchive?.()
-        await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-        expect(archiveTrigger).toHaveFocus()
+        expect(onEditSection).toHaveBeenCalledTimes(2)
+        expect(editButton.querySelector('.lucide-pencil')).toBeInTheDocument()
     })
 })

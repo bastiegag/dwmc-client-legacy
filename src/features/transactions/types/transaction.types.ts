@@ -1,8 +1,16 @@
-export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT'
+export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER'
+
+export type TransactionFilterValues = {
+    search: string
+    type?: TransactionType
+    accountId?: string
+    categoryId?: string
+}
 
 export type TransactionAccountSummary = {
     id: string
     name: string
+    isSystem: boolean
     color: string
     icon: string
 }
@@ -25,7 +33,6 @@ export type Transaction = {
     fromAccountId: string | null
     toAccountId: string | null
     categoryId: string | null
-    isArchived: boolean
     createdAt: string
     updatedAt: string
     account?: TransactionAccountSummary | null
@@ -51,9 +58,60 @@ export type GetTransactionsParams = {
     startDate?: string
     endDate?: string
     search?: string
-    includeArchived?: boolean
     page?: number
     pageSize?: number
+}
+
+export type GetTransactionOverviewParams = {
+    month: string
+    type?: TransactionType
+    accountId?: string
+    categoryId?: string
+    search?: string
+}
+
+export type TransactionOverviewTotals = {
+    incomeTotal: number
+    expenseTotal: number
+    transferTotal: number
+    netTotal: number
+    transactionCount: number
+}
+
+export type TransactionOverviewCounts = {
+    income: number
+    expense: number
+    transfer: number
+}
+
+export type TransactionOverviewDailyCashFlow = {
+    date: string
+    incomeTotal: number
+    expenseTotal: number
+    transferTotal: number
+    netTotal: number
+}
+
+export type TransactionOverviewExpenseBreakdown = {
+    categoryId: string | null
+    name: string | null
+    icon: string | null
+    section: {
+        id: string
+        name: string
+        color: string
+    } | null
+    total: number
+    transactionCount: number
+    percentage: number
+}
+
+export type TransactionOverview = {
+    month: string
+    totals: TransactionOverviewTotals
+    counts: TransactionOverviewCounts
+    dailyCashFlow: TransactionOverviewDailyCashFlow[]
+    expenseBreakdown: TransactionOverviewExpenseBreakdown[]
 }
 
 export type CreateTransactionPayload =
@@ -83,13 +141,6 @@ export type CreateTransactionPayload =
           toAccountId: string
           note?: string | null
       }
-    | {
-          type: 'ADJUSTMENT'
-          amount: number
-          date: string
-          accountId: string
-          note?: string | null
-      }
 
 export type UpdateTransactionPayload = {
     type?: TransactionType
@@ -101,5 +152,4 @@ export type UpdateTransactionPayload = {
     categoryId?: string | null
     merchant?: string | null
     note?: string | null
-    isArchived?: boolean
 }

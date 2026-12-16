@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useUpdateTransaction } from '@/features/transactions/hooks/use-update-transaction'
-import { transactionQueryKeys } from '@/features/transactions/hooks/use-transactions'
+
 import { accountQueryKeys } from '@/features/accounts'
-import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { budgetQueryKeys } from '@/features/budgets/hooks'
 import { dashboardQueryKeys } from '@/features/dashboard'
+import { transactionQueryKeys } from '@/features/transactions/hooks/use-transactions'
+import { useUpdateTransaction } from '@/features/transactions/hooks/use-update-transaction'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useUpdateTransaction', () => {
     beforeEach(() => {
@@ -26,9 +28,12 @@ describe('useUpdateTransaction', () => {
         await waitFor(() => {
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: transactionQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: transactionQueryKeys.overviews(),
+            })
+            expect(invalidateSpy).toHaveBeenCalledWith({
                 queryKey: transactionQueryKeys.detail('tx-1'),
             })
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: accountQueryKeys.all })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
             expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: dashboardQueryKeys.lists() })
         })

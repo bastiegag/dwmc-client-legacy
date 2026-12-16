@@ -1,2 +1,1 @@
-export { DashboardPage } from './pages/DashboardPage'
-export * from './hooks/use-monthly-summary'
+export { dashboardQueryKeys } from './hooks/use-monthly-summary'

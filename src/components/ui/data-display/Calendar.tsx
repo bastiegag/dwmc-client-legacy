@@ -1,4 +1,5 @@
-import { DayPicker, type ClassNames, type DayPickerProps } from 'react-day-picker'
+import { type ClassNames, DayPicker, type DayPickerProps } from 'react-day-picker'
+
 import { cn } from '@/lib/utils'
 
 const calendarClassNames: Partial<ClassNames> = {

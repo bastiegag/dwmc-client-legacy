@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getProfile } from '../api/profile.api'
 
 export const profileQueryKey = ['profile'] as const

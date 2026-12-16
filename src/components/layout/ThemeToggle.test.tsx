@@ -1,9 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { render } from '@/test/utils/render'
 import userEvent from '@testing-library/user-event'
-import { ThemeProvider } from '@/shared/theme'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { ThemeToggle } from '@/components/layout'
+
+import { ThemeProvider } from '@/shared/theme'
+import { render } from '@/test/utils/render'
 
 Object.defineProperty(window, 'matchMedia', {
     writable: true,

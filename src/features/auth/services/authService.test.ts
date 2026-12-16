@@ -1,5 +1,7 @@
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { authService } from '@/features/auth/services'
+
 import { supabase } from '@/lib/supabase'
 
 afterEach(() => {
@@ -58,14 +60,14 @@ describe('authService', () => {
         it('returns user data for a new email', async () => {
             const result = await authService.signup({
                 email: 'newuser@example.com',
-                password: 'Password123',
+                password: 'Password123!',
             })
             expect(result.user).not.toBeNull()
         })
 
         it('throws for an already-registered email', async () => {
             await expect(
-                authService.signup({ email: 'existing@example.com', password: 'Password123' }),
+                authService.signup({ email: 'existing@example.com', password: 'Password123!' }),
             ).rejects.toThrow()
         })
 
@@ -76,7 +78,7 @@ describe('authService', () => {
             })
 
             await expect(
-                authService.signup({ email: 'existing@example.com', password: 'Password123' }),
+                authService.signup({ email: 'existing@example.com', password: 'Password123!' }),
             ).rejects.toMatchObject({
                 message: 'An account with this email already exists.',
                 code: 'EMAIL_IN_USE',
@@ -85,13 +87,31 @@ describe('authService', () => {
 
         it('redirects confirmed users to the protected dashboard', async () => {
             const signUp = vi.spyOn(supabase.auth, 'signUp')
-            await authService.signup({ email: 'newuser@example.com', password: 'Password123' })
+            await authService.signup({ email: 'newuser@example.com', password: 'Password123!' })
             expect(signUp).toHaveBeenCalledWith(expect.anything())
             expect(signUp.mock.calls[signUp.mock.calls.length - 1]?.[0]).toEqual(
                 expect.objectContaining({
                     options: { emailRedirectTo: expect.stringContaining('/dashboard') },
                 }),
             )
+        })
+
+        it.each([
+            ['missing special character', 'special character required'],
+            ['another weak-password reason', 'password found in breach database'],
+        ])('maps %s without exposing provider details', async (_reason, providerMessage) => {
+            vi.spyOn(supabase.auth, 'signUp').mockResolvedValueOnce({
+                data: { user: null, session: null },
+                error: { code: 'weak_password', message: providerMessage } as never,
+            })
+
+            await expect(
+                authService.signup({ email: 'newuser@example.com', password: 'Password123!' }),
+            ).rejects.toMatchObject({
+                message:
+                    'This password does not meet the security requirements. Please choose a stronger password.',
+                code: 'WEAK_PASSWORD',
+            })
         })
     })
 
@@ -115,7 +135,7 @@ describe('authService', () => {
 
     describe('resetPassword', () => {
         it('returns updated user data', async () => {
-            const result = await authService.resetPassword('NewPassword123')
+            const result = await authService.resetPassword('NewPassword123!')
             expect(result.user).not.toBeNull()
             expect(result.user?.email).toBe('test@example.com')
         })
@@ -126,9 +146,25 @@ describe('authService', () => {
                 error: { message: 'provider update failure' } as never,
             })
 
-            await expect(authService.resetPassword('NewPassword123')).rejects.toMatchObject({
+            await expect(authService.resetPassword('NewPassword123!')).rejects.toMatchObject({
                 message: 'We could not update your password. Please request a new reset link.',
                 code: 'RESET_FAILED',
+            })
+        })
+
+        it('maps weak passwords to a stable, safe message', async () => {
+            vi.spyOn(supabase.auth, 'updateUser').mockResolvedValueOnce({
+                data: { user: null },
+                error: {
+                    code: 'weak_password',
+                    message: 'Password found in breach database',
+                } as never,
+            })
+
+            await expect(authService.resetPassword('NewPassword123!')).rejects.toMatchObject({
+                message:
+                    'This password does not meet the security requirements. Please choose a stronger password.',
+                code: 'WEAK_PASSWORD',
             })
         })
     })

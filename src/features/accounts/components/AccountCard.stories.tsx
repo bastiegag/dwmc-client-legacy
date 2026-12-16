@@ -1,18 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { AccountCard } from './AccountCard'
+
 import type { Account } from '@/features/accounts/types/account.types'
+
+import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
+import { AccountCard } from './AccountCard'
 
 const account: Account = {
     id: 'account-chequing',
     name: 'Chequing',
-    type: 'CHECKING',
-    startingBalance: 1200,
+    isSystem: false,
     currentBalance: 2450.5,
     goal: null,
-    color: '#ed6a5a',
+    color: 'destructive',
     icon: 'wallet',
-    isArchived: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
 }
@@ -21,22 +23,11 @@ const savings: Account = {
     ...account,
     id: 'account-savings',
     name: 'Emergency savings',
-    type: 'SAVINGS',
     currentBalance: 4200,
     goal: 6000,
-    color: '#7cb2ac',
+    color: 'secondary',
     icon: 'landmark',
 }
-
-const accountTypes: { type: Account['type']; name: string }[] = [
-    { type: 'CHECKING', name: 'Checking' },
-    { type: 'SAVINGS', name: 'Savings' },
-    { type: 'CREDIT_CARD', name: 'Credit card' },
-    { type: 'CASH', name: 'Cash' },
-    { type: 'INVESTMENT', name: 'Investment' },
-    { type: 'LOAN', name: 'Loan' },
-    { type: 'OTHER', name: 'Other' },
-]
 
 const meta = {
     title: 'Design System/Product/Accounts/Account Card',
@@ -46,11 +37,11 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'Displays the current and starting account balances, and a savings-goal progress indicator when applicable. Archive is destructive and opens an explicit confirmation dialog before calling the supplied callback. Archived accounts are not shown by the default Accounts query.',
+                    'Select the full account card to edit it. Any account with a positive goal includes a progress indicator.',
             },
         },
     },
-    args: { onEdit: fn(), onArchive: fn() },
+    args: { onEdit: fn() },
 } satisfies Meta<typeof AccountCard>
 
 export default meta
@@ -59,7 +50,33 @@ type Story = StoryObj<typeof meta>
 export const Chequing: Story = { args: { account } }
 export const SavingsGoal: Story = { args: { account: savings } }
 
+export const SavingsWithoutGoal: Story = {
+    args: { account: { ...savings, id: 'account-savings-no-goal', goal: null } },
+}
+
+export const SavingsGoalReached: Story = {
+    args: {
+        account: { ...savings, id: 'account-savings-goal-reached', currentBalance: 6000 },
+    },
+}
+
+export const SavingsGoalExceeded: Story = {
+    args: {
+        account: { ...savings, id: 'account-savings-goal-exceeded', currentBalance: 7500 },
+    },
+}
+
 export const Default: Story = { args: { account } }
+export const ProtectedDefaultAccount: Story = {
+    args: {
+        account: {
+            ...account,
+            id: 'account-default',
+            name: 'Household account',
+            isSystem: true,
+        },
+    },
+}
 
 export const ZeroBalance: Story = {
     args: { account: { ...account, id: 'account-zero', name: 'Zero balance', currentBalance: 0 } },
@@ -71,7 +88,6 @@ export const NegativeBalance: Story = {
             ...account,
             id: 'account-negative',
             name: 'Credit card',
-            type: 'CREDIT_CARD',
             currentBalance: -1250.75,
         },
     },
@@ -93,19 +109,62 @@ export const LongAccountName: Story = {
     },
 }
 
-export const DifferentAccountTypes: Story = {
+export const InvalidIconFallback: Story = {
+    args: {
+        account: { ...account, icon: 'unregistered-icon' as Account['icon'], color: 'success' },
+    },
+}
+
+export const InvalidColorFallback: Story = {
+    args: {
+        account: { ...account, icon: 'wallet', color: 'unregistered-color' as Account['color'] },
+    },
+}
+
+export const ClickToEdit: Story = {
+    args: { account, onEdit: fn() },
+}
+
+export const DifferentAccountColors: Story = {
     args: { account },
     render: (args) => (
         <div className="grid gap-4 sm:grid-cols-2">
-            {accountTypes.map(({ type, name }) => (
+            {SEMANTIC_COLOR_OPTIONS.map(({ value: color }, index) => (
                 <AccountCard
-                    key={type}
+                    key={color}
                     {...args}
                     account={{
                         ...account,
-                        id: `account-${type.toLowerCase()}`,
+                        id: `account-color-${color}`,
+                        name: `${color} account`,
+                        color,
+                        icon: index === 0 ? 'wallet' : 'landmark',
+                    }}
+                />
+            ))}
+        </div>
+    ),
+}
+
+export const DifferentBalances: Story = {
+    args: { account },
+    render: (args) => (
+        <div className="grid gap-4 sm:grid-cols-2">
+            {[
+                { name: 'Everyday account', currentBalance: 2500 },
+                { name: 'Savings goal', currentBalance: 4200, goal: 6000 },
+                { name: 'Negative balance', currentBalance: -1250.75 },
+                { name: 'Zero balance', currentBalance: 0 },
+            ].map(({ name, currentBalance, goal }) => (
+                <AccountCard
+                    key={name}
+                    {...args}
+                    account={{
+                        ...account,
+                        id: `account-${name.toLowerCase().replace(/ /g, '-')}`,
                         name,
-                        type,
+                        currentBalance,
+                        goal: goal ?? null,
                     }}
                 />
             ))}

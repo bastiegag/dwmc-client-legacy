@@ -1,6 +1,8 @@
 import * as React from 'react'
+
 import { Menu } from '@base-ui/react/menu'
 import { Check, ChevronRight } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 type TriggerProps = React.ComponentPropsWithoutRef<typeof Menu.Trigger> & {

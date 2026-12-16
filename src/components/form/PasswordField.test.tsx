@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '@/test/utils/render'
+import { describe, expect, it } from 'vitest'
+
 import { PasswordField } from '@/components/form/PasswordField'
+
+import { render } from '@/test/utils/render'
 
 describe('PasswordField', () => {
     it('renders password input by default', () => {
@@ -31,5 +33,24 @@ describe('PasswordField', () => {
     it('marks input as invalid when error is present', () => {
         render(<PasswordField id="password" label="Password" error="Required" />)
         expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('associates descriptions and errors with the password input, not its visibility button', () => {
+        render(
+            <PasswordField
+                id="password"
+                label="Password"
+                description="Use at least twelve characters."
+                error="Password is too short."
+            />,
+        )
+
+        expect(screen.getByLabelText('Password')).toHaveAttribute(
+            'aria-describedby',
+            'password-description password-error',
+        )
+        expect(screen.getByRole('button', { name: 'Show password' })).not.toHaveAttribute(
+            'aria-describedby',
+        )
     })
 })

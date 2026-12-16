@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { Alert } from '@/components/ui'
+
 import { QueryState } from '@/components/feedback/QueryState'
+import { Alert } from '@/components/ui'
 
 const meta = {
     title: 'Design System/Patterns/Error States',

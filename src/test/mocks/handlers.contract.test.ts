@@ -3,27 +3,59 @@ import { describe, expect, it } from 'vitest'
 const API_URL = 'http://localhost:8787'
 
 describe('MSW API contracts', () => {
-    it('filters accounts and preserves the data envelope', async () => {
-        const response = await fetch(`${API_URL}/accounts?includeArchived=true&type=SAVINGS`)
-        const body = (await response.json()) as { data: Array<{ id: string; isArchived: boolean }> }
+    it('lists accounts and preserves the data envelope', async () => {
+        const response = await fetch(`${API_URL}/accounts`)
+        const body = (await response.json()) as { data: Array<{ id: string; name: string }> }
 
         expect(response.ok).toBe(true)
         expect(body).toEqual({
             data: [
                 {
-                    id: 'account-archived',
-                    name: 'Archived account',
-                    type: 'SAVINGS',
-                    startingBalance: 500,
+                    id: 'account-default',
+                    name: 'Main account',
+                    isSystem: true,
+                    currentBalance: 0,
+                    goal: null,
+                    color: 'primary',
+                    icon: 'wallet',
+                    createdAt: '2026-01-01T00:00:00.000Z',
+                    updatedAt: '2026-01-01T00:00:00.000Z',
+                },
+                {
+                    id: 'account-checking',
+                    name: 'Checking',
+                    isSystem: false,
+                    currentBalance: 1000,
+                    goal: null,
+                    color: 'primary',
+                    icon: 'wallet',
+                    createdAt: '2026-01-01T00:00:00.000Z',
+                    updatedAt: '2026-01-01T00:00:00.000Z',
+                },
+                {
+                    id: 'account-secondary',
+                    name: 'Secondary account',
+                    isSystem: false,
                     currentBalance: 500,
                     goal: null,
-                    color: '#64748b',
-                    icon: 'archive',
-                    isArchived: true,
+                    color: 'secondary',
+                    icon: 'wallet',
                     createdAt: '2026-01-01T00:00:00.000Z',
                     updatedAt: '2026-01-01T00:00:00.000Z',
                 },
             ],
+        })
+    })
+
+    it('rejects deletion of the protected default account', async () => {
+        const response = await fetch(`${API_URL}/accounts/account-default`, {
+            method: 'DELETE',
+        })
+        const body = await response.json()
+
+        expect(response.status).toBe(409)
+        expect(body).toMatchObject({
+            error: { code: 'CONFLICT' },
         })
     })
 

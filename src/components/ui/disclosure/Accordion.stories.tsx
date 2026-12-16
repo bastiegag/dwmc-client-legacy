@@ -1,5 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import {
     Accordion,
     AccordionHeader,
@@ -9,7 +11,7 @@ import {
 } from './Accordion'
 
 const meta = {
-    title: 'Design System/Components/Surfaces/Accordion',
+    title: 'Design System/Primitives/Disclosure/Accordion',
     component: Accordion,
     tags: ['autodocs'],
     parameters: {

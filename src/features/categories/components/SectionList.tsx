@@ -1,20 +1,19 @@
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { SectionCard } from './SectionCard'
 
 type SectionListProps = {
     sections: SectionWithCategories[]
     onEditSection: (section: SectionWithCategories) => void
-    onArchiveSection: (section: SectionWithCategories) => Promise<void> | void
+    onAddCategory: (sectionId: string) => void
     onEditCategory: (category: Category) => void
-    onArchiveCategory: (category: Category) => Promise<void> | void
 }
 
 export const SectionList = ({
     sections,
     onEditSection,
-    onArchiveSection,
+    onAddCategory,
     onEditCategory,
-    onArchiveCategory,
 }: SectionListProps) => {
     return (
         <ul className="space-y-4" aria-label="Sections list">
@@ -23,9 +22,8 @@ export const SectionList = ({
                     <SectionCard
                         section={section}
                         onEditSection={onEditSection}
-                        onArchiveSection={onArchiveSection}
+                        onAddCategory={onAddCategory}
                         onEditCategory={onEditCategory}
-                        onArchiveCategory={onArchiveCategory}
                     />
                 </li>
             ))}

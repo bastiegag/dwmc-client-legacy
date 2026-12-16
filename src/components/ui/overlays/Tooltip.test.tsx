@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tooltip'
+
 import { Button } from '../actions/Button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tooltip'
 
 const renderTooltip = () =>
     render(

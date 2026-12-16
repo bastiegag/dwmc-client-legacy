@@ -1,7 +1,9 @@
+import { Controller, useForm } from 'react-hook-form'
+
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useForm, Controller } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
+
 import { CurrencyInput } from './CurrencyInput'
 
 const getInput = () => screen.getByRole<HTMLInputElement>('textbox')
@@ -12,6 +14,24 @@ describe('CurrencyInput', () => {
         render(<CurrencyInput label="Amount" onValueChange={onValueChange} />)
         expect(getInput()).toHaveValue('')
         expect(onValueChange).not.toHaveBeenCalled()
+    })
+
+    it('supports an external label when the label prop is omitted', () => {
+        render(
+            <>
+                <label htmlFor="amount">Amount</label>
+                <CurrencyInput id="amount" />
+            </>,
+        )
+
+        expect(screen.getByLabelText('Amount')).toBeInTheDocument()
+    })
+
+    it('can visually hide its label while preserving the accessible name', () => {
+        render(<CurrencyInput label="Amount" hideLabel />)
+
+        expect(screen.getByLabelText('Amount')).toBeInTheDocument()
+        expect(screen.getByText('Amount')).toHaveClass('sr-only')
     })
 
     it('keeps zero distinct from empty', async () => {
@@ -170,6 +190,22 @@ describe('CurrencyInput', () => {
         expect(input).toHaveAttribute('aria-invalid', 'true')
         expect(input).toHaveAccessibleDescription('Enter the amount paid Amount is required')
         expect(screen.getByRole('alert')).toHaveTextContent('Amount is required')
+    })
+
+    it('merges external description IDs with the field description', () => {
+        render(
+            <>
+                <span id="amount-help">Amounts are in Canadian dollars.</span>
+                <CurrencyInput
+                    id="amount"
+                    label="Amount"
+                    description="Enter the amount paid."
+                    aria-describedby="amount-help amount-description"
+                />
+            </>,
+        )
+
+        expect(getInput()).toHaveAttribute('aria-describedby', 'amount-help amount-description')
     })
 
     it('identifies required values in the label and input semantics', () => {

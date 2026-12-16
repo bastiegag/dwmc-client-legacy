@@ -1,6 +1,8 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
+
+import { render, screen } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks', () => ({
     usePasswordRecovery: vi.fn(),

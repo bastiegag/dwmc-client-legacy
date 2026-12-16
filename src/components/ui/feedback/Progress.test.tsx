@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { render, screen } from '@/test/utils/render'
+
 import { Progress } from './Progress'
 
 describe('Progress', () => {
@@ -7,6 +9,7 @@ describe('Progress', () => {
         render(<Progress value={150} />)
 
         expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
+            width: '100%',
             transform: 'translateX(-0%)',
         })
     })
@@ -16,6 +19,14 @@ describe('Progress', () => {
 
         expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
             transform: 'translateX(-100%)',
+        })
+    })
+
+    it('fills the track at exactly 100%', () => {
+        render(<Progress value={100} />)
+
+        expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle({
+            transform: 'translateX(-0%)',
         })
     })
 

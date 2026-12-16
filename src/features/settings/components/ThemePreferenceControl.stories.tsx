@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ThemeProvider, type Theme } from '@/shared/theme'
+import { expect } from 'storybook/test'
+
+import { type Theme, ThemeProvider } from '@/shared/theme'
+
 import { ThemePreferenceControl } from './ThemePreferenceControl'
 
 const renderThemePreference = (theme: Theme) => () => (
@@ -22,3 +25,13 @@ export const Light: Story = { render: renderThemePreference('light') }
 export const Dark: Story = { render: renderThemePreference('dark') }
 
 export const SystemPreference: Story = { render: renderThemePreference('system') }
+
+export const KeyboardNavigation: Story = {
+    render: renderThemePreference('system'),
+    play: async ({ canvas, userEvent }) => {
+        const themeSelect = canvas.getByRole('combobox', { name: 'Theme' })
+        await userEvent.click(themeSelect)
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
+        await expect(themeSelect).toHaveTextContent('Dark')
+    },
+}

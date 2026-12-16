@@ -1,9 +1,10 @@
-import { forwardRef } from 'react'
-import type { ButtonHTMLAttributes, ReactElement } from 'react'
+import { type ButtonHTMLAttributes, forwardRef, type ReactElement } from 'react'
+
 import { Button as BaseButton } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { LoadingSpinner } from '@/components/feedback'
+import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
@@ -15,21 +16,19 @@ const buttonVariants = cva(
 
         // Interaction
         'cursor-pointer select-none transition-colors motion-reduce:transition-none',
-        'focus-visible:outline-none',
-        'focus-visible:ring-2 focus-visible:ring-ring',
-        'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
 
         // Disabled
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        'data-disabled:cursor-not-allowed data-disabled:opacity-50',
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none',
+        'data-disabled:cursor-not-allowed data-disabled:opacity-75 data-disabled:pointer-events-none',
 
         // Icons
         '[&_svg]:pointer-events-none',
         '[&_svg]:size-4 [&_svg]:shrink-0',
 
         // Shared hover colors
-        '[--button-hover:color-mix(in_srgb,var(--button-color)_90%,transparent)]',
+        '[--button-active:var(--button-color)]',
         '[--button-tint:color-mix(in_srgb,var(--button-color)_10%,transparent)]',
+        '[--button-tint-active:color-mix(in_srgb,var(--button-color)_20%,transparent)]',
     ),
     {
         variants: {
@@ -37,49 +36,69 @@ const buttonVariants = cva(
                 contained: cn(
                     'bg-(--button-color) text-(--button-foreground)',
                     'hover:bg-(--button-hover)',
+                    'active:bg-(--button-active)',
                 ),
                 outlined: cn(
                     'border-2 border-(--button-color)',
                     'text-(--button-border)',
                     'hover:bg-(--button-tint)',
+                    'active:bg-(--button-tint-active)',
                 ),
-                link: cn('text-(--button-border)', 'hover:bg-(--button-tint)'),
+                link: cn(
+                    'text-(--button-border)',
+                    'hover:bg-(--button-tint)',
+                    'active:bg-(--button-tint-active)',
+                ),
             },
             color: {
-                default:
-                    '[--button-color:var(--default)] ' +
-                    '[--button-foreground:var(--default-foreground)] ' +
+                default: cn(
+                    '[--button-color:var(--default)]',
+                    '[--button-foreground:var(--default-foreground)]',
                     '[--button-border:var(--default-border)]',
-
-                primary:
-                    '[--button-color:var(--primary)] ' +
-                    '[--button-foreground:var(--primary-foreground)] ' +
+                    '[--button-hover:var(--default-hover)]',
+                ),
+                primary: cn(
+                    '[--button-color:var(--primary)]',
+                    '[--button-foreground:var(--primary-foreground)]',
                     '[--button-border:var(--primary-border)]',
-
-                secondary:
-                    '[--button-color:var(--secondary)] ' +
-                    '[--button-foreground:var(--secondary-foreground)] ' +
+                    '[--button-hover:var(--primary-hover)]',
+                ),
+                secondary: cn(
+                    '[--button-color:var(--secondary)]',
+                    '[--button-foreground:var(--secondary-foreground)]',
                     '[--button-border:var(--secondary-border)]',
-
-                destructive:
-                    '[--button-color:var(--destructive)] ' +
-                    '[--button-foreground:var(--destructive-foreground)] ' +
+                    '[--button-hover:var(--secondary-hover)]',
+                ),
+                destructive: cn(
+                    '[--button-color:var(--destructive)]',
+                    '[--button-foreground:var(--destructive-foreground)]',
                     '[--button-border:var(--destructive-border)]',
-
-                warning:
-                    '[--button-color:var(--warning)] ' +
-                    '[--button-foreground:var(--warning-foreground)] ' +
+                    '[--button-hover:var(--destructive-hover)]',
+                ),
+                warning: cn(
+                    '[--button-color:var(--warning)]',
+                    '[--button-foreground:var(--warning-foreground)]',
                     '[--button-border:var(--warning-border)]',
-
-                success:
-                    '[--button-color:var(--success)] ' +
-                    '[--button-foreground:var(--success-foreground)] ' +
+                    '[--button-hover:var(--warning-hover)]',
+                ),
+                success: cn(
+                    '[--button-color:var(--success)]',
+                    '[--button-foreground:var(--success-foreground)]',
                     '[--button-border:var(--success-border)]',
-
-                info:
-                    '[--button-color:var(--info)] ' +
-                    '[--button-foreground:var(--info-foreground)] ' +
+                    '[--button-hover:var(--success-hover)]',
+                ),
+                info: cn(
+                    '[--button-color:var(--info)]',
+                    '[--button-foreground:var(--info-foreground)]',
                     '[--button-border:var(--info-border)]',
+                    '[--button-hover:var(--info-hover)]',
+                ),
+                theme: cn(
+                    '[--button-color:var(--foreground)]',
+                    '[--button-foreground:var(--primary-foreground)]',
+                    '[--button-border:var(--primary-foreground)]',
+                    '[--button-hover:var(--foreground)]',
+                ),
             },
             size: {
                 sm: 'h-8 px-4',
@@ -125,28 +144,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             ...props
         },
         ref,
-    ) => (
-        <BaseButton
-            {...props}
-            ref={ref}
-            type={asChild ? undefined : type}
-            className={cn(buttonVariants({ variant, color, size, icon }), className)}
-            disabled={disabled || isLoading}
-            focusableWhenDisabled={isLoading && !disabled}
-            aria-busy={isLoading || undefined}
-            nativeButton={asChild ? false : undefined}
-            render={asChild ? (children as ReactElement) : undefined}
-        >
-            {asChild ? undefined : isLoading ? (
-                <>
-                    <LoadingSpinner size="sm" aria-hidden="true" />
-                    <span>{loadingText}</span>
-                </>
-            ) : (
-                children
-            )}
-        </BaseButton>
-    ),
+    ) => {
+        const isDisabled = disabled || isLoading
+
+        return (
+            <BaseButton
+                {...props}
+                ref={ref}
+                type={asChild ? undefined : type}
+                className={cn(buttonVariants({ variant, color, size, icon }), className)}
+                disabled={isDisabled}
+                focusableWhenDisabled={isLoading && !disabled}
+                aria-busy={isLoading || undefined}
+                nativeButton={asChild ? false : undefined}
+                render={asChild ? (children as ReactElement) : undefined}
+            >
+                {asChild ? undefined : isLoading ? (
+                    <>
+                        <LoadingSpinner size="sm" aria-hidden="true" />
+                        <span>{loadingText}</span>
+                    </>
+                ) : (
+                    children
+                )}
+            </BaseButton>
+        )
+    },
 )
 
 Button.displayName = 'Button'

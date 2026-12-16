@@ -1,5 +1,7 @@
-import { Alert } from '@/components/ui'
+import { Alert } from '@/components/ui/feedback/Alert'
+
 import { cn } from '@/lib/utils'
+
 import { LoadingSpinner } from './LoadingSpinner'
 
 export interface QueryStateProps {

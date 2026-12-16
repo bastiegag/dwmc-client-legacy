@@ -1,8 +1,10 @@
 import { Target } from 'lucide-react'
+
 import { EmptyState } from '@/components/ui'
 
 type EmptyProps = {
     month: string
+    readOnly?: boolean
 }
 
 const toLabel = (month: string) => {
@@ -15,12 +17,17 @@ const toLabel = (month: string) => {
     }
 }
 
-export const EmptyBudgetsState = ({ month }: EmptyProps) => {
+export const EmptyBudgetsState = ({ month, readOnly = false }: EmptyProps) => {
+    const monthLabel = toLabel(month)
     return (
         <EmptyState
             icon={Target}
-            title="No budgets yet"
-            description={`Get started by creating your first budget for ${toLabel(month)}.`}
+            title={readOnly ? 'No budgets to show' : 'No budgets yet'}
+            description={
+                readOnly
+                    ? `There are no budgets for ${monthLabel}. The Remaining view shows progress for the selected month.`
+                    : `Get started by creating your first budget for ${monthLabel}.`
+            }
         />
     )
 }

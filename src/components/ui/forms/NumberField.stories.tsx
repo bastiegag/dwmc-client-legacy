@@ -1,5 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import {
     NumberField,
     NumberFieldDecrement,
@@ -9,7 +11,7 @@ import {
 } from './NumberField'
 
 const meta = {
-    title: 'Design System/Components/Forms/Number Field',
+    title: 'Design System/Primitives/Forms/Number Field',
     component: NumberField,
     tags: ['autodocs'],
     parameters: {

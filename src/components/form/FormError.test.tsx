@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it } from 'vitest'
+
 import { FormError } from '@/components/form/FormError'
+
+import { render, screen } from '@/test/utils/render'
 
 describe('FormError', () => {
     it('renders nothing when no message is provided', () => {

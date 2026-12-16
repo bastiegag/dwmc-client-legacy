@@ -1,5 +1,7 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
+
 import { cn } from '@/lib/utils'
 
 export type ProgressColor =
@@ -58,6 +60,7 @@ export const Progress = forwardRef<ComponentRef<typeof ProgressPrimitive.Root>, 
                         indicatorClassName,
                     )}
                     style={{
+                        width: '100%',
                         transform: isIndeterminate
                             ? 'translateX(0%)'
                             : `translateX(-${100 - (progress ?? 0)}%)`,

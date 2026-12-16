@@ -1,7 +1,9 @@
 import React from 'react'
+
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
 import {
     Combobox,
     ComboboxContent,
@@ -38,6 +40,9 @@ describe('Combobox', () => {
         await user.click(screen.getByRole('combobox', { name: 'Account' }))
         await user.type(screen.getByRole('combobox', { name: 'Account' }), 'sav')
 
+        const emptyStatus = screen.getByRole('status')
+        expect(emptyStatus).toBeEmptyDOMElement()
+        expect(emptyStatus).toHaveClass('empty:sr-only')
         expect(await screen.findByRole('option', { name: 'Savings' })).toBeInTheDocument()
         expect(screen.queryByRole('option', { name: 'Checking' })).not.toBeInTheDocument()
     })

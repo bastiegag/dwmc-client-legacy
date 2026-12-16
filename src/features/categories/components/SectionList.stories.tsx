@@ -1,16 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { QueryState } from '@/components/feedback'
-import { SectionList } from './SectionList'
-import { EmptyCategoriesState } from './EmptyCategoriesState'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
+import { ThemeProvider } from '@/shared/theme'
+
+import { EmptyCategoriesState } from './EmptyCategoriesState'
+import { SectionList } from './SectionList'
 
 const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#7cb2ac',
-        isArchived: false,
+        color: 'secondary',
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -19,7 +24,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -28,8 +33,8 @@ const sections: SectionWithCategories[] = [
     {
         id: 'section-wants',
         name: 'Wants',
-        color: '#d8a76a',
-        isArchived: false,
+        color: 'warning',
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -38,7 +43,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Dining out',
                 icon: 'utensils',
                 sectionId: 'section-wants',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -53,9 +58,8 @@ const meta = {
     args: {
         sections,
         onEditSection: fn(),
-        onArchiveSection: fn(),
+        onAddCategory: fn(),
         onEditCategory: fn<(category: Category) => void>(),
-        onArchiveCategory: fn<(category: Category) => void>(),
     },
 } satisfies Meta<typeof SectionList>
 
@@ -64,16 +68,16 @@ type Story = StoryObj<typeof meta>
 
 export const MultipleSections: Story = { args: {} }
 
-export const MixedArchivedStates: Story = {
+export const ProtectedDefaults: Story = {
     args: {
         sections: [
             sections[0],
             {
                 ...sections[1],
-                isArchived: true,
+                isSystem: true,
                 categories: sections[1].categories.map((category) => ({
                     ...category,
-                    isArchived: true,
+                    isSystem: true,
                 })),
             },
         ],
@@ -107,5 +111,21 @@ export const Error: Story = {
             fallbackErrorMessage="Please refresh and try again."
             onRetry={fn()}
         />
+    ),
+}
+
+export const Mobile: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Desktop: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    render: (args) => (
+        <ThemeProvider defaultTheme="dark">
+            <SectionList {...args} />
+        </ThemeProvider>
     ),
 }

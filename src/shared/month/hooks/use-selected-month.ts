@@ -1,6 +1,7 @@
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useMemo, useCallback } from 'react'
-import { getCurrentMonth, isValidMonth, formatMonthLabel, addMonths } from '../utils/month.utils'
+
+import { addMonths, formatMonthLabel, getCurrentMonth, isValidMonth } from '../utils/month.utils'
 
 export const useSelectedMonth = () => {
     const [searchParams, setSearchParams] = useSearchParams()

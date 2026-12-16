@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+
 import {
-    loginSchema,
-    signupSchema,
     forgotPasswordSchema,
+    loginSchema,
     resetPasswordSchema,
+    signupSchema,
 } from '@/features/auth/schemas'
 
 describe('loginSchema', () => {
@@ -28,8 +29,8 @@ describe('loginSchema', () => {
 describe('signupSchema', () => {
     const valid = {
         email: 'test@example.com',
-        password: 'Password123',
-        confirmPassword: 'Password123',
+        password: 'Password123!',
+        confirmPassword: 'Password123!',
     }
     it('validates valid signup data', () => {
         expect(signupSchema.safeParse(valid).success).toBe(true)
@@ -44,7 +45,7 @@ describe('signupSchema', () => {
         ).toBe(false)
     })
     it('rejects mismatched passwords', () => {
-        const result = signupSchema.safeParse({ ...valid, confirmPassword: 'Different123' })
+        const result = signupSchema.safeParse({ ...valid, confirmPassword: 'Different123!' })
         expect(result.success).toBe(false)
         if (!result.success) {
             expect(result.error.issues.find((e) => e.path[0] === 'confirmPassword')?.message).toBe(
@@ -67,16 +68,16 @@ describe('resetPasswordSchema', () => {
     it('validates matching passwords', () => {
         expect(
             resetPasswordSchema.safeParse({
-                password: 'Password123',
-                confirmPassword: 'Password123',
+                password: 'Password123!',
+                confirmPassword: 'Password123!',
             }).success,
         ).toBe(true)
     })
     it('rejects mismatched passwords', () => {
         expect(
             resetPasswordSchema.safeParse({
-                password: 'Password123',
-                confirmPassword: 'Different123',
+                password: 'Password123!',
+                confirmPassword: 'Different123!',
             }).success,
         ).toBe(false)
     })

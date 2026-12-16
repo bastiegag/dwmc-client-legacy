@@ -1,4 +1,5 @@
 import { Landmark } from 'lucide-react'
+
 import { Button, EmptyState } from '@/components/ui'
 
 type EmptyAccountsStateProps = {

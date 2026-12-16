@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom'
 import 'vitest-axe/extend-expect'
+
 import { cleanup } from '@testing-library/react'
-import { afterEach, beforeAll, afterAll, expect, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 import * as axeMatchers from 'vitest-axe/matchers'
+
 import { server } from './mocks/server'
 
 expect.extend(axeMatchers)
@@ -31,7 +33,7 @@ beforeAll(() => {
             }),
         } as unknown as CanvasRenderingContext2D
     })
-    server.listen({ onUnhandledRequest: 'error' })
+    server.listen({ onUnhandledFrame: 'error' })
 })
 afterEach(() => {
     cleanup()

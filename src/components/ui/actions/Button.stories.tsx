@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Plus } from 'lucide-react'
+
 import { Button } from './Button'
 
 const colors = [
@@ -15,7 +16,7 @@ const variants = ['contained', 'outlined', 'link'] as const
 const formatColor = (color: (typeof colors)[number]) => color[0].toUpperCase() + color.slice(1)
 
 const meta = {
-    title: 'Design System/Components/Actions/Button',
+    title: 'Design System/Primitives/Actions/Button',
     component: Button,
     tags: ['autodocs'],
     parameters: {

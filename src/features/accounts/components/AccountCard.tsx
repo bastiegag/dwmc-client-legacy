@@ -1,203 +1,66 @@
-import { useState, useMemo, createElement } from 'react'
-import {
-    Archive,
-    Banknote,
-    CreditCard,
-    Coins,
-    DollarSign,
-    Landmark,
-    ShoppingBag,
-    ShoppingCart,
-    Shield,
-    Wallet,
-} from 'lucide-react'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    Button,
-    Card,
-    Progress,
-} from '@/components/ui'
-import { formatCurrency } from '@/lib/format-currency'
-import { getErrorMessage } from '@/shared/errors'
+import { Badge, Card, FinanceIcon, Progress } from '@/components/ui'
+
 import type { Account } from '@/features/accounts/types/account.types'
+import { calculateSavingsGoalProgress } from '@/features/accounts/utils/calculate-savings-goal-progress'
 
-const accountIcons: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
-    archive: Archive,
-    banknote: Banknote,
-    'credit-card': CreditCard,
-    coins: Coins,
-    'dollar-sign': DollarSign,
-    landmark: Landmark,
-    'shopping-bag': ShoppingBag,
-    'shopping-cart': ShoppingCart,
-    shield: Shield,
-    wallet: Wallet,
-}
-
-const getIconComponent = (name: string) => accountIcons[name] ?? Wallet
+import { formatCurrency } from '@/lib/format-currency'
 
 type AccountCardProps = {
     account: Account
     onEdit: (account: Account) => void
-    onArchive: (account: Account) => Promise<void> | void
 }
 
-export const AccountCard = ({ account, onEdit, onArchive }: AccountCardProps) => {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-    const [archiveError, setArchiveError] = useState<string | null>(null)
-    const [isArchiving, setIsArchiving] = useState(false)
-    const iconComp = useMemo(() => getIconComponent(account.icon), [account.icon])
-
-    const { currentBalance, startingBalance, goal } = account
-
-    const savingsGoal =
-        account.type === 'SAVINGS' &&
-        goal !== null &&
-        goal !== undefined &&
-        typeof goal === 'number' &&
-        goal > 0
-            ? goal
-            : null
-    const progress =
-        savingsGoal === null ? 0 : Math.max(0, Math.min(100, (currentBalance / savingsGoal) * 100))
+export const AccountCard = ({ account, onEdit }: AccountCardProps) => {
+    const { currentBalance, goal } = account
+    const savingsGoalProgress = calculateSavingsGoalProgress(currentBalance, goal)
+    const savingsGoal = typeof goal === 'number' && Number.isFinite(goal) && goal > 0 ? goal : null
+    const progressText =
+        savingsGoalProgress.percentage === null
+            ? 'Progress unavailable'
+            : `${new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 }).format(savingsGoalProgress.percentage)}% complete`
 
     return (
-        <Card>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <span
-                        className="mt-2 inline-block size-3 shrink-0 rounded-full border"
-                        style={{ backgroundColor: account.color }}
-                        aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <h2 className="flex min-w-0 items-center gap-2 text-lg">
-                            {createElement(iconComp, {
-                                className: 'size-5 shrink-0 text-muted-foreground',
-                                'aria-hidden': true,
-                            })}
-                            <span className="min-w-0 break-words">{account.name}</span>
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            {String(account.type).replace(/_/g, ' ')}
+        <Card className="relative overflow-hidden transition-colors hover:bg-accent/50 motion-reduce:transition-none">
+            <div className="relative space-y-5 p-1">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <h2 className="min-w-0 break-words text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                {account.name}
+                            </h2>
+                            {account.isSystem ? <Badge variant="outline">Default</Badge> : null}
+                        </div>
+                        <p className="mt-2 break-words text-3xl font-semibold leading-tight tabular-nums tracking-tight">
+                            {formatCurrency(currentBalance)}
                         </p>
                     </div>
-                </div>
-
-                <div className="flex gap-2">
-                    <Button
-                        size="sm"
-                        variant="link"
-                        className="min-h-11 no-underline hover:bg-accent/10"
-                        onClick={() => onEdit(account)}
-                        aria-label={`Edit ${account.name}`}
-                    >
-                        Edit
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant="link"
-                        className="min-h-11 no-underline hover:bg-accent/10"
-                        onClick={() => {
-                            setArchiveError(null)
-                            setIsConfirmOpen(true)
-                        }}
-                        aria-label={`Archive ${account.name}`}
-                    >
-                        Archive
-                    </Button>
-                </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <div className="break-words text-2xl font-semibold tabular-nums">
-                        {formatCurrency(currentBalance)}
-                    </div>
-                    <div className="break-words text-sm text-muted-foreground tabular-nums">
-                        Starting: {formatCurrency(startingBalance)}
-                    </div>
+                    <FinanceIcon icon={account.icon} color={account.color} shape="rounded" />
                 </div>
 
                 {savingsGoal !== null ? (
-                    <div className="min-w-40 max-w-full flex-1 text-right">
-                        <div className="break-words text-sm text-muted-foreground tabular-nums">
-                            Savings goal: {formatCurrency(savingsGoal)}
-                        </div>
-                        <div className="mt-1 text-xs text-muted-foreground">
-                            {Math.round(progress)}% complete
+                    <div className="space-y-2 border-t border-border/60 pt-4">
+                        <div className="flex items-baseline justify-between gap-3 text-sm">
+                            <span className="text-muted-foreground">Savings goal</span>
+                            <span className="font-medium tabular-nums">
+                                {formatCurrency(savingsGoal)}
+                            </span>
                         </div>
                         <Progress
-                            className="mt-2"
-                            value={progress}
+                            value={savingsGoalProgress.visualProgress}
+                            color={account.color}
                             aria-label={`Progress toward savings goal for ${account.name}`}
-                            aria-valuetext={`${Math.round(progress)}% complete`}
+                            aria-valuetext={progressText}
                         />
                     </div>
                 ) : null}
             </div>
 
-            <AlertDialog
-                open={isConfirmOpen}
-                onOpenChange={(open, eventDetails) => {
-                    if (!open && isArchiving) {
-                        eventDetails.cancel()
-                        return
-                    }
-
-                    setIsConfirmOpen(open)
-                }}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Archive account?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This will archive <strong>{account.name}</strong>.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    {archiveError ? (
-                        <p role="alert" className="text-sm text-destructive-border">
-                            {archiveError}
-                        </p>
-                    ) : null}
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isArchiving}>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                            asChild
-                            disabled={isArchiving}
-                            onClick={async (event) => {
-                                event.preventDefault()
-                                setIsArchiving(true)
-                                setArchiveError(null)
-                                try {
-                                    await onArchive(account)
-                                    setIsConfirmOpen(false)
-                                } catch (error) {
-                                    setArchiveError(
-                                        getErrorMessage(
-                                            error,
-                                            'Unable to archive account. Please try again.',
-                                        ),
-                                    )
-                                } finally {
-                                    setIsArchiving(false)
-                                }
-                            }}
-                        >
-                            <Button type="button" color="destructive" variant="contained">
-                                {isArchiving ? 'Archiving...' : 'Archive'}
-                            </Button>
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <button
+                type="button"
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                aria-label={`Edit ${account.name}`}
+                onClick={() => onEdit(account)}
+            />
         </Card>
     )
 }

@@ -1,8 +1,10 @@
 import { http, HttpResponse } from 'msw'
+
 import type {
     CreateTransactionPayload,
     UpdateTransactionPayload,
 } from '@/features/transactions/types/transaction.types'
+
 import { createAccount } from '@/test/fixtures/domain'
 
 const API_URL = 'http://localhost:8787'
@@ -33,12 +35,12 @@ export const transactionHandlers = [
             fromAccountId: null,
             toAccountId: null,
             categoryId: null,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
             account: {
                 id: account.id,
                 name: account.name,
+                isSystem: account.isSystem,
                 color: account.color,
                 icon: account.icon,
             },
@@ -51,7 +53,6 @@ export const transactionHandlers = [
         const created = {
             id: 'transaction-created',
             ...body,
-            isArchived: false,
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
         }

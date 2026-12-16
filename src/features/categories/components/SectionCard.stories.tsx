@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
-import { SectionCard } from './SectionCard'
+import { expect, fn } from 'storybook/test'
+
 import type { Category, SectionWithCategories } from '@/features/categories/types'
+
+import { ThemeProvider } from '@/shared/theme'
+
+import { SectionCard } from './SectionCard'
 
 const categories: Category[] = [
     {
@@ -9,7 +13,7 @@ const categories: Category[] = [
         name: 'Groceries',
         icon: 'shopping-cart',
         sectionId: 'section-needs',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
@@ -18,7 +22,7 @@ const categories: Category[] = [
         name: 'Dining out',
         icon: 'utensils',
         sectionId: 'section-needs',
-        isArchived: false,
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
     },
@@ -27,8 +31,8 @@ const categories: Category[] = [
 const section: SectionWithCategories = {
     id: 'section-needs',
     name: 'Needs',
-    color: '#7cb2ac',
-    isArchived: false,
+    color: 'secondary',
+    isSystem: false,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     categories,
@@ -41,9 +45,8 @@ const meta = {
     args: {
         section,
         onEditSection: fn(),
-        onArchiveSection: fn(),
+        onAddCategory: fn(),
         onEditCategory: fn(),
-        onArchiveCategory: fn(),
     },
 } satisfies Meta<typeof SectionCard>
 
@@ -54,6 +57,10 @@ export const Default: Story = { args: {} }
 
 export const EmptySection: Story = {
     args: { section: { ...section, categories: [] } },
+}
+
+export const AddCategory: Story = {
+    args: { onAddCategory: fn() },
 }
 
 export const MultipleCategories: Story = {
@@ -78,12 +85,21 @@ export const LongName: Story = {
     },
 }
 
-export const Archived: Story = {
+export const RenamedDefaultSection: Story = {
     args: {
         section: {
             ...section,
-            isArchived: true,
-            categories: categories.map((category) => ({ ...category, isArchived: true })),
+            name: 'General',
+            color: 'info',
+            isSystem: true,
+            categories: [
+                {
+                    ...categories[0],
+                    name: 'Miscellaneous',
+                    icon: 'banknote',
+                    isSystem: true,
+                },
+            ],
         },
     },
 }
@@ -91,8 +107,32 @@ export const Archived: Story = {
 export const Actions: Story = {
     args: {
         onEditSection: fn(),
-        onArchiveSection: fn(),
         onEditCategory: fn(),
-        onArchiveCategory: fn(),
+    },
+}
+
+export const Mobile: Story = {
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+
+export const Desktop: Story = {
+    parameters: { viewport: { defaultViewport: 'desktop' } },
+}
+
+export const DarkTheme: Story = {
+    render: (args) => (
+        <ThemeProvider defaultTheme="dark">
+            <SectionCard {...args} />
+        </ThemeProvider>
+    ),
+}
+
+export const KeyboardSectionEdit: Story = {
+    args: { onEditSection: fn() },
+    play: async ({ canvas, userEvent, args }) => {
+        const editButton = canvas.getByRole('button', { name: 'Edit section Needs' })
+        editButton.focus()
+        await userEvent.keyboard('{Enter}')
+        await expect(args.onEditSection).toHaveBeenCalledWith(section)
     },
 }

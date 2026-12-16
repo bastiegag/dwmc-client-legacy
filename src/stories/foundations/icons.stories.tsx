@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-    Archive,
     Banknote,
     CalendarDays,
     Check,
     CircleAlert,
     CircleHelp,
     CreditCard,
+    Delete,
     Menu,
     Pencil,
     Plus,
@@ -30,7 +30,7 @@ const icons = [
     ['Wallet', Wallet],
     ['Banknote', Banknote],
     ['CreditCard', CreditCard],
-    ['Archive', Archive],
+    ['Delete', Delete],
 ] as const
 
 const meta = {

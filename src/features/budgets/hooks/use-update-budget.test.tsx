@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHookWithQuery, waitFor } from '@/test/utils/render'
-import { useUpdateBudget } from '@/features/budgets/hooks/use-update-budget'
+
 import { budgetQueryKeys } from '@/features/budgets/hooks/use-budgets'
+import { useUpdateBudget } from '@/features/budgets/hooks/use-update-budget'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 describe('useUpdateBudget', () => {
     beforeEach(() => {
@@ -15,11 +17,14 @@ describe('useUpdateBudget', () => {
 
         await result.current.mutateAsync({
             id: 'bud-1',
+            month: '2026-06',
             input: { amount: 300 },
         })
 
         await waitFor(() => {
-            expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: budgetQueryKeys.lists() })
+            expect(invalidateSpy).toHaveBeenCalledWith({
+                queryKey: budgetQueryKeys.list({ month: '2026-06' }),
+            })
             expect(invalidateSpy).toHaveBeenCalledWith({
                 queryKey: budgetQueryKeys.detail('bud-1'),
             })

@@ -1,15 +1,14 @@
-import { apiClient } from '@/lib/api-client'
 import type {
     Category,
     CreateCategoryInput,
     UpdateCategoryInput,
 } from '@/features/categories/types'
-import { fetchAllCursorPages } from './cursor-pagination'
 
-export const getCategories = async (options: { includeArchived?: boolean } = {}) => {
-    return fetchAllCursorPages<Category>('/categories', {
-        ...(options.includeArchived ? { includeArchived: 'true' } : {}),
-    })
+import { apiClient } from '@/lib/api-client'
+import { fetchAllCursorPages } from '@/lib/fetch-all-cursor-pages'
+
+export const getCategories = async () => {
+    return fetchAllCursorPages<Category>('/categories')
 }
 
 export const createCategory = async (input: CreateCategoryInput): Promise<Category> => {

@@ -1,7 +1,10 @@
 import { forwardRef } from 'react'
+
 import { NumberField as NumberFieldPrimitive } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
+
 import { Button } from '../actions/Button'
 import { Input } from './Input'
 

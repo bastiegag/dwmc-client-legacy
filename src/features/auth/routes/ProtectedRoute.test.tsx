@@ -1,7 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@/test/utils/render'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { ProtectedRoute } from '@/features/auth/routes/ProtectedRoute'
+
+import { render, screen } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks', () => ({
     useAuth: vi.fn(() => ({ isAuthenticated: false, isLoading: false, user: null, session: null })),

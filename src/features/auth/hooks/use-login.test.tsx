@@ -1,5 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { useLogin } from '@/features/auth/hooks'
+
 import { renderHookWithQuery } from '@/test/utils/render'
 
 vi.mock('sonner', () => ({

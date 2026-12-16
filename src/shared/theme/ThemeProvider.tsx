@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ThemeProviderContext, type Theme } from './themeContext'
+import { type ReactNode, useEffect, useState } from 'react'
+
+import { type Theme, ThemeProviderContext } from './themeContext'
 
 const isTheme = (value: string | null): value is Theme =>
     value === 'dark' || value === 'light' || value === 'system'
@@ -20,6 +21,9 @@ export const ThemeProvider = ({
             typeof window === 'undefined' ? null : window.localStorage.getItem(storageKey)
         return isTheme(storedTheme) ? storedTheme : defaultTheme
     })
+    const [toastThemeOverride, setToastThemeOverride] = useState<
+        Exclude<Theme, 'system'> | undefined
+    >()
 
     useEffect(() => {
         const root = window.document.documentElement
@@ -47,6 +51,8 @@ export const ThemeProvider = ({
             }
             setTheme(nextTheme)
         },
+        toastThemeOverride,
+        setToastThemeOverride,
     }
 
     return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>

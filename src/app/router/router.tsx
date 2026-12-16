@@ -1,12 +1,15 @@
-import { lazy, Suspense, type ComponentType } from 'react'
-import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom'
-import { NotFoundPage } from '@/app/pages/NotFoundPage'
-import { AuthLayout } from '@/app/layouts/AuthLayout'
+import { type ComponentType, lazy, Suspense } from 'react'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
+
 import { AppLayout } from '@/app/layouts/AppLayout'
-import { ProtectedRoute } from '@/features/auth/routes/ProtectedRoute'
-import { AnonymousRoute } from '@/features/auth/routes/AnonymousRoute'
+import { AuthLayout } from '@/app/layouts/AuthLayout'
+import { NotFoundPage } from '@/app/pages/NotFoundPage'
+
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+
+import { AnonymousRoute } from '@/features/auth/routes/AnonymousRoute'
+import { ProtectedRoute } from '@/features/auth/routes/ProtectedRoute'
 
 const lazyNamed = <
     TModule extends Record<string, ComponentType>,
@@ -52,8 +55,26 @@ const TransactionsPage = lazyNamed(
     () => import('@/features/transactions/pages/TransactionsPage'),
     'TransactionsPage',
 )
-const BudgetsPage = lazyNamed(() => import('@/features/budgets/pages/BudgetsPage'), 'BudgetsPage')
-const ToolsPage = lazyNamed(() => import('@/app/pages/ToolsPage'), 'ToolsPage')
+const TransactionsLayout = lazyNamed(
+    () => import('@/features/transactions/layouts/TransactionsLayout'),
+    'TransactionsLayout',
+)
+const TransactionsOverviewPage = lazyNamed(
+    () => import('@/features/transactions/pages/TransactionsOverviewPage'),
+    'TransactionsOverviewPage',
+)
+const BudgetsLayout = lazyNamed(
+    () => import('@/features/budgets/layouts/BudgetsLayout'),
+    'BudgetsLayout',
+)
+const BudgetPlanPage = lazyNamed(
+    () => import('@/features/budgets/pages/BudgetPlanPage'),
+    'BudgetPlanPage',
+)
+const BudgetRemainingPage = lazyNamed(
+    () => import('@/features/budgets/pages/BudgetRemainingPage'),
+    'BudgetRemainingPage',
+)
 const ProfilePage = lazyNamed(() => import('@/features/profile/pages/ProfilePage'), 'ProfilePage')
 const SettingsPage = lazyNamed(() => import('@/features/settings'), 'SettingsPage')
 const PageLoader = () => {
@@ -82,11 +103,19 @@ const router = createBrowserRouter([
                     },
                     {
                         path: 'transactions',
-                        element: <TransactionsPage />,
+                        element: <TransactionsLayout />,
+                        children: [
+                            { index: true, element: <TransactionsOverviewPage /> },
+                            { path: 'list', element: <TransactionsPage /> },
+                        ],
                     },
                     {
                         path: 'budgets',
-                        element: <BudgetsPage />,
+                        element: <BudgetsLayout />,
+                        children: [
+                            { index: true, element: <BudgetPlanPage /> },
+                            { path: 'remaining', element: <BudgetRemainingPage /> },
+                        ],
                     },
                     {
                         path: 'accounts',
@@ -96,7 +125,7 @@ const router = createBrowserRouter([
                         path: 'tools',
                         element: <Outlet />,
                         children: [
-                            { index: true, element: <ToolsPage /> },
+                            { index: true, element: <Navigate to="/tools/settings" replace /> },
                             { path: 'profile', element: <ProfilePage /> },
                             { path: 'settings', element: <SettingsPage /> },
                             { path: 'categories', element: <Navigate to="/categories" replace /> },

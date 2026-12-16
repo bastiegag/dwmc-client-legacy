@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
 import { render, screen } from '@/test/utils/render'
+
 import { Alert } from './Alert'
 
 describe('Alert', () => {

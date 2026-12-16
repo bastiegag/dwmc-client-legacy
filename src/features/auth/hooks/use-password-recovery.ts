@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+
 import { authService } from '@/features/auth/services'
+
 import { recoveryCallbackStorageKey } from '@/lib/supabase'
 
 type RecoveryStatus = 'loading' | 'valid' | 'invalid'

@@ -1,8 +1,8 @@
-import { Component } from 'react'
-import type { ReactNode, ErrorInfo } from 'react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
+
 import { AlertCircle } from 'lucide-react'
 
-import { Button } from '@/components/ui'
+import { Button } from '@/components/ui/actions/Button'
 
 export interface ErrorBoundaryProps {
     children: ReactNode

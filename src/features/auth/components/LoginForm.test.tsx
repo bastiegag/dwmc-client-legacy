@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { axe } from 'vitest-axe'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '@/test/utils/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+
 import { LoginForm } from '@/features/auth/components/LoginForm'
 import { useLogin } from '@/features/auth/hooks'
+
+import { render } from '@/test/utils/render'
 
 const { locationState, navigateMock } = vi.hoisted(() => ({
     locationState: { current: null as unknown },
@@ -114,7 +116,7 @@ describe('LoginForm', () => {
     it('reconstructs a structured return location after login', async () => {
         const user = userEvent.setup()
         locationState.current = {
-            from: { pathname: '/accounts', search: '?archived=true', hash: '#list' },
+            from: { pathname: '/accounts', search: '?deleted=true', hash: '#list' },
         }
 
         render(<LoginForm />)
@@ -122,7 +124,7 @@ describe('LoginForm', () => {
         await user.type(screen.getByLabelText(/^password/i), 'Password123')
         await user.click(screen.getByRole('button', { name: /sign in/i }))
 
-        expect(navigateMock).toHaveBeenCalledWith('/accounts?archived=true#list', { replace: true })
+        expect(navigateMock).toHaveBeenCalledWith('/accounts?deleted=true#list', { replace: true })
     })
 
     it('submit button is disabled with loading label while pending', async () => {

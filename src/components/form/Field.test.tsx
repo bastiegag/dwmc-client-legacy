@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
+
 import { Input } from '@/components/ui'
+
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, Fieldset } from './Field'
 
 describe('Field', () => {
@@ -74,6 +76,24 @@ describe('Field', () => {
 
         expect(screen.getByRole('group', { name: 'Contact preferences' })).toBeInTheDocument()
         expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument()
+    })
+
+    it('supports label styling for picker legends and disabled fields', () => {
+        render(
+            <Field disabled>
+                <Fieldset>
+                    <FieldLegend variant="label">Color</FieldLegend>
+                    <Input disabled />
+                </Fieldset>
+            </Field>,
+        )
+
+        const legend = screen.getByText('Color')
+        expect(legend).toHaveClass('text-sm', 'font-medium', 'leading-normal')
+        expect(legend).toHaveClass(
+            'group-data-[disabled=true]/field:cursor-not-allowed',
+            'group-data-[disabled=true]/field:opacity-50',
+        )
     })
 
     it('has no detectable accessibility violations', async () => {

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { TextField } from './TextField'
 
 const meta = {
-    title: 'Design System/Components/Forms/Text Field',
+    title: 'Design System/Form Fields/Text Field',
     component: TextField,
     tags: ['autodocs'],
     parameters: {
@@ -48,5 +49,5 @@ export const Invalid: Story = {
 }
 
 export const Disabled: Story = {
-    args: { id: 'account-type', label: 'Account type', defaultValue: 'Chequing', disabled: true },
+    args: { id: 'account-name', label: 'Account name', defaultValue: 'Chequing', disabled: true },
 }

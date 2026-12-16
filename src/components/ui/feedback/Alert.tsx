@@ -1,14 +1,17 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
+
 import { cva, type VariantProps } from 'class-variance-authority'
 import {
     CircleCheck,
     CircleEllipsis,
     CircleX,
     Info,
-    TriangleAlert,
     type LucideIcon,
+    TriangleAlert,
 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
+
 import { Button } from '../actions/Button'
 
 const alertVariants = cva('relative flex w-full items-start gap-2 rounded-lg border-2 p-3 mb-4', {
@@ -60,7 +63,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
                 role={accessibleRole}
                 className={cn(alertVariants({ variant }), className)}
             >
-                <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <Icon className="-mt-0.5 size-5 shrink-0" aria-hidden="true" />
 
                 <div className="min-w-0 flex-1">
                     {title ? (
@@ -74,7 +77,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
                             {action ? (
                                 <Button
                                     type="button"
-                                    variant="outlined"
+                                    variant="contained"
                                     color={variant}
                                     size="sm"
                                     disabled={action.disabled}

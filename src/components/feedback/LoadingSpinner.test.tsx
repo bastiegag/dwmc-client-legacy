@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@/test/utils/render'
+import { describe, expect, it } from 'vitest'
+
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+
+import { render, screen } from '@/test/utils/render'
 
 describe('LoadingSpinner', () => {
     it('renders an element with role="status"', () => {

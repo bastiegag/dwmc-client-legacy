@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from './pages/login.page.js'
+import { expect, test } from '@playwright/test'
+
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { LoginPage } from './pages/login.page.js'
 
 test.describe('Logout', () => {
     test('removes protected UI and prevents access after signing out', async ({ page }) => {
@@ -10,9 +11,10 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        await expect(page.getByRole('heading', { name: 'Income' })).toBeVisible()
+        await expect(page.getByText('Income this month', { exact: true })).toBeVisible()
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
         await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible()
 
@@ -31,7 +33,6 @@ test.describe('Logout', () => {
             totals: {
                 incomeTotal: 1000,
                 expenseTotal: 250,
-                adjustmentTotal: 0,
                 transferTotal: 0,
                 netTotal: 750,
                 transactionCount: 1,
@@ -54,16 +55,17 @@ test.describe('Logout', () => {
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        const incomeCard = page.getByRole('heading', { name: 'Income' }).locator('..').locator('..')
-        await expect(incomeCard).toContainText(/1.?000/)
+        const incomeMetric = page.getByText('Income this month', { exact: true }).locator('..')
+        await expect(incomeMetric).toContainText(/1.?000/)
 
-        await page.getByRole('button', { name: /sign out/i }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
+        await page.getByRole('button', { name: 'Logout' }).click()
         await expect(page).toHaveURL('/login')
 
         summary = { ...summary, totals: { ...summary.totals, incomeTotal: 25 } }
         await loginPage.login('test@example.com', 'Password123')
         await expect(page).toHaveURL('/dashboard')
-        await expect(incomeCard).toContainText(/25/)
-        await expect(incomeCard).not.toContainText(/1.?000/)
+        await expect(incomeMetric).toContainText(/25/)
+        await expect(incomeMetric).not.toContainText(/1.?000/)
     })
 })

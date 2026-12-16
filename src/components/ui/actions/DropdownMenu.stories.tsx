@@ -1,6 +1,9 @@
+import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { useState } from 'react'
+
+import { Button } from './Button'
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -14,10 +17,9 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './DropdownMenu'
-import { Button } from './Button'
 
 const meta = {
-    title: 'Design System/Components/Actions/Dropdown Menu',
+    title: 'Design System/Primitives/Actions/Dropdown Menu',
     component: DropdownMenu,
     tags: ['autodocs'],
     parameters: {
@@ -37,7 +39,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
     render: () => (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button />}>Actions</DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button>Actions</Button>}></DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={fn()}>Rename</DropdownMenuItem>
                 <DropdownMenuItem onClick={fn()}>Duplicate</DropdownMenuItem>
@@ -49,10 +51,10 @@ export const Default: Story = {
 export const DisabledItem: Story = {
     render: () => (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button />}>Actions</DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button>Actions</Button>}></DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={fn()}>Rename</DropdownMenuItem>
-                <DropdownMenuItem disabled>Archive (unavailable)</DropdownMenuItem>
+                <DropdownMenuItem disabled>Delete (unavailable)</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     ),
@@ -60,19 +62,19 @@ export const DisabledItem: Story = {
 
 export const CheckboxItem: Story = {
     render: function CheckboxItemRender() {
-        const [showArchived, setShowArchived] = useState(false)
+        const [showOptionalItems, setShowOptionalItems] = useState(false)
         const [showHidden, setShowHidden] = useState(true)
         return (
             <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outlined" />}>
-                    View options
-                </DropdownMenuTrigger>
+                <DropdownMenuTrigger
+                    render={<Button variant="outlined">View options</Button>}
+                ></DropdownMenuTrigger>
                 <DropdownMenuContent>
                     <DropdownMenuCheckboxItem
-                        checked={showArchived}
-                        onCheckedChange={setShowArchived}
+                        checked={showOptionalItems}
+                        onCheckedChange={setShowOptionalItems}
                     >
-                        Show archived
+                        Show optional items
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem checked={showHidden} onCheckedChange={setShowHidden}>
                         Show hidden
@@ -88,9 +90,9 @@ export const RadioItem: Story = {
         const [period, setPeriod] = useState('month')
         return (
             <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outlined" />}>
-                    Period: {period}
-                </DropdownMenuTrigger>
+                <DropdownMenuTrigger
+                    render={<Button variant="outlined">Period: {period}</Button>}
+                ></DropdownMenuTrigger>
                 <DropdownMenuContent>
                     <DropdownMenuRadioGroup value={period} onValueChange={setPeriod}>
                         <DropdownMenuRadioItem value="week">Week</DropdownMenuRadioItem>
@@ -106,7 +108,7 @@ export const RadioItem: Story = {
 export const NestedMenu: Story = {
     render: () => (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button />}>Export</DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button>Export</Button>}></DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuSub>
                     <DropdownMenuSubTrigger>Export as</DropdownMenuSubTrigger>
@@ -125,7 +127,9 @@ export const NestedMenu: Story = {
 export const DestructiveAction: Story = {
     render: () => (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outlined" />}>More</DropdownMenuTrigger>
+            <DropdownMenuTrigger
+                render={<Button variant="outlined">More</Button>}
+            ></DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={fn()}>Edit</DropdownMenuItem>
                 <DropdownMenuSeparator />

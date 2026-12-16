@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { apiClient } from '@/lib/api-client'
 import { createAccount as createAccountFixture } from '@/test/fixtures/domain'
+
 import {
     createAccount,
     deleteAccount,
@@ -18,16 +20,12 @@ describe('accounts API', () => {
         vi.mocked(apiClient).mockReset()
     })
 
-    it('serializes account filters and supports an empty query', async () => {
+    it('lists accounts without obsolete filters', async () => {
         vi.mocked(apiClient).mockResolvedValue({ data: [] })
 
-        await expect(getAccounts({ type: 'SAVINGS', includeArchived: true })).resolves.toEqual([])
-        await expect(getAccounts({})).resolves.toEqual([])
         await expect(getAccounts()).resolves.toEqual([])
 
-        expect(apiClient).toHaveBeenNthCalledWith(1, '/accounts?type=SAVINGS&includeArchived=true')
-        expect(apiClient).toHaveBeenNthCalledWith(2, '/accounts')
-        expect(apiClient).toHaveBeenNthCalledWith(3, '/accounts')
+        expect(apiClient).toHaveBeenCalledWith('/accounts')
     })
 
     it('unwraps account responses and sends CRUD requests', async () => {
@@ -43,10 +41,9 @@ describe('accounts API', () => {
         await expect(
             createAccount({
                 name: 'Savings',
-                type: 'SAVINGS',
-                startingBalance: 0,
+                currentBalance: -125.5,
                 goal: null,
-                color: '#ffffff',
+                color: 'primary',
                 icon: 'wallet',
             }),
         ).resolves.toEqual(account)
@@ -56,7 +53,10 @@ describe('accounts API', () => {
         expect(apiClient).toHaveBeenNthCalledWith(
             2,
             '/accounts',
-            expect.objectContaining({ method: 'POST' }),
+            expect.objectContaining({
+                method: 'POST',
+                body: expect.objectContaining({ currentBalance: -125.5 }),
+            }),
         )
         expect(apiClient).toHaveBeenNthCalledWith(3, `/accounts/${account.id}`, {
             method: 'PATCH',

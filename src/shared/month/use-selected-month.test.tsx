@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
 import { useLocation } from 'react-router-dom'
+
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+
 import { useSelectedMonth } from '@/shared/month'
 import { render } from '@/test/utils/render'
 

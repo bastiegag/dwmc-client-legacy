@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-import { mockAuthenticatedSession } from './auth-fixtures.js'
-import { LoginPage } from './pages/login.page.js'
+import { expect, type Page, test } from '@playwright/test'
+
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
+import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { waitForDrawerAnimation } from './form-helpers.js'
+import { LoginPage } from './pages/login.page.js'
 
 const profile = {
     id: 'profile-1',
@@ -19,13 +21,11 @@ const timestamp = '2026-01-15T12:00:00.000Z'
 const account = {
     id: 'account-checking',
     name: 'Primary Checking',
-    type: 'CHECKING',
-    startingBalance: 1000,
+    isSystem: false,
     currentBalance: 850,
     goal: null,
-    color: '#3b82f6',
+    color: 'primary',
     icon: 'wallet',
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 }
@@ -34,22 +34,20 @@ const category = {
     name: 'Groceries',
     icon: 'shopping-cart',
     sectionId: 'section-needs',
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
 }
 const section = {
     id: 'section-needs',
     name: 'Household Needs',
-    color: '#3b82f6',
-    isArchived: false,
+    color: 'primary',
     categories: [
         category,
         {
             ...category,
             id: 'category-utilities',
             name: 'Utilities',
-            icon: 'bolt',
+            icon: 'smartphone',
         },
     ],
     createdAt: timestamp,
@@ -66,12 +64,12 @@ const transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: category.id,
-    isArchived: false,
     createdAt: timestamp,
     updatedAt: timestamp,
     account: {
         id: account.id,
         name: account.name,
+        isSystem: account.isSystem,
         color: account.color,
         icon: account.icon,
     },
@@ -86,7 +84,6 @@ const populatedSummary: MonthlySummary = {
     totals: {
         incomeTotal: 2000,
         expenseTotal: 150,
-        adjustmentTotal: 0,
         transferTotal: 0,
         netTotal: 1850,
         transactionCount: 1,
@@ -107,12 +104,11 @@ const populatedSummary: MonthlySummary = {
         {
             accountId: account.id,
             name: account.name,
-            type: account.type,
+            isSystem: account.isSystem,
             color: account.color,
             icon: account.icon,
             incomeTotal: 0,
             expenseTotal: 150,
-            adjustmentTotal: 0,
             transferInTotal: 0,
             transferOutTotal: 0,
             netTotal: -150,
@@ -201,6 +197,12 @@ const loginWithPopulatedData = async (page: Page) => {
                     {
                         id: 'budget-groceries',
                         categoryId: category.id,
+                        budgetSectionId: 'budget-section-household',
+                        budgetSection: {
+                            id: 'budget-section-household',
+                            name: 'Household',
+                            month: '2026-01',
+                        },
                         month: '2026-01',
                         amount: 100,
                         spent: 150,
@@ -208,7 +210,6 @@ const loginWithPopulatedData = async (page: Page) => {
                         progress: 150,
                         isOverBudget: true,
                         transactionCount: 1,
-                        isArchived: false,
                         createdAt: timestamp,
                         updatedAt: timestamp,
                         category: {
@@ -221,6 +222,25 @@ const loginWithPopulatedData = async (page: Page) => {
                         },
                     },
                 ],
+            }),
+        }),
+    )
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                data: [
+                    {
+                        id: 'budget-section-household',
+                        userProfileId: profile.id,
+                        name: 'Household',
+                        month: '2026-01',
+                        createdAt: timestamp,
+                        updatedAt: timestamp,
+                    },
+                ],
+                nextCursor: null,
             }),
         }),
     )
@@ -241,6 +261,13 @@ test('authenticated application pages have no automated accessibility violations
             body: JSON.stringify({ data: profile }),
         }),
     )
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: [], nextCursor: null }),
+        }),
+    )
 
     const loginPage = new LoginPage(page)
     await loginPage.goto()
@@ -248,7 +275,7 @@ test('authenticated application pages have no automated accessibility violations
 
     const pages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
-        { path: '/transactions?month=2026-01', heading: 'No transactions found' },
+        { path: '/transactions/list?month=2026-01', heading: 'No transactions found' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/accounts', heading: 'No accounts yet' },
         { path: '/categories', heading: 'No categories yet' },
@@ -269,7 +296,7 @@ test('populated financial pages have no automated accessibility violations', asy
     const populatedPages = [
         { path: '/dashboard?month=2026-01', heading: 'Dashboard' },
         { path: '/accounts', heading: 'Accounts' },
-        { path: '/transactions?month=2026-01', heading: 'Transactions' },
+        { path: '/transactions/list?month=2026-01', heading: 'Transactions' },
         { path: '/budgets?month=2026-01', heading: 'Budgets' },
         { path: '/categories', heading: 'Categories' },
     ]
@@ -277,13 +304,25 @@ test('populated financial pages have no automated accessibility violations', asy
     for (const { path, heading } of populatedPages) {
         await page.goto(path)
         await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+
+        if (path === '/accounts') {
+            await expect(
+                page.getByRole('region', { name: 'Account financial summary' }),
+            ).toBeVisible()
+            await page.getByRole('button', { name: 'Next summary' }).click()
+            await expect(
+                page.getByRole('button', { name: 'Show total positive balances' }),
+            ).toHaveAttribute('aria-pressed', 'true')
+        }
+
         await expectNoAccessibilityViolations(page, path)
     }
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/budgets?month=2026-01')
+    await page.getByRole('link', { name: 'Remaining' }).click()
     await expect(
-        page.getByRole('progressbar', { name: `Budget usage for ${category.name}` }),
+        page.getByRole('progressbar', { name: `${category.name} budget usage` }),
     ).toBeVisible()
     const themeToggle = page.getByRole('button', { name: 'Switch to light mode' })
     await themeToggle.click()
@@ -324,14 +363,18 @@ test('account create and validation states have no automated accessibility viola
     await expect(createAccountDialog).not.toBeVisible()
 })
 
-test('category archive confirmation has no automated accessibility violations', async ({
-    page,
-}) => {
+test('category delete confirmation has no automated accessibility violations', async ({ page }) => {
     await loginWithPopulatedData(page)
     await page.goto('/categories')
-    await page.getByRole('button', { name: `Archive category ${category.name}` }).click()
-    const archiveDialog = page.getByRole('alertdialog')
-    await expect(archiveDialog).toBeVisible()
-    await expect(archiveDialog).toHaveCSS('opacity', '1')
-    await expectNoAccessibilityViolations(page, 'category archive confirmation')
+    await page.getByRole('button', { name: `Edit category ${category.name}` }).click()
+    const categoryDialog = page.getByRole('dialog', { name: 'Edit category' })
+    await waitForDrawerAnimation(categoryDialog)
+    const deleteButton = categoryDialog.getByRole('button', { name: 'Delete category' })
+    await deleteButton.focus()
+    await expect(deleteButton).toBeFocused()
+    await page.keyboard.press('Enter')
+    const deleteDialog = page.getByRole('alertdialog')
+    await expect(deleteDialog).toBeVisible()
+    await expect(deleteDialog).toHaveCSS('opacity', '1')
+    await expectNoAccessibilityViolations(page, 'category delete confirmation')
 })

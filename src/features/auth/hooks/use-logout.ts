@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { authService } from '@/features/auth/services'
-import { authSessionQueryKey } from './use-auth'
+
 import { toast } from 'sonner'
+
+import { authService } from '@/features/auth/services'
+
+import { authSessionQueryKey } from './use-auth'
 
 export const useLogout = () => {
     const queryClient = useQueryClient()

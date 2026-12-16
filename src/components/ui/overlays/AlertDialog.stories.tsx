@@ -1,5 +1,7 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Button } from '../actions/Button'
 import {
     AlertDialog,
@@ -14,7 +16,7 @@ import {
 } from './AlertDialog'
 
 const meta = {
-    title: 'Design System/Components/Overlays/Alert Dialog',
+    title: 'Design System/Primitives/Overlays/Alert Dialog',
     component: AlertDialog,
     tags: ['autodocs'],
 } satisfies Meta<typeof AlertDialog>
@@ -121,7 +123,7 @@ export const ControlledWithoutTrigger: Story = {
                 <AlertDialog open={open} onOpenChange={setOpen}>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm archive?</AlertDialogTitle>
+                            <AlertDialogTitle>Confirm delete?</AlertDialogTitle>
                             <AlertDialogDescription>
                                 This dialog is controlled by its parent and has no primitive
                                 trigger.
@@ -132,7 +134,7 @@ export const ControlledWithoutTrigger: Story = {
                                 Cancel
                             </AlertDialogCancel>
                             <AlertDialogAction render={<Button color="destructive" />}>
-                                Archive
+                                Delete
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

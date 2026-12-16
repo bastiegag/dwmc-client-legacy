@@ -1,9 +1,59 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from './pages/login.page.js'
+import { expect, test } from '@playwright/test'
+
 import { mockAuthenticatedSession } from './auth-fixtures.js'
+import { LoginPage } from './pages/login.page.js'
 
 test.describe('Profile', () => {
-    test('opens from Tools and persists an edited display name', async ({ page }) => {
+    test('keeps profile controls disabled until a save completes', async ({ page }) => {
+        let patchCount = 0
+        let releaseResponse: () => void = () => {}
+        const responseGate = new Promise<void>((resolve) => {
+            releaseResponse = resolve
+        })
+
+        await mockAuthenticatedSession(page)
+        await page.route(/\/api\/v1\/profile$/, async (route) => {
+            if (route.request().method() === 'PATCH') {
+                patchCount += 1
+                await responseGate
+            }
+
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    data: {
+                        id: 'profile-1',
+                        authUserId: 'mock-user-id',
+                        firstName: 'Ada',
+                        lastName: 'Lovelace',
+                        displayName: 'Grace',
+                        preferredCurrency: 'CAD',
+                        createdAt: '2026-01-01T00:00:00.000Z',
+                        updatedAt: '2026-01-01T00:00:00.000Z',
+                    },
+                }),
+            })
+        })
+
+        const loginPage = new LoginPage(page)
+        await loginPage.goto()
+        await loginPage.login('test@example.com', 'Password123')
+        await page.goto('/tools/profile')
+        await page.getByLabel('Display name').fill('Grace')
+        await page.getByRole('button', { name: 'Save changes' }).click()
+
+        await expect(page.getByRole('button', { name: /saving/i })).toBeDisabled()
+        await expect(page.getByLabel('First name')).toBeDisabled()
+        expect(patchCount).toBe(1)
+
+        releaseResponse()
+        await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible()
+        await expect(page.getByText('Profile saved.', { exact: true })).toHaveCount(1)
+        await expect(page.getByLabel('Display name')).toHaveValue('Grace')
+    })
+
+    test('opens from the hamburger menu and persists an edited display name', async ({ page }) => {
         let displayName = 'Ada'
 
         await mockAuthenticatedSession(page)
@@ -35,7 +85,7 @@ test.describe('Profile', () => {
         const loginPage = new LoginPage(page)
         await loginPage.goto()
         await loginPage.login('test@example.com', 'Password123')
-        await page.getByRole('link', { name: 'Tools' }).click()
+        await page.getByRole('button', { name: 'Open menu' }).click()
         await page.getByRole('link', { name: /Profile/ }).click()
 
         await expect(page).toHaveURL(/\/tools\/profile/)
@@ -109,6 +159,6 @@ test.describe('Profile', () => {
 
         await expect(page.getByRole('alert')).toContainText('Profile could not be saved.')
         await expect(page.getByLabel('Display name')).toHaveValue('Countess')
-        await expect(page.getByText('Profile saved.')).not.toBeVisible()
+        await expect(page.getByText('Profile saved.', { exact: true })).toHaveCount(0)
     })
 })

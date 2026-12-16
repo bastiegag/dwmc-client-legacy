@@ -1,12 +1,10 @@
 /// <reference types="vite/client" />
 
-import type { Preview } from '@storybook/react'
-import { withThemeByClassName } from '@storybook/addon-themes'
-import { initialize, mswLoader } from 'msw-storybook-addon'
 import '../src/styles/globals.css'
 
-// Bypass requests with no handler so real API calls still work in dev
-initialize({ onUnhandledRequest: 'bypass' })
+import { withThemeByClassName } from '@storybook/addon-themes'
+import type { Preview } from '@storybook/react'
+import { mswLoader } from 'msw-storybook-addon/csf3'
 
 const preview: Preview = {
     initialGlobals: {
@@ -22,8 +20,33 @@ const preview: Preview = {
             parentSelector: 'html',
         }),
     ],
-    loaders: [mswLoader],
+    loaders: [mswLoader()],
     parameters: {
+        options: {
+            storySort: {
+                method: 'alphabetical',
+                order: [
+                    'Design System',
+                    [
+                        'Foundations',
+                        'Primitives',
+                        [
+                            'Actions',
+                            'Forms',
+                            'Layout',
+                            'Navigation',
+                            'Overlays',
+                            'Feedback',
+                            'Data Display',
+                            'Disclosure',
+                        ],
+                        'Form Fields',
+                        'Patterns',
+                        'Product',
+                    ],
+                ],
+            },
+        },
         backgrounds: { disable: true },
         layout: 'centered',
         viewport: {

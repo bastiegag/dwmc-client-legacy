@@ -1,10 +1,12 @@
 import { useState } from 'react'
+
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Button } from '../actions/Button'
 import { Popover, PopoverContent, PopoverTrigger } from './Popover'
 
 const meta = {
-    title: 'Design System/Components/Overlays/Popover',
+    title: 'Design System/Primitives/Overlays/Popover',
     component: Popover,
     tags: ['autodocs'],
 } satisfies Meta<typeof Popover>

@@ -1,2 +1,2 @@
-export { getCategories, createCategory, updateCategory, deleteCategory } from './categories.api'
-export { getSections, createSection, updateSection, deleteSection } from './sections.api'
+export { createCategory, deleteCategory, getCategories, updateCategory } from './categories.api'
+export { createSection, deleteSection, getSections, updateSection } from './sections.api'

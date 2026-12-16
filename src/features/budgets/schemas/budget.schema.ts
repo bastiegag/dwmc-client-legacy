@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { isSupportedMoneyAmount } from '@/shared/money'
 
 const budgetAmountSchema = z
@@ -15,6 +16,7 @@ const budgetAmountSchema = z
 
 export const budgetFormSchema = z.object({
     categoryId: z.string().min(1, 'Category is required'),
+    budgetSectionId: z.string().min(1, 'Budget section is required'),
     month: z
         .string()
         .regex(/^\d{4}-\d{2}$/, 'Month must use YYYY-MM format')
@@ -25,5 +27,22 @@ export const budgetFormSchema = z.object({
     amount: budgetAmountSchema,
 })
 
+export const budgetSectionFormSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .min(1, 'Section name is required')
+        .max(80, 'Section name must be 80 characters or fewer'),
+    month: z
+        .string()
+        .regex(/^\d{4}-\d{2}$/, 'Month must use YYYY-MM format')
+        .refine((value) => {
+            const month = Number(value.slice(5, 7))
+            return month >= 1 && month <= 12
+        }, 'Month must be a valid calendar month'),
+})
+
 export type BudgetFormInput = z.input<typeof budgetFormSchema>
 export type BudgetFormValues = z.output<typeof budgetFormSchema>
+export type BudgetSectionFormInput = z.input<typeof budgetSectionFormSchema>
+export type BudgetSectionFormValues = z.output<typeof budgetSectionFormSchema>

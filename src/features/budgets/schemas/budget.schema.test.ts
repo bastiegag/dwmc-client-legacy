@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { budgetFormSchema } from './budget.schema'
+
+import { budgetFormSchema, budgetSectionFormSchema } from './budget.schema'
 
 const validInput = {
     categoryId: 'category-1',
+    budgetSectionId: 'budget-section-1',
     month: '2026-06',
 }
 
@@ -19,6 +21,38 @@ describe('budgetFormSchema', () => {
 
         expect(result.success).toBe(true)
         if (result.success) expect(result.data.amount).toBe(expected)
+    })
+
+    describe('budgetSectionFormSchema', () => {
+        it('trims names and accepts up to 80 characters', () => {
+            expect(
+                budgetSectionFormSchema.parse({
+                    name: '  Household  ',
+                    month: '2026-06',
+                }).name,
+            ).toBe('Household')
+            expect(
+                budgetSectionFormSchema.safeParse({
+                    name: 'x'.repeat(80),
+                    month: '2026-06',
+                }).success,
+            ).toBe(true)
+        })
+
+        it('rejects empty names, names over 80 characters, and invalid months', () => {
+            expect(
+                budgetSectionFormSchema.safeParse({ name: '  ', month: '2026-06' }).success,
+            ).toBe(false)
+            expect(
+                budgetSectionFormSchema.safeParse({
+                    name: 'x'.repeat(81),
+                    month: '2026-06',
+                }).success,
+            ).toBe(false)
+            expect(
+                budgetSectionFormSchema.safeParse({ name: 'Household', month: '2026-13' }).success,
+            ).toBe(false)
+        })
     })
 
     it.each([

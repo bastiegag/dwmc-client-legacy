@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen } from '@/test/utils/render'
 import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
+
+import { render, screen } from '@/test/utils/render'
 
 const ThrowingChild = ({ shouldThrow }: { shouldThrow: boolean }) => {
     if (shouldThrow) throw new Error('Test error message')

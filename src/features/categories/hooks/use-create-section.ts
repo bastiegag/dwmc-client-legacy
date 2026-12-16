@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
 import { createSection } from '@/features/categories/api'
 import type { CreateSectionInput } from '@/features/categories/types'
-import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 import { dashboardQueryKeys } from '@/features/dashboard'
+
+import { categoryQueryKeys, sectionQueryKeys } from './use-sections'
 
 export const useCreateSection = () => {
     const queryClient = useQueryClient()

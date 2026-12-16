@@ -1,6 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { useResetPassword } from '@/features/auth/hooks'
 import { authService } from '@/features/auth/services'
+
 import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 vi.mock('sonner', () => ({
@@ -26,7 +28,7 @@ describe('useResetPassword', () => {
         vi.spyOn(authService, 'resetPassword').mockResolvedValueOnce({ user: mockUser })
         const { toast } = await import('sonner')
         const { result } = renderHookWithQuery(() => useResetPassword())
-        await result.current.resetPassword('NewPassword123')
+        await result.current.resetPassword('NewPassword123!')
         await waitFor(() => {
             expect(result.current.isSuccess).toBe(true)
             expect(toast.success).toHaveBeenCalledWith('Password updated', expect.any(Object))
@@ -36,6 +38,6 @@ describe('useResetPassword', () => {
     it('rejects on error (error handling delegated to caller)', async () => {
         vi.spyOn(authService, 'resetPassword').mockRejectedValueOnce(new Error('Server error'))
         const { result } = renderHookWithQuery(() => useResetPassword())
-        await expect(result.current.resetPassword('NewPassword123')).rejects.toThrow()
+        await expect(result.current.resetPassword('NewPassword123!')).rejects.toThrow()
     })
 })

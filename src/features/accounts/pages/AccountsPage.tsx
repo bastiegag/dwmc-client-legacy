@@ -1,18 +1,26 @@
-import { useMemo, useState, useCallback } from 'react'
-import { Alert } from '@/components/ui'
+import { useCallback, useMemo, useState } from 'react'
+
 import { QueryState } from '@/components/feedback'
-import type { Account } from '@/features/accounts/types/account.types'
-import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
+import { PageHeader } from '@/components/layout'
+import { Alert } from '@/components/ui'
+
+import {
+    AccountDialog,
+    AccountList,
+    AccountsSummary,
+    EmptyAccountsState,
+} from '@/features/accounts/components'
 import {
     useAccounts,
     useCreateAccount,
-    useUpdateAccount,
     useDeleteAccount,
+    useUpdateAccount,
 } from '@/features/accounts/hooks'
-import { AccountDialog, EmptyAccountsState, AccountList } from '@/features/accounts/components'
-import { PageHeader } from '@/components/layout'
-import { usePrimaryAction } from '@/shared/primary-action'
+import type { AccountFormSubmission } from '@/features/accounts/schemas/account.schema'
+import type { Account } from '@/features/accounts/types/account.types'
+
 import { getErrorMessage } from '@/shared/errors'
+import { usePrimaryAction } from '@/shared/primary-action'
 
 export const AccountsPage = () => {
     const accountsQuery = useAccounts()
@@ -36,13 +44,11 @@ export const AccountsPage = () => {
     })
 
     const accounts = accountsQuery.data ?? []
-
     const initialValues = useMemo(() => {
         if (!activeAccount) return undefined
         return {
             name: activeAccount.name,
-            type: activeAccount.type,
-            startingBalance: activeAccount.startingBalance,
+            currentBalance: activeAccount.currentBalance,
             goal: activeAccount.goal,
             color: activeAccount.color,
             icon: activeAccount.icon,
@@ -55,7 +61,7 @@ export const AccountsPage = () => {
         setFormError(null)
     }
 
-    const handleSubmit = async (values: AccountFormValues) => {
+    const handleSubmit = async (values: AccountFormSubmission) => {
         try {
             if (activeAccount) {
                 await updateMutation.mutateAsync({ id: activeAccount.id, input: values })
@@ -68,7 +74,8 @@ export const AccountsPage = () => {
         }
     }
 
-    const handleArchive = async (account: Account) => {
+    const handleDelete = async (account: Account) => {
+        if (account.isSystem) return
         await deleteMutation.mutateAsync(account.id)
     }
 
@@ -80,6 +87,7 @@ export const AccountsPage = () => {
                 id="accounts-heading"
                 title="Accounts"
                 description="Manage accounts where your money lives"
+                hideTitle
             />
 
             <QueryState
@@ -114,27 +122,36 @@ export const AccountsPage = () => {
             ) : null}
 
             {!accountsQuery.isLoading && hasAccountsData && accounts.length > 0 ? (
-                <AccountList
-                    accounts={accounts}
-                    onEdit={(a) => {
-                        setActiveAccount(a)
-                        setFormError(null)
-                        setDialogOpen(true)
-                    }}
-                    onArchive={handleArchive}
-                />
+                <>
+                    <AccountsSummary accounts={accounts} />
+                    <AccountList
+                        accounts={accounts}
+                        onEdit={(a) => {
+                            setActiveAccount(a)
+                            setFormError(null)
+                            setDialogOpen(true)
+                        }}
+                    />
+                </>
             ) : null}
 
             <AccountDialog
                 open={isDialogOpen}
                 mode={activeAccount ? 'edit' : 'create'}
+                account={activeAccount}
                 initialValues={initialValues}
                 isPending={createMutation.isPending || updateMutation.isPending}
+                isDeletePending={deleteMutation.isPending}
                 errorMessage={formError}
                 onOpenChange={(open) => {
                     if (!open) closeDialog()
                 }}
                 onSubmit={handleSubmit}
+                onDelete={
+                    activeAccount && !activeAccount.isSystem
+                        ? () => handleDelete(activeAccount)
+                        : undefined
+                }
             />
         </section>
     )

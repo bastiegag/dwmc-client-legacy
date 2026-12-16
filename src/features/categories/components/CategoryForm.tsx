@@ -1,17 +1,16 @@
 import { useEffect } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { FormError } from '@/components/form/FormError'
-import { FormField } from '@/components/form/FormField'
+import { zodResolver } from '@hookform/resolvers/zod'
+
 import {
-    Button,
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui'
-import { TextField } from '@/components/form/TextField'
+    FormDeleteButton,
+    FormError,
+    IconPickerField,
+    SelectField,
+    TextField,
+} from '@/components/form'
+import { Button, DrawerBody, DrawerFooter } from '@/components/ui'
+
 import {
     categoryFormSchema,
     type CategoryFormSubmitValues,
@@ -22,25 +21,31 @@ import type { SectionWithCategories } from '@/features/categories/types'
 type CategoryFormProps = {
     sections: SectionWithCategories[]
     initialValues?: CategoryFormValues
+    isSystem?: boolean
     submitLabel: string
     isPending?: boolean
+    isDeletePending?: boolean
     errorMessage?: string | null
     onSubmit: (values: CategoryFormSubmitValues) => Promise<void> | void
+    onDelete?: () => Promise<void> | void
 }
 
 const defaultValues: CategoryFormValues = {
     name: '',
-    icon: '',
+    icon: 'shopping-cart',
     sectionId: '',
 }
 
 export const CategoryForm = ({
     sections,
     initialValues,
+    isSystem = false,
     submitLabel,
     isPending = false,
+    isDeletePending = false,
     errorMessage,
     onSubmit,
+    onDelete,
 }: CategoryFormProps) => {
     const {
         register,
@@ -58,115 +63,115 @@ export const CategoryForm = ({
         reset(initialValues ?? defaultValues)
     }, [initialValues, reset])
 
-    const isBusy = isPending || isSubmitting
-    const selectableSections = sections.filter(
-        (section) => !section.isArchived || section.id === initialValues?.sectionId,
-    )
-
-    const submit = async (values: CategoryFormValues) => {
-        const currentSection = sections.find((section) => section.id === initialValues?.sectionId)
-        if (currentSection?.isArchived && values.sectionId === initialValues?.sectionId) {
-            await onSubmit({ name: values.name, icon: values.icon })
-            return
-        }
-
-        await onSubmit(values)
-    }
+    const isBusy = isPending || isSubmitting || isDeletePending
 
     return (
-        <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>
-            <fieldset disabled={isBusy} className="min-w-0 space-y-4 border-0 p-0">
-                <TextField
-                    id="category-name"
-                    label="Category name"
-                    placeholder="Groceries"
-                    required
-                    maxLength={80}
-                    {...register('name')}
-                    error={errors.name?.message}
-                />
+        <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={handleSubmit(async (values) => await onSubmit(values))}
+            noValidate
+        >
+            <fieldset
+                disabled={isBusy}
+                className="flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0"
+            >
+                <DrawerBody className="space-y-4 py-4">
+                    <TextField
+                        id="category-name"
+                        label="Category name"
+                        placeholder="Groceries"
+                        required
+                        maxLength={80}
+                        {...register('name')}
+                        error={errors.name?.message}
+                    />
 
-                <TextField
-                    id="category-icon"
-                    label="Icon"
-                    placeholder="shopping-cart"
-                    required
-                    maxLength={80}
-                    {...register('icon')}
-                    error={errors.icon?.message}
-                />
+                    <Controller
+                        name="icon"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <IconPickerField
+                                id="category-icon"
+                                label="Icon"
+                                required
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                onBlur={field.onBlur}
+                                ref={field.ref}
+                                disabled={isBusy}
+                                error={fieldState.error?.message}
+                            />
+                        )}
+                    />
 
-                <FormField
-                    id="category-section"
-                    label="Section"
-                    required
-                    error={errors.sectionId?.message}
-                    description={
-                        selectableSections.length === 0
-                            ? 'No active sections are available. Create a section before adding a category.'
-                            : undefined
-                    }
-                    disabled={isBusy || selectableSections.length === 0}
-                >
                     <Controller
                         name="sectionId"
                         control={control}
-                        render={({ field }) => {
+                        render={({ field, fieldState }) => {
                             const selectedSection = sections.find(
                                 (section) => section.id === field.value,
                             )
 
                             return (
-                                <Select
+                                <SelectField
+                                    id="category-section"
+                                    label="Section"
                                     name={field.name}
-                                    value={field.value || null}
                                     required
-                                    disabled={isBusy || selectableSections.length === 0}
+                                    value={field.value || null}
                                     onValueChange={(value) => field.onChange(value ?? '')}
-                                >
-                                    <SelectTrigger
-                                        id="category-section"
-                                        ref={field.ref}
-                                        onBlur={field.onBlur}
-                                        aria-required="true"
-                                        aria-invalid={Boolean(errors.sectionId)}
-                                        aria-describedby={
-                                            errors.sectionId ? 'category-section-error' : undefined
-                                        }
-                                    >
-                                        <SelectValue placeholder="Select a section">
-                                            {selectedSection
-                                                ? `${selectedSection.name}${selectedSection.isArchived ? ' (archived)' : ''}`
-                                                : undefined}
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {sections.map((section) => (
-                                            <SelectItem
-                                                key={section.id}
-                                                value={section.id}
-                                                disabled={
-                                                    section.isArchived &&
-                                                    section.id !== initialValues?.sectionId
-                                                }
-                                            >
-                                                {section.name}
-                                                {section.isArchived ? ' (archived)' : ''}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    onBlur={field.onBlur}
+                                    ref={field.ref}
+                                    disabled={isBusy || isSystem || sections.length === 0}
+                                    error={fieldState.error?.message}
+                                    description={
+                                        sections.length === 0
+                                            ? 'No sections are available. Create a section before adding a category.'
+                                            : undefined
+                                    }
+                                    placeholder="Select a section"
+                                    valueLabel={selectedSection?.name}
+                                    options={sections.map((section) => ({
+                                        value: section.id,
+                                        label: section.name,
+                                    }))}
+                                />
                             )
                         }}
                     />
-                </FormField>
-
-                <Button type="submit" className="w-full" isLoading={isBusy} loadingText="Saving...">
-                    {submitLabel}
-                </Button>
+                </DrawerBody>
+                <DrawerFooter className="mt-0 pt-3">
+                    <FormError message={errorMessage} />
+                    {onDelete ? (
+                        <div className="flex w-full items-center gap-3">
+                            <FormDeleteButton
+                                label="Delete category"
+                                disabled={isBusy}
+                                isLoading={isDeletePending}
+                                loadingText="Deleting..."
+                                onClick={onDelete}
+                            />
+                            <Button
+                                type="submit"
+                                className="min-w-0 flex-1"
+                                isLoading={isBusy}
+                                loadingText="Saving..."
+                            >
+                                {submitLabel}
+                            </Button>
+                        </div>
+                    ) : (
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            isLoading={isBusy}
+                            loadingText="Saving..."
+                        >
+                            {submitLabel}
+                        </Button>
+                    )}
+                </DrawerFooter>
             </fieldset>
-
-            <FormError message={errorMessage} />
         </form>
     )
 }

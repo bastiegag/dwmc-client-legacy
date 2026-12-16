@@ -1,5 +1,11 @@
-import { forwardRef } from 'react'
-import type { HTMLAttributes, TableHTMLAttributes, ThHTMLAttributes, TdHTMLAttributes } from 'react'
+import {
+    forwardRef,
+    type HTMLAttributes,
+    type TableHTMLAttributes,
+    type TdHTMLAttributes,
+    type ThHTMLAttributes,
+} from 'react'
+
 import { cn } from '@/lib/utils'
 
 export const Table = forwardRef<HTMLTableElement, TableHTMLAttributes<HTMLTableElement>>(

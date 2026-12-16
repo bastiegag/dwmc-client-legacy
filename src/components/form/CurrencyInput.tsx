@@ -1,9 +1,19 @@
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent, FocusEvent, InputHTMLAttributes } from 'react'
+import {
+    type ChangeEvent,
+    type FocusEvent,
+    forwardRef,
+    type InputHTMLAttributes,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 
 import { Input } from '@/components/ui'
-import { cn } from '@/lib/utils'
-import { Field, FieldDescription, FieldError, FieldLabel } from './Field'
+
+import { FormField } from './FormField'
 
 type Amount = string | null
 
@@ -19,6 +29,7 @@ export interface CurrencyInputProps extends Omit<
     label?: string
     description?: string
     error?: string
+    hideLabel?: boolean
     allowNegative?: boolean
     min?: string
     max?: string
@@ -91,6 +102,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
             label,
             description,
             error,
+            hideLabel = false,
             allowNegative = false,
             required = false,
             min,
@@ -101,6 +113,10 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
             onBlur,
             disabled,
             'aria-describedby': ariaDescribedBy,
+            'aria-invalid': ariaInvalid,
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-required': ariaRequired,
             ...props
         },
         ref,
@@ -174,14 +190,6 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
 
         const message = error ?? (editText === null ? rangeError : null)
 
-        const descriptionId = `${id}-description`
-        const errorId = `${id}-error`
-
-        const describedBy =
-            [ariaDescribedBy, description && descriptionId, message && errorId]
-                .filter(Boolean)
-                .join(' ') || undefined
-
         const emit = (next: Amount) => {
             lastEmitted.current = next
 
@@ -230,45 +238,36 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
         }
 
         return (
-            <Field invalid={Boolean(message)} disabled={disabled}>
-                {label && (
-                    <FieldLabel htmlFor={id}>
-                        {label}
-                        {required && (
-                            <span className="ml-1 text-destructive" aria-hidden="true">
-                                *
-                            </span>
-                        )}
-                    </FieldLabel>
+            <FormField
+                id={id}
+                label={label}
+                error={message ?? undefined}
+                description={description}
+                labelClassName={hideLabel ? 'sr-only' : undefined}
+                required={required}
+                disabled={disabled}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-required={ariaRequired}
+            >
+                {(controlProps) => (
+                    <Input
+                        {...props}
+                        {...controlProps}
+                        ref={ref}
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={editText ?? (committed === null ? '' : formatAmount(committed))}
+                        className={className}
+                        onChange={handleChange}
+                        onFocus={handleFocus}
+                        onBlur={handleBlur}
+                    />
                 )}
-
-                <Input
-                    {...props}
-                    ref={ref}
-                    id={id}
-                    type="text"
-                    required={required}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    disabled={disabled}
-                    value={editText ?? (committed === null ? '' : formatAmount(committed))}
-                    aria-invalid={Boolean(message)}
-                    aria-describedby={describedBy}
-                    className={cn(
-                        message && 'border-destructive focus-visible:ring-destructive',
-                        className,
-                    )}
-                    onChange={handleChange}
-                    onFocus={handleFocus}
-                    onBlur={handleBlur}
-                />
-
-                {description && (
-                    <FieldDescription id={descriptionId}>{description}</FieldDescription>
-                )}
-
-                <FieldError id={errorId}>{message}</FieldError>
-            </Field>
+            </FormField>
         )
     },
 )

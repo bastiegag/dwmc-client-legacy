@@ -1,6 +1,9 @@
 import { useContext } from 'react'
+
 import { Plus } from 'lucide-react'
+
 import { Button } from '@/components/ui'
+
 import { PrimaryActionContext } from '../context/primary-action.context'
 
 export const PrimaryActionButton = () => {
@@ -23,9 +26,11 @@ export const PrimaryActionButton = () => {
             aria-label={action.label}
             disabled={action.disabled}
             onClick={action.onClick}
-            className="min-h-14 min-w-14 rounded-full shadow-lg"
+            size="lg"
+            icon
+            color="primary"
         >
-            <Icon className="size-6" aria-hidden="true" />
+            <Icon aria-hidden="true" />
         </Button>
     )
 }

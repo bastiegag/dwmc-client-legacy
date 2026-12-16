@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Card, Skeleton } from '@/components/ui'
+
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner'
+import { Card, Skeleton } from '@/components/ui'
 
 const meta = {
     title: 'Design System/Patterns/Loading States',

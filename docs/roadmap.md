@@ -31,8 +31,9 @@ The current codebase shows a focus on:
 - Dashboard monthly summary.
 - Sections and categories.
 - Accounts and computed account balances.
-- Transactions for income, expense, transfer, and adjustment types.
+- Transactions for income, expense, and transfer types.
 - Monthly category budgets.
+- Section-grouped monthly budget planning with a Remaining view for category usage, spending, and balances left within budgets.
 - URL-based month navigation.
 - Responsive desktop/mobile navigation.
 - Contextual primary actions.
@@ -49,6 +50,7 @@ The current codebase shows a focus on:
 ## Planned or Unconfirmed
 
 - Production deployment and hosted PostgreSQL are future phases, not part of V1.
+- Income budgets, fixed/variable expense classification, optional budget end dates, and carrying prior monthly results forward require an expanded backend budget contract. They are not available in the current API and must not be presented as working frontend controls or financial results.
 
 The following are not implemented and should not be treated as commitments until product scope is confirmed:
 

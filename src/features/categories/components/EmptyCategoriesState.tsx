@@ -1,4 +1,5 @@
 import { FolderOpen } from 'lucide-react'
+
 import { EmptyState } from '@/components/ui'
 
 export const EmptyCategoriesState = () => {

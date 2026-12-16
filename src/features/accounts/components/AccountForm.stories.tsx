@@ -1,14 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { AccountForm } from './AccountForm'
+
 import type { AccountFormValues } from '@/features/accounts/schemas/account.schema'
+
+import { AccountForm } from './AccountForm'
 
 const editValues: AccountFormValues = {
     name: 'Emergency savings',
-    type: 'SAVINGS',
-    startingBalance: 4200,
+    currentBalance: 4200,
     goal: 6000,
-    color: '#7cb2ac',
+    color: 'secondary',
     icon: 'landmark',
 }
 
@@ -36,6 +37,14 @@ export const Edit: Story = {
     args: { initialValues: editValues, submitLabel: 'Save changes' },
 }
 
+export const ProtectedDefaultAccount: Story = {
+    args: {
+        initialValues: { ...editValues, name: 'Household account' },
+        isSystem: true,
+        submitLabel: 'Save changes',
+    },
+}
+
 export const ValidationErrors: Story = {
     args: {},
     play: async ({ canvas, userEvent }) => {
@@ -54,7 +63,7 @@ export const LongValues: Story = {
         initialValues: {
             ...editValues,
             name: 'Long savings account name to review wrapping in a compact dialog',
-            startingBalance: -1234567.89,
+            currentBalance: -1234567.89,
             goal: 123456789.99,
         },
         submitLabel: 'Save changes',

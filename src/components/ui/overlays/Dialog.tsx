@@ -1,5 +1,7 @@
 import * as React from 'react'
+
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+
 import { cn } from '@/lib/utils'
 
 export const Dialog = DialogPrimitive.Root
@@ -60,7 +62,7 @@ export const DialogContent = React.forwardRef<
                 'fixed left-1/2 top-1/2 z-50',
                 'grid w-[calc(100%-2rem)] max-w-lg',
                 '-translate-x-1/2 -translate-y-1/2',
-                'gap-4 rounded-lg border',
+                'gap-4 rounded-lg',
                 'bg-background p-4 shadow-lg',
 
                 // Viewport

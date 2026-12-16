@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
 import { Chart } from './Chart'
 
 const data = [
@@ -10,7 +11,7 @@ const data = [
 ]
 
 const meta = {
-    title: 'Design System/Components/Data Display/Chart',
+    title: 'Design System/Primitives/Data Display/Chart',
     component: Chart,
     tags: ['autodocs'],
 } satisfies Meta<typeof Chart>

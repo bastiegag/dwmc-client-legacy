@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { EmptyAccountsState } from '@/features/accounts/components/EmptyAccountsState'
 import { EmptyBudgetsState } from '@/features/budgets/components/EmptyBudgetsState'
 import { EmptyCategoriesState } from '@/features/categories/components/EmptyCategoriesState'

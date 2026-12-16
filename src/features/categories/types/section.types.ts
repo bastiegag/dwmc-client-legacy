@@ -1,10 +1,12 @@
+import type { SemanticColor } from '@/shared/semantic-colors'
+
 import type { Category } from './category.types'
 
 export type Section = {
     id: string
     name: string
-    color: string
-    isArchived: boolean
+    color: SemanticColor
+    isSystem: boolean
     createdAt: string
     updatedAt: string
 }

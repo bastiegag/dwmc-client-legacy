@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { server } from '@/test/mocks/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { useForgotPassword } from '@/features/auth/hooks'
+
+import { server } from '@/test/mocks/server'
 import { renderHookWithQuery, waitFor } from '@/test/utils/render'
 
 vi.mock('sonner', () => ({

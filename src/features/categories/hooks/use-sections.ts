@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+
 import { getSections } from '@/features/categories/api'
 
 type SectionQueryFilters = {
     includeCategories?: boolean
-    includeArchived?: boolean
+}
+
+type SectionQueryOptions = {
+    enabled?: boolean
 }
 
 export const categoryQueryKeys = {
@@ -20,9 +24,13 @@ export const sectionQueryKeys = {
     detail: (id: string) => [...sectionQueryKeys.all, 'detail', id] as const,
 }
 
-export const useSections = (filters: SectionQueryFilters = {}) => {
+export const useSections = (
+    filters: SectionQueryFilters = {},
+    { enabled = true }: SectionQueryOptions = {},
+) => {
     return useQuery({
         queryKey: sectionQueryKeys.list({ includeCategories: true, ...filters }),
-        queryFn: () => getSections(filters),
+        queryFn: () => getSections(),
+        enabled,
     })
 }

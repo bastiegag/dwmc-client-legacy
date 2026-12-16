@@ -1,7 +1,9 @@
 import React from 'react'
+
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -12,14 +14,14 @@ import {
     DropdownMenuTrigger,
 } from './DropdownMenu'
 
-const renderBasicMenu = (onRename = vi.fn(), onArchive = vi.fn()) =>
+const renderBasicMenu = (onRename = vi.fn(), onDelete = vi.fn()) =>
     render(
         <DropdownMenu>
             <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={onRename}>Rename</DropdownMenuItem>
-                <DropdownMenuItem disabled onClick={onArchive}>
-                    Archive
+                <DropdownMenuItem disabled onClick={onDelete}>
+                    Delete
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>,
@@ -45,25 +47,31 @@ describe('DropdownMenu', () => {
         const onRename = vi.fn()
         renderBasicMenu(onRename)
 
-        screen.getByRole('button', { name: 'Actions' }).focus()
+        await user.tab()
+        expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus()
         await user.keyboard('{ArrowDown}')
         expect(await screen.findByRole('menu')).toBeInTheDocument()
+        const renameItem = await screen.findByRole('menuitem', { name: 'Rename' })
+        await waitFor(() => {
+            expect(renameItem).toHaveAttribute('data-highlighted')
+            expect(renameItem).toHaveFocus()
+        })
         await user.keyboard('{Enter}')
 
-        expect(onRename).toHaveBeenCalledTimes(1)
+        await waitFor(() => expect(onRename).toHaveBeenCalledTimes(1))
     })
 
     it('marks disabled actions and does not invoke them', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn()
-        renderBasicMenu(vi.fn(), onArchive)
+        const onDelete = vi.fn()
+        renderBasicMenu(vi.fn(), onDelete)
 
         await user.click(screen.getByRole('button', { name: 'Actions' }))
-        const archive = await screen.findByRole('menuitem', { name: 'Archive' })
+        const deleteItem = await screen.findByRole('menuitem', { name: 'Delete' })
 
-        expect(archive).toHaveAttribute('aria-disabled', 'true')
-        await user.click(archive)
-        expect(onArchive).not.toHaveBeenCalled()
+        expect(deleteItem).toHaveAttribute('aria-disabled', 'true')
+        await user.click(deleteItem)
+        expect(onDelete).not.toHaveBeenCalled()
     })
 
     it('toggles checkbox items and reports the new checked state', async () => {
@@ -82,7 +90,7 @@ describe('DropdownMenu', () => {
                                 setChecked(next)
                             }}
                         >
-                            Show archived
+                            Show deleted
                         </DropdownMenuCheckboxItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -91,7 +99,7 @@ describe('DropdownMenu', () => {
         render(<Controlled />)
 
         await user.click(screen.getByRole('button', { name: 'View' }))
-        const item = await screen.findByRole('menuitemcheckbox', { name: 'Show archived' })
+        const item = await screen.findByRole('menuitemcheckbox', { name: 'Show deleted' })
         expect(item).toHaveAttribute('aria-checked', 'false')
 
         await user.click(item)

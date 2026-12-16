@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+
 import { createAccount, createCategory } from '@/test/fixtures/domain'
 
 const API_URL = 'http://localhost:8787'
@@ -27,7 +28,6 @@ export const dashboardHandlers = [
                     totals: {
                         incomeTotal: 0,
                         expenseTotal: 0,
-                        adjustmentTotal: 0,
                         transferTotal: 0,
                         netTotal: 0,
                         transactionCount: 0,
@@ -47,7 +47,6 @@ export const dashboardHandlers = [
                 totals: {
                     incomeTotal: 5000,
                     expenseTotal: 3200,
-                    adjustmentTotal: 0,
                     transferTotal: 0,
                     netTotal: 1800,
                     transactionCount: 23,
@@ -57,7 +56,7 @@ export const dashboardHandlers = [
                         categoryId: 'c1',
                         name: 'Groceries',
                         icon: 'shopping-bag',
-                        section: { id: 's1', name: 'Needs', color: '#3b82f6' },
+                        section: { id: 's1', name: 'Needs', color: 'primary' },
                         total: 900,
                         transactionCount: 8,
                         percentage: 28,
@@ -66,7 +65,7 @@ export const dashboardHandlers = [
                         categoryId: 'c2',
                         name: 'Rent',
                         icon: null,
-                        section: { id: 's1', name: 'Needs', color: '#ef4444' },
+                        section: { id: 's1', name: 'Needs', color: 'destructive' },
                         total: 1200,
                         transactionCount: 1,
                         percentage: 37,
@@ -76,7 +75,7 @@ export const dashboardHandlers = [
                     {
                         categoryId: 'ic1',
                         name: 'Salary',
-                        icon: 'dollar-sign',
+                        icon: 'banknote',
                         section: null,
                         total: 5000,
                         transactionCount: 1,
@@ -87,12 +86,11 @@ export const dashboardHandlers = [
                     {
                         accountId: createAccount().id,
                         name: createAccount().name,
-                        type: createAccount().type,
+                        isSystem: createAccount().isSystem,
                         color: createAccount().color,
                         icon: createAccount().icon,
                         incomeTotal: 5000,
                         expenseTotal: 2500,
-                        adjustmentTotal: 0,
                         transferInTotal: 0,
                         transferOutTotal: 0,
                         netTotal: 2500,
@@ -112,6 +110,7 @@ export const dashboardHandlers = [
                         account: {
                             id: createAccount().id,
                             name: createAccount().name,
+                            isSystem: createAccount().isSystem,
                             color: createAccount().color,
                             icon: createAccount().icon,
                         },
@@ -134,10 +133,11 @@ export const dashboardHandlers = [
                         account: {
                             id: createAccount().id,
                             name: createAccount().name,
+                            isSystem: createAccount().isSystem,
                             color: createAccount().color,
                             icon: createAccount().icon,
                         },
-                        category: { id: 'ic1', name: 'Salary', icon: 'dollar-sign', sectionId: '' },
+                        category: { id: 'ic1', name: 'Salary', icon: 'banknote', sectionId: '' },
                     },
                 ].slice(0, recentLimit),
             },

@@ -40,3 +40,6 @@ Thumbs.db
 !.vscode/extensions.json
 .env*
 !.env.example
+
+# SSL certificates
+.cert/

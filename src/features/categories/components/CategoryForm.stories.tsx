@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { CategoryForm } from './CategoryForm'
+
 import type { SectionWithCategories } from '@/features/categories/types'
+
+import { CategoryForm } from './CategoryForm'
 
 const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#7cb2ac',
-        isArchived: false,
+        color: 'secondary',
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [],
@@ -27,6 +29,16 @@ type Story = StoryObj<typeof meta>
 
 export const Create: Story = { args: {} }
 
+export const ContextualCreate: Story = {
+    args: {
+        initialValues: {
+            name: '',
+            icon: 'shopping-cart',
+            sectionId: 'section-needs',
+        },
+    },
+}
+
 export const Edit: Story = {
     args: {
         initialValues: {
@@ -35,6 +47,7 @@ export const Edit: Story = {
             sectionId: 'section-needs',
         },
         submitLabel: 'Save changes',
+        onDelete: fn(),
     },
 }
 
@@ -46,26 +59,35 @@ export const ValidationErrors: Story = {
 
 export const Pending: Story = { args: { isPending: true } }
 
+export const Deleting: Story = {
+    args: {
+        ...Edit.args,
+        isDeletePending: true,
+        onDelete: fn(),
+    },
+}
+
 export const ServerError: Story = {
     args: { errorMessage: 'The category could not be saved. Please try again.' },
 }
 
-export const ArchivedSection: Story = {
+export const RenamedDefaultCategory: Story = {
     args: {
         sections: [
             {
                 ...sections[0],
-                id: 'section-archived',
-                name: 'Archived section',
-                isArchived: true,
+                id: 'section-general',
+                name: 'General',
+                isSystem: true,
                 categories: [],
             },
         ],
         initialValues: {
-            name: 'Historical category',
-            icon: 'tags',
-            sectionId: 'section-archived',
+            name: 'Miscellaneous',
+            icon: 'banknote',
+            sectionId: 'section-general',
         },
+        isSystem: true,
         submitLabel: 'Save changes',
     },
 }

@@ -1,11 +1,18 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router-dom'
-import { TextField, PasswordField, FormError } from '@/components/form'
+
+import { FormError, PasswordField, TextField } from '@/components/form'
 import { Alert, AppLink, Button } from '@/components/ui'
+
 import { useSignup } from '@/features/auth/hooks'
-import { signupSchema, type SignupInput } from '@/features/auth/schemas'
+import {
+    passwordRequirementsDescription,
+    type SignupInput,
+    signupSchema,
+} from '@/features/auth/schemas'
+import { AuthServiceError } from '@/features/auth/types'
 
 export const SignupForm = () => {
     const navigate = useNavigate()
@@ -20,6 +27,7 @@ export const SignupForm = () => {
         register,
         handleSubmit,
         formState: { errors },
+        clearErrors,
         setError,
     } = useForm<SignupInput>({
         resolver: zodResolver(signupSchema),
@@ -27,6 +35,7 @@ export const SignupForm = () => {
     })
 
     const onSubmit = async (data: SignupInput) => {
+        clearErrors()
         try {
             const result = await signup({ email: data.email, password: data.password })
             if (result && 'session' in result && result.session) {
@@ -34,19 +43,32 @@ export const SignupForm = () => {
                 return
             }
         } catch (err) {
+            if (err instanceof AuthServiceError && err.code === 'WEAK_PASSWORD') {
+                setError(
+                    'password',
+                    { type: 'server', message: err.message },
+                    { shouldFocus: true },
+                )
+                return
+            }
             if (err instanceof Error) setError('root', { message: err.message })
         }
     }
 
     if (isSuccess) {
         return (
-            <Alert
-                ref={successRef}
-                role="status"
-                tabIndex={-1}
-                variant="success"
-                description="Account created! Please check your email to verify your account."
-            />
+            <div className="space-y-4">
+                <Alert
+                    ref={successRef}
+                    role="status"
+                    tabIndex={-1}
+                    variant="success"
+                    description="Account created! Please check your email to verify your account before signing in."
+                />
+                <p className="text-center text-sm">
+                    <AppLink to="/login">Back to sign in</AppLink>
+                </p>
+            </div>
         )
     }
 
@@ -67,6 +89,7 @@ export const SignupForm = () => {
                 id="password"
                 label="Password"
                 autoComplete="new-password"
+                description={passwordRequirementsDescription}
                 error={errors.password?.message}
                 required
                 {...register('password')}
@@ -82,6 +105,7 @@ export const SignupForm = () => {
             <Button
                 type="submit"
                 className="w-full"
+                color="primary"
                 isLoading={isPending}
                 loadingText="Creating account..."
             >

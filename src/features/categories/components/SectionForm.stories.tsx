@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+
 import { SectionForm } from './SectionForm'
 
 const meta = {
@@ -16,8 +17,9 @@ export const Create: Story = { args: {} }
 
 export const Edit: Story = {
     args: {
-        initialValues: { name: 'Needs', color: '#7cb2ac' },
+        initialValues: { name: 'Needs', color: 'secondary' },
         submitLabel: 'Save changes',
+        onDelete: fn(),
     },
 }
 
@@ -28,6 +30,14 @@ export const ValidationErrors: Story = {
 }
 
 export const Pending: Story = { args: { isPending: true } }
+
+export const Deleting: Story = {
+    args: {
+        ...Edit.args,
+        isDeletePending: true,
+        onDelete: fn(),
+    },
+}
 
 export const ServerError: Story = {
     args: { errorMessage: 'The section could not be saved. Please try again.' },

@@ -19,7 +19,7 @@ The companion backend is [`dwmc-api`](https://github.com/bastiegag/dwmc-api). Th
 
 - Review monthly income, spending, and account balances.
 - Create and organize accounts, sections, and categories.
-- Record, edit, archive, and filter transactions.
+- Record, edit, filter, and permanently delete transactions.
 - Plan budgets and compare activity with monthly summaries.
 - Sign up and sign in with Supabase Auth while keeping application data in the local API.
 

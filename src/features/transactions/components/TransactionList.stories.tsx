@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import TransactionList from './TransactionList'
+
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+
+import TransactionList from './TransactionList'
 
 const baseTransaction: Transaction = {
     id: 'transaction-expense',
@@ -14,10 +16,15 @@ const baseTransaction: Transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: 'category-groceries',
-    isArchived: false,
     createdAt: '2026-10-02T12:00:00.000Z',
     updatedAt: '2026-10-02T12:00:00.000Z',
-    account: { id: 'account-chequing', name: 'Chequing', color: '#ed6a5a', icon: 'wallet' },
+    account: {
+        id: 'account-chequing',
+        name: 'Household account',
+        isSystem: true,
+        color: 'destructive',
+        icon: 'wallet',
+    },
     category: {
         id: 'category-groceries',
         name: 'Groceries',
@@ -33,12 +40,13 @@ const transactions: Transaction[] = [
         id: 'transaction-income',
         type: 'INCOME',
         amount: 3250,
+        date: '2026-10-01',
         merchant: 'Payroll',
         categoryId: 'category-salary',
         category: {
             id: 'category-salary',
             name: 'Salary',
-            icon: 'briefcase',
+            icon: 'briefcase-business',
             sectionId: 'income',
         },
     },
@@ -56,26 +64,18 @@ const transactions: Transaction[] = [
         toAccountId: 'account-savings',
         fromAccount: {
             id: 'account-chequing',
-            name: 'Chequing',
-            color: '#ed6a5a',
+            name: 'Household account',
+            isSystem: true,
+            color: 'destructive',
             icon: 'wallet',
         },
         toAccount: {
             id: 'account-savings',
             name: 'Savings',
-            color: '#4f9d69',
+            isSystem: false,
+            color: 'success',
             icon: 'piggy-bank',
         },
-    },
-    {
-        ...baseTransaction,
-        id: 'transaction-adjustment',
-        type: 'ADJUSTMENT',
-        amount: -25,
-        merchant: null,
-        note: 'Reconciliation',
-        categoryId: null,
-        category: null,
     },
 ]
 
@@ -83,10 +83,13 @@ const meta = {
     title: 'Design System/Product/Transactions/Transaction List',
     component: TransactionList,
     tags: ['autodocs'],
+    argTypes: {
+        sectionColorsById: { control: { type: 'object' } },
+    },
     args: {
         transactions,
+        sectionColorsById: { needs: 'secondary', income: 'success' },
         onEdit: fn(),
-        onArchive: fn(),
     },
 } satisfies Meta<typeof TransactionList>
 
@@ -96,4 +99,21 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const FilteredResults: Story = {
     args: { transactions: transactions.filter((transaction) => transaction.type === 'EXPENSE') },
+}
+export const Empty: Story = { args: { transactions: [] } }
+export const Mobile: Story = {
+    ...Default,
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <TransactionList {...args} />
+        </div>
+    ),
+}
+export const DarkTheme: Story = {
+    ...Default,
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <TransactionList {...args} />
+        </div>
+    ),
 }

@@ -1,11 +1,13 @@
 import {
-    forwardRef,
     type ComponentPropsWithoutRef,
     type ComponentRef,
-    type Ref,
+    forwardRef,
     type ReactElement,
+    type Ref,
 } from 'react'
+
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
+
 import { cn } from '@/lib/utils'
 
 export const TooltipProvider = TooltipPrimitive.Provider

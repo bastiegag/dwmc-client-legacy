@@ -1,4 +1,11 @@
-import { formatLocalDate } from '@/shared/date'
+import { endOfMonth, startOfMonth } from 'date-fns'
+
+import { formatLocalDate, isValidDateOnly, parseDateOnly } from '@/shared/date'
+
+export type MonthRange = {
+    startDate: string
+    endDate: string
+}
 
 /**
  * Returns the current month in YYYY-MM format.
@@ -28,11 +35,12 @@ export const isValidMonth = (value: unknown): value is string => {
 export const formatMonthLabel = (month: string, locale = 'fr-CA'): string => {
     const [year, monthIndex] = month.split('-').map(Number)
     const date = new Date(Date.UTC(year, monthIndex - 1, 1))
-    return new Intl.DateTimeFormat(locale, {
+    const formattedMonth = new Intl.DateTimeFormat(locale, {
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC', // Ensure consistent month formatting regardless of user's timezone
     }).format(date)
+    return formattedMonth.charAt(0).toLocaleUpperCase(locale) + formattedMonth.slice(1)
 }
 
 /**
@@ -46,4 +54,17 @@ export const addMonths = (month: string, delta: number): string => {
     const date = new Date(Date.UTC(year, monthIndex - 1, 1))
     date.setUTCMonth(date.getUTCMonth() + delta)
     return date.toISOString().slice(0, 7)
+}
+
+export const getMonthRange = (month: string): MonthRange => {
+    if (!isValidMonth(month)) throw new RangeError('Invalid month.')
+
+    const firstDay = `${month}-01`
+    if (!isValidDateOnly(firstDay)) throw new RangeError('Invalid month.')
+
+    const date = parseDateOnly(firstDay)
+    return {
+        startDate: formatLocalDate(startOfMonth(date)),
+        endDate: formatLocalDate(endOfMonth(date)),
+    }
 }

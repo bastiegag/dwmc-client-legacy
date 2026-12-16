@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+
 import { deleteAccount } from '@/features/accounts/api/accounts.api'
-import { accountQueryKeys } from './use-accounts'
 import { dashboardQueryKeys } from '@/features/dashboard'
+import { transactionQueryKeys } from '@/features/transactions/queries'
+
+import { accountQueryKeys } from './use-accounts'
 
 export const useDeleteAccount = () => {
     const queryClient = useQueryClient()
@@ -11,9 +14,10 @@ export const useDeleteAccount = () => {
         onSuccess: async (_data, id) => {
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: transactionQueryKeys.all }),
                 queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.lists() }),
-                queryClient.invalidateQueries({ queryKey: accountQueryKeys.detail(id) }),
             ])
+            queryClient.removeQueries({ queryKey: accountQueryKeys.detail(id), exact: true })
         },
     })
 }

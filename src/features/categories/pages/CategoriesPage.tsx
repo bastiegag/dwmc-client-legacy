@@ -1,12 +1,15 @@
-import { useMemo, useState, useCallback } from 'react'
-import { Alert } from '@/components/ui'
+import { useCallback, useMemo, useState } from 'react'
+
 import { QueryState } from '@/components/feedback'
+import { PageHeader } from '@/components/layout'
+import { Alert, Button } from '@/components/ui'
+
 import {
-    type CategoryFormSubmitValues,
-    type CategoryFormValues,
-    type SectionFormValues,
-} from '@/features/categories/schemas'
-import type { Category, SectionWithCategories } from '@/features/categories/types'
+    CategoryDialog,
+    EmptyCategoriesState,
+    SectionDialog,
+    SectionList,
+} from '@/features/categories/components'
 import {
     useCreateCategory,
     useCreateSection,
@@ -17,13 +20,12 @@ import {
     useUpdateSection,
 } from '@/features/categories/hooks'
 import {
-    CategoryDialog,
-    EmptyCategoriesState,
-    SectionDialog,
-    SectionList,
-} from '@/features/categories/components'
-import { PageHeader } from '@/components/layout'
-import { usePrimaryAction } from '@/shared/primary-action'
+    type CategoryFormSubmitValues,
+    type CategoryFormValues,
+    type SectionFormValues,
+} from '@/features/categories/schemas'
+import type { Category, SectionWithCategories } from '@/features/categories/types'
+
 import { getErrorMessage } from '@/shared/errors'
 
 export const CategoriesPage = () => {
@@ -42,12 +44,12 @@ export const CategoriesPage = () => {
 
     const [activeSection, setActiveSection] = useState<SectionWithCategories | null>(null)
     const [activeCategory, setActiveCategory] = useState<Category | null>(null)
+    const [createCategorySectionId, setCreateCategorySectionId] = useState<string | null>(null)
 
     const [sectionFormError, setSectionFormError] = useState<string | null>(null)
     const [categoryFormError, setCategoryFormError] = useState<string | null>(null)
 
     const sections = sectionsQuery.data ?? []
-    const hasSections = sections.length > 0
     const hasSectionsData = sectionsQuery.data !== undefined
 
     const openCreateSection = useCallback(() => {
@@ -56,23 +58,12 @@ export const CategoriesPage = () => {
         setSectionDialogOpen(true)
     }, [])
 
-    const openCreateCategory = useCallback(() => {
+    const openCreateCategory = useCallback((sectionId: string) => {
         setActiveCategory(null)
+        setCreateCategorySectionId(sectionId)
         setCategoryFormError(null)
         setCategoryDialogOpen(true)
     }, [])
-
-    usePrimaryAction(
-        hasSections
-            ? {
-                  label: 'Add category',
-                  onClick: openCreateCategory,
-              }
-            : {
-                  label: 'Add section',
-                  onClick: openCreateSection,
-              },
-    )
 
     const sectionInitialValues = useMemo<SectionFormValues | undefined>(() => {
         if (!activeSection) return undefined
@@ -84,14 +75,18 @@ export const CategoriesPage = () => {
     }, [activeSection])
 
     const categoryInitialValues = useMemo<CategoryFormValues | undefined>(() => {
-        if (!activeCategory) return undefined
+        if (!activeCategory) {
+            return createCategorySectionId
+                ? { name: '', icon: 'shopping-cart', sectionId: createCategorySectionId }
+                : undefined
+        }
 
         return {
             name: activeCategory.name,
             icon: activeCategory.icon,
             sectionId: activeCategory.sectionId,
         }
-    }, [activeCategory])
+    }, [activeCategory, createCategorySectionId])
 
     const closeSectionDialog = () => {
         setSectionDialogOpen(false)
@@ -102,6 +97,7 @@ export const CategoriesPage = () => {
     const closeCategoryDialog = () => {
         setCategoryDialogOpen(false)
         setActiveCategory(null)
+        setCreateCategorySectionId(null)
         setCategoryFormError(null)
     }
 
@@ -144,18 +140,38 @@ export const CategoriesPage = () => {
         }
     }
 
-    const handleArchiveSection = async (section: SectionWithCategories) =>
-        deleteSectionMutation.mutateAsync(section.id)
+    const handleDeleteSection = async () => {
+        if (!activeSection) throw new Error('No section selected for deletion.')
+        if (activeSection.isSystem) throw new Error('Protected sections cannot be deleted.')
+        await deleteSectionMutation.mutateAsync(activeSection.id)
+        closeSectionDialog()
+    }
 
-    const handleArchiveCategory = async (category: Category) =>
-        deleteCategoryMutation.mutateAsync(category.id)
+    const handleDeleteCategory = async () => {
+        if (!activeCategory) throw new Error('No category selected for deletion.')
+        if (activeCategory.isSystem) throw new Error('Protected categories cannot be deleted.')
+        await deleteCategoryMutation.mutateAsync(activeCategory.id)
+        closeCategoryDialog()
+    }
 
     return (
         <section className="space-y-6" aria-labelledby="categories-heading">
             <PageHeader
                 id="categories-heading"
                 title="Categories"
-                description="Group your categories into sections for clearer budgeting."
+                description="Manage your categories and sections."
+                className="max-w-4xl"
+                actionsClassName="w-full sm:w-auto"
+                actions={
+                    <Button
+                        type="button"
+                        variant="outlined"
+                        className="min-h-11 w-full sm:w-auto"
+                        onClick={openCreateSection}
+                    >
+                        Add section
+                    </Button>
+                }
             />
 
             <QueryState
@@ -187,27 +203,31 @@ export const CategoriesPage = () => {
             {hasSectionsData && sections.length === 0 ? <EmptyCategoriesState /> : null}
 
             {hasSectionsData && sections.length > 0 ? (
-                <SectionList
-                    sections={sections}
-                    onEditSection={(section) => {
-                        setActiveSection(section)
-                        setSectionFormError(null)
-                        setSectionDialogOpen(true)
-                    }}
-                    onArchiveSection={handleArchiveSection}
-                    onEditCategory={(category) => {
-                        setActiveCategory(category)
-                        setCategoryFormError(null)
-                        setCategoryDialogOpen(true)
-                    }}
-                    onArchiveCategory={handleArchiveCategory}
-                />
+                <div className="max-w-4xl">
+                    <SectionList
+                        sections={sections}
+                        onEditSection={(section) => {
+                            setActiveSection(section)
+                            setSectionFormError(null)
+                            setSectionDialogOpen(true)
+                        }}
+                        onAddCategory={openCreateCategory}
+                        onEditCategory={(category) => {
+                            setActiveCategory(category)
+                            setCreateCategorySectionId(null)
+                            setCategoryFormError(null)
+                            setCategoryDialogOpen(true)
+                        }}
+                    />
+                </div>
             ) : null}
             <SectionDialog
                 open={isSectionDialogOpen}
                 mode={activeSection ? 'edit' : 'create'}
                 initialValues={sectionInitialValues}
+                deleteEntity={activeSection ?? undefined}
                 isPending={createSectionMutation.isPending || updateSectionMutation.isPending}
+                isDeletePending={deleteSectionMutation.isPending}
                 errorMessage={sectionFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -215,6 +235,9 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleSectionSubmit}
+                onDelete={
+                    activeSection && !activeSection.isSystem ? handleDeleteSection : undefined
+                }
             />
 
             <CategoryDialog
@@ -222,7 +245,9 @@ export const CategoriesPage = () => {
                 mode={activeCategory ? 'edit' : 'create'}
                 sections={sections}
                 initialValues={categoryInitialValues}
+                deleteEntity={activeCategory ?? undefined}
                 isPending={createCategoryMutation.isPending || updateCategoryMutation.isPending}
+                isDeletePending={deleteCategoryMutation.isPending}
                 errorMessage={categoryFormError}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -230,6 +255,9 @@ export const CategoriesPage = () => {
                     }
                 }}
                 onSubmit={handleCategorySubmit}
+                onDelete={
+                    activeCategory && !activeCategory.isSystem ? handleDeleteCategory : undefined
+                }
             />
         </section>
     )

@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test'
+
+import type { Budget, BudgetSection } from '../src/features/budgets/types/budget.types'
 import type { MonthlySummary } from '../src/features/dashboard/types/summary.types'
+import type { TransactionOverview } from '../src/features/transactions/types/transaction.types'
 
 export const MOCK_ACCESS_TOKEN =
     'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJtb2NrLXVzZXItaWQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoyMDAwMDAwMDAwfQ.'
@@ -26,7 +29,6 @@ const MOCK_SUMMARY: MonthlySummary = {
     totals: {
         incomeTotal: 1000,
         expenseTotal: 250,
-        adjustmentTotal: 0,
         transferTotal: 0,
         netTotal: 750,
         transactionCount: 1,
@@ -37,7 +39,74 @@ const MOCK_SUMMARY: MonthlySummary = {
     recentTransactions: [],
 }
 
-export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMARY) => {
+const createEmptyTransactionOverview = (month: string): TransactionOverview => {
+    const [year, monthNumber] = month.split('-').map(Number)
+    const daysInMonth = new Date(Date.UTC(year ?? 2026, monthNumber ?? 1, 0)).getUTCDate()
+
+    return {
+        month,
+        totals: {
+            incomeTotal: 0,
+            expenseTotal: 0,
+            transferTotal: 0,
+            netTotal: 0,
+            transactionCount: 0,
+        },
+        counts: { income: 0, expense: 0, transfer: 0 },
+        dailyCashFlow: Array.from({ length: daysInMonth }, (_, index) => {
+            const date = `${month}-${String(index + 1).padStart(2, '0')}`
+            return {
+                date,
+                incomeTotal: 0,
+                expenseTotal: 0,
+                transferTotal: 0,
+                netTotal: 0,
+            }
+        }),
+        expenseBreakdown: [],
+    }
+}
+
+type MockBudgetData = {
+    budgetSections?: BudgetSection[]
+    budgets?: Budget[]
+}
+
+export const mockBudgetApi = async (
+    page: Page,
+    { budgetSections = [], budgets = [] }: MockBudgetData = {},
+) => {
+    await page.route(/\/api\/v1\/budgets(?:\?.*)?$/, (route) => {
+        const url = new URL(route.request().url())
+        const month = url.searchParams.get('month')
+        const categoryId = url.searchParams.get('categoryId')
+        const data = budgets.filter(
+            (budget) =>
+                (!month || budget.month === month) &&
+                (!categoryId || budget.category.id === categoryId),
+        )
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data }),
+        })
+    })
+    await page.route(/\/api\/v1\/budget-sections(?:\?.*)?$/, (route) => {
+        const month = new URL(route.request().url()).searchParams.get('month')
+        const data = budgetSections.filter((section) => !month || section.month === month)
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data, nextCursor: null }),
+        })
+    })
+}
+
+export const mockAuthenticatedSession = async (
+    page: Page,
+    summary = MOCK_SUMMARY,
+    budgetData: MockBudgetData = {},
+) => {
     await page.route('**/auth/v1/token*', (route) =>
         route.fulfill({
             status: 200,
@@ -59,6 +128,14 @@ export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMAR
             body: JSON.stringify({ data: summary }),
         }),
     )
+    await page.route(/\/api\/v1\/transactions\/overview(?:\?.*)?$/, (route) => {
+        const month = new URL(route.request().url()).searchParams.get('month') ?? '2026-01'
+        return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: createEmptyTransactionOverview(month) }),
+        })
+    })
     await page.route(/\/api\/v1\/accounts(?:\?.*)?$/, (route) =>
         route.fulfill({
             status: 200,
@@ -73,13 +150,7 @@ export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMAR
             body: JSON.stringify({ data: [], nextCursor: null }),
         }),
     )
-    await page.route(/\/api\/v1\/budgets(?:\?.*)?$/, (route) =>
-        route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: [] }),
-        }),
-    )
+    await mockBudgetApi(page, budgetData)
     await page.route(/\/api\/v1\/transactions(?:\?.*)?$/, (route) =>
         route.fulfill({
             status: 200,
@@ -93,7 +164,10 @@ export const mockAuthenticatedSession = async (page: Page, summary = MOCK_SUMMAR
     await page.route('**/auth/v1/logout*', (route) => route.fulfill({ status: 204, body: '' }))
 }
 
-export const mockPasswordRecoverySession = async (page: Page) => {
+export const mockPasswordRecoverySession = async (
+    page: Page,
+    { weakPassword = false }: { weakPassword?: boolean } = {},
+) => {
     await page.route('**/auth/v1/token*', (route) =>
         route.fulfill({
             status: 200,
@@ -103,11 +177,24 @@ export const mockPasswordRecoverySession = async (page: Page) => {
     )
     await page.route('**/auth/v1/user*', (route) =>
         route.request().method() === 'PUT'
-            ? route.fulfill({
-                  status: 200,
-                  contentType: 'application/json',
-                  body: JSON.stringify(MOCK_SESSION.user),
-              })
+            ? weakPassword
+                ? route.fulfill({
+                      status: 422,
+                      contentType: 'application/json',
+                      body: JSON.stringify({
+                          error_code: 'weak_password',
+                          msg: 'Password found in breach database',
+                          weak_password: {
+                              reasons: ['password_found_in_breach_database'],
+                              message: 'Password found in breach database',
+                          },
+                      }),
+                  })
+                : route.fulfill({
+                      status: 200,
+                      contentType: 'application/json',
+                      body: JSON.stringify(MOCK_SESSION.user),
+                  })
             : route.fulfill({
                   status: 200,
                   contentType: 'application/json',

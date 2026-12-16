@@ -1,7 +1,8 @@
-import { forwardRef } from 'react'
-import type { ComponentPropsWithoutRef, ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import { Check } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 export const Checkbox = forwardRef<

@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from 'react'
+
 import { cn } from '@/lib/utils'
 
 export type SkipLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>

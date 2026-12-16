@@ -1,5 +1,7 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ComponentRef } from 'react'
+import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from 'react'
+
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
+
 import { cn } from '@/lib/utils'
 
 export const Tabs = TabsPrimitive.Root

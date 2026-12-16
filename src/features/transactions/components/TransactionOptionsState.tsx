@@ -1,4 +1,5 @@
-import { Alert } from '@/components/ui'
+import { Alert, Stack } from '@/components/ui'
+
 import { getErrorMessage } from '@/shared/errors'
 
 interface QueryState {
@@ -40,7 +41,7 @@ export const TransactionOptionsState = ({
     if (!loadingOptions && failedQueries.length === 0) return null
 
     return (
-        <div className="space-y-3">
+        <Stack gap={3}>
             {loadingOptions ? (
                 <p role="status" className="text-sm text-muted-foreground">
                     Loading transaction options...
@@ -68,6 +69,6 @@ export const TransactionOptionsState = ({
                     className="mb-0"
                 />
             ))}
-        </div>
+        </Stack>
     )
 }

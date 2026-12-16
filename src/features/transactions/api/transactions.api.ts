@@ -1,11 +1,14 @@
-import { apiClient } from '@/lib/api-client'
 import type {
-    Transaction,
-    TransactionsMeta,
-    GetTransactionsParams,
     CreateTransactionPayload,
+    GetTransactionOverviewParams,
+    GetTransactionsParams,
+    Transaction,
+    TransactionOverview,
+    TransactionsMeta,
     UpdateTransactionPayload,
 } from '@/features/transactions/types/transaction.types'
+
+import { apiClient } from '@/lib/api-client'
 
 const buildQuery = (params?: GetTransactionsParams) => {
     if (!params) return ''
@@ -19,8 +22,6 @@ const buildQuery = (params?: GetTransactionsParams) => {
     if (params.startDate) qs.set('startDate', params.startDate)
     if (params.endDate) qs.set('endDate', params.endDate)
     if (params.search) qs.set('search', params.search)
-    if (typeof params.includeArchived === 'boolean')
-        qs.set('includeArchived', String(params.includeArchived))
     if (typeof params.page === 'number') qs.set('page', String(params.page))
     if (typeof params.pageSize === 'number') qs.set('pageSize', String(params.pageSize))
     const s = qs.toString()
@@ -34,6 +35,25 @@ export const getTransactions = async (
         `/transactions${buildQuery(params)}`,
     )
     return response
+}
+
+const buildOverviewQuery = (params: GetTransactionOverviewParams) => {
+    const query = new URLSearchParams()
+    query.set('month', params.month)
+    if (params.type) query.set('type', params.type)
+    if (params.accountId?.trim()) query.set('accountId', params.accountId.trim())
+    if (params.categoryId?.trim()) query.set('categoryId', params.categoryId.trim())
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    return query.toString()
+}
+
+export const getTransactionOverview = async (
+    params: GetTransactionOverviewParams,
+): Promise<TransactionOverview> => {
+    const response = await apiClient<{ data: TransactionOverview }>(
+        `/transactions/overview?${buildOverviewQuery(params)}`,
+    )
+    return response.data
 }
 
 export const getTransaction = async (id: string): Promise<Transaction> => {

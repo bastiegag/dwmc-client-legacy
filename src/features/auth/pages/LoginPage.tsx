@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui'
+
 import { LoginForm } from '@/features/auth/components'
 
 export const LoginPage = () => (

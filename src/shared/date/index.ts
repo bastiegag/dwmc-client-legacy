@@ -1,1 +1,1 @@
-export { formatLocalDate, isValidDateOnly, parseDateOnly } from './date.utils'
+export { formatLocalDate, formatLocalizedDate, isValidDateOnly, parseDateOnly } from './date.utils'

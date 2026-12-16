@@ -1,15 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { BudgetForm } from './BudgetForm'
+
 import type { BudgetFormInput } from '@/features/budgets/schemas/budget.schema'
+import type { BudgetSection } from '@/features/budgets/types/budget.types'
 import type { SectionWithCategories } from '@/features/categories/types'
+
+import { withAppProviders } from '../../../../.storybook/with-app-providers'
+import { BudgetForm } from './BudgetForm'
 
 const sections: SectionWithCategories[] = [
     {
         id: 'section-needs',
         name: 'Needs',
-        color: '#7cb2ac',
-        isArchived: false,
+        color: 'secondary',
+        isSystem: false,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         categories: [
@@ -18,7 +22,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
             },
@@ -26,32 +30,42 @@ const sections: SectionWithCategories[] = [
     },
 ]
 
+const budgetSections: Pick<BudgetSection, 'id' | 'name' | 'month'>[] = [
+    { id: 'budget-section-household', name: 'Household', month: '2026-06' },
+]
+
 const editValues: BudgetFormInput = {
     categoryId: 'category-groceries',
+    budgetSectionId: 'budget-section-household',
     month: '2026-06',
     amount: '600',
 }
 
-const archivedCategory = {
-    id: 'category-archived',
-    name: 'Archived groceries',
-    icon: 'shopping-cart',
-    sectionId: 'section-archived',
-    isArchived: true,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
+const createValues: BudgetFormInput = {
+    categoryId: '',
+    budgetSectionId: 'budget-section-household',
+    month: '2026-06',
+    amount: '0',
 }
 
 const meta = {
     title: 'Design System/Product/Budgets/Budget Form',
     component: BudgetForm,
     tags: ['autodocs'],
-    args: { sections, submitLabel: 'Create budget', onSubmit: fn() },
+    decorators: [withAppProviders],
+    args: {
+        sections,
+        budgetSections,
+        initialValues: createValues,
+        existingBudgets: [],
+        submitLabel: 'Create budget',
+        onSubmit: fn(),
+    },
     parameters: {
         docs: {
             description: {
                 component:
-                    'Creates and edits monthly category budgets using decimal-safe currency input and the existing API amount contract.',
+                    'Creates and edits monthly category budgets under independent budget sections using standard decimal-safe form fields. The budget month comes from the page selection and remains part of the submitted values without being shown as redundant metadata.',
             },
         },
     },
@@ -63,7 +77,11 @@ type Story = StoryObj<typeof meta>
 export const Create: Story = { args: {} }
 
 export const Edit: Story = {
-    args: { initialValues: editValues, submitLabel: 'Save changes' },
+    args: {
+        initialValues: editValues,
+        submitLabel: 'Save changes',
+        allowBudgetSectionChange: true,
+    },
 }
 
 export const ValidationErrors: Story = {
@@ -78,24 +96,42 @@ export const ServerError: Story = {
     args: { errorMessage: 'A budget already exists for this category and month.' },
 }
 
-export const ArchivedCategory: Story = {
+export const ProtectedUncategorized: Story = {
     args: {
         sections: [
             {
-                id: 'section-archived',
-                name: 'Archived',
-                color: '#7cb2ac',
-                isArchived: true,
+                id: 'section-other',
+                name: 'Other',
+                color: 'secondary',
+                isSystem: true,
                 createdAt: '2026-01-01T00:00:00.000Z',
                 updatedAt: '2026-01-01T00:00:00.000Z',
-                categories: [archivedCategory],
+                categories: [
+                    {
+                        id: 'category-uncategorized',
+                        name: 'Uncategorized',
+                        icon: 'coins',
+                        sectionId: 'section-other',
+                        isSystem: true,
+                        createdAt: '2026-01-01T00:00:00.000Z',
+                        updatedAt: '2026-01-01T00:00:00.000Z',
+                    },
+                ],
             },
         ],
         initialValues: {
-            categoryId: archivedCategory.id,
+            categoryId: 'category-uncategorized',
+            budgetSectionId: 'budget-section-household',
             month: '2026-06',
             amount: '25.50',
         },
         submitLabel: 'Save changes',
+    },
+}
+
+export const CachedBudgetDataDuringRefetch: Story = {
+    args: {
+        existingBudgets: [],
+        isBudgetsFetching: true,
     },
 }

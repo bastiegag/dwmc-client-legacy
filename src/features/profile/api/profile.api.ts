@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client'
+
 import type { UpdateProfilePayload, UserProfile } from '../types/profile.types'
 
 export const getProfile = async (): Promise<UserProfile> => {

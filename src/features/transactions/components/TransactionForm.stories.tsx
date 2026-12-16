@@ -1,34 +1,32 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import TransactionForm from './TransactionForm'
-import type { Account } from '@/features/accounts'
+
+import type { Account } from '@/features/accounts/types'
 import type { SectionWithCategories } from '@/features/categories/types'
 import type { TransactionFormValues } from '@/features/transactions/schemas/transaction.schema'
+
+import TransactionForm from './TransactionForm'
 
 const accounts: Account[] = [
     {
         id: 'account-chequing',
-        name: 'Chequing',
-        type: 'CHECKING',
-        startingBalance: 1200,
+        name: 'Household account',
+        isSystem: true,
         currentBalance: 1200,
         goal: null,
-        color: '#ed6a5a',
+        color: 'destructive',
         icon: 'wallet',
-        isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
     },
     {
         id: 'account-savings',
         name: 'Savings',
-        type: 'SAVINGS',
-        startingBalance: 4000,
+        isSystem: false,
         currentBalance: 4000,
         goal: 6000,
-        color: '#4f9d69',
+        color: 'success',
         icon: 'piggy-bank',
-        isArchived: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
     },
@@ -36,10 +34,29 @@ const accounts: Account[] = [
 
 const sections: SectionWithCategories[] = [
     {
+        id: 'section-other',
+        name: 'Other',
+        color: 'secondary',
+        isSystem: true,
+        createdAt: '2026-10-01T00:00:00.000Z',
+        updatedAt: '2026-10-01T00:00:00.000Z',
+        categories: [
+            {
+                id: 'category-uncategorized',
+                name: 'Uncategorized',
+                icon: 'coins',
+                sectionId: 'section-other',
+                isSystem: true,
+                createdAt: '2026-10-01T00:00:00.000Z',
+                updatedAt: '2026-10-01T00:00:00.000Z',
+            },
+        ],
+    },
+    {
         id: 'section-needs',
         name: 'Needs',
-        color: '#ed6a5a',
-        isArchived: false,
+        color: 'destructive',
+        isSystem: false,
         createdAt: '2026-10-01T00:00:00.000Z',
         updatedAt: '2026-10-01T00:00:00.000Z',
         categories: [
@@ -48,7 +65,7 @@ const sections: SectionWithCategories[] = [
                 name: 'Groceries',
                 icon: 'shopping-cart',
                 sectionId: 'section-needs',
-                isArchived: false,
+                isSystem: false,
                 createdAt: '2026-10-01T00:00:00.000Z',
                 updatedAt: '2026-10-01T00:00:00.000Z',
             },
@@ -74,6 +91,7 @@ const meta = {
     component: TransactionForm,
     tags: ['autodocs'],
     args: {
+        mode: 'create',
         accounts,
         sections,
         onSubmit: fn(),
@@ -83,12 +101,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const CreateExpense: Story = { args: { initialValues: values() } }
+export const CreateExpense: Story = { args: { mode: 'create', initialValues: values() } }
 export const CreateIncome: Story = {
-    args: { initialValues: values({ type: 'INCOME' }) },
+    args: { mode: 'create', initialValues: values({ type: 'INCOME' }) },
 }
 export const CreateTransfer: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             type: 'TRANSFER',
             accountId: null,
@@ -97,11 +116,9 @@ export const CreateTransfer: Story = {
         }),
     },
 }
-export const CreateAdjustment: Story = {
-    args: { initialValues: values({ type: 'ADJUSTMENT', amount: -120 }) },
-}
 export const Edit: Story = {
     args: {
+        mode: 'edit',
         initialValues: values({
             amount: 84.32,
             accountId: 'account-chequing',
@@ -112,6 +129,7 @@ export const Edit: Story = {
 }
 export const ValidationErrors: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             type: 'TRANSFER',
             amount: 0,
@@ -127,16 +145,18 @@ export const ValidationErrors: Story = {
     },
 }
 export const Pending: Story = {
-    args: { initialValues: values(), isPending: true },
+    args: { mode: 'create', initialValues: values(), isPending: true },
 }
 export const ServerError: Story = {
     args: {
+        mode: 'create',
         initialValues: values(),
         errorMessage: 'Unable to save transaction. Please try again.',
     },
 }
 export const LongValues: Story = {
     args: {
+        mode: 'create',
         initialValues: values({
             amount: 123456789.99,
             accountId: 'account-chequing',
@@ -144,4 +164,45 @@ export const LongValues: Story = {
             note: 'A detailed note with a long value that should remain usable on a smaller screen.',
         }),
     },
+}
+export const MobileExpense: Story = {
+    args: {
+        mode: 'edit',
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+            merchant: 'Neighbourhood Market',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const MobileTransfer: Story = {
+    args: {
+        mode: 'create',
+        initialValues: values({
+            type: 'TRANSFER',
+            amount: 350,
+            accountId: null,
+            fromAccountId: 'account-chequing',
+            toAccountId: 'account-savings',
+        }),
+    },
+    parameters: { viewport: { defaultViewport: 'smallMobile' } },
+}
+export const DarkTheme: Story = {
+    args: {
+        initialValues: values({
+            amount: 84.32,
+            accountId: 'account-chequing',
+            categoryId: 'category-groceries',
+        }),
+    },
+    decorators: [
+        (Story) => (
+            <div className="dark min-h-screen bg-background p-4">
+                <Story />
+            </div>
+        ),
+    ],
 }

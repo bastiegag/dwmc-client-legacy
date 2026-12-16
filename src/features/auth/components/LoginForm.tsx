@@ -1,10 +1,12 @@
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate, useLocation } from 'react-router-dom'
-import { TextField, PasswordField, FormError } from '@/components/form'
+
+import { FormError, PasswordField, TextField } from '@/components/form'
 import { AppLink, Button } from '@/components/ui'
+
 import { useLogin } from '@/features/auth/hooks'
-import { loginSchema, type LoginInput } from '@/features/auth/schemas'
+import { type LoginInput, loginSchema } from '@/features/auth/schemas'
 
 type ReturnLocation = string | { pathname?: string; search?: string; hash?: string }
 
@@ -69,6 +71,7 @@ export const LoginForm = () => {
             <Button
                 type="submit"
                 className="w-full"
+                color="primary"
                 isLoading={isPending}
                 loadingText="Signing in..."
             >

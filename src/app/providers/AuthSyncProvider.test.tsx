@@ -1,11 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, render, waitFor } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { type ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
+import { act, render, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AuthSyncProvider } from '@/app/providers'
+
 import { authSessionQueryKey } from '@/features/auth/hooks'
-import { authService } from '@/features/auth/services/authService'
-import type { Session, AuthChangeEvent } from '@supabase/supabase-js'
+import { authService } from '@/features/auth/services'
 
 type AuthCallback = Parameters<typeof authService.onAuthStateChange>[0]
 const mockUnsubscribe = vi.hoisted(() => vi.fn())

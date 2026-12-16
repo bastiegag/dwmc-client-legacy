@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
-import { authService } from '@/features/auth/services'
+
 import { toast } from 'sonner'
+
+import { authService } from '@/features/auth/services'
 
 export const useForgotPassword = () => {
     const { mutateAsync, isPending, isSuccess, error } = useMutation({

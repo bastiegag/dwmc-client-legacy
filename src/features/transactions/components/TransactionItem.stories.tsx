@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { TransactionItem } from './TransactionItem'
+
 import type { Transaction } from '@/features/transactions/types/transaction.types'
+
+import { SEMANTIC_COLOR_OPTIONS } from '@/shared/semantic-colors'
+
+import { TransactionItem } from './TransactionItem'
 
 const transaction: Transaction = {
     id: 'transaction-groceries',
@@ -14,10 +18,15 @@ const transaction: Transaction = {
     fromAccountId: null,
     toAccountId: null,
     categoryId: 'category-groceries',
-    isArchived: false,
     createdAt: '2026-10-02T12:00:00.000Z',
     updatedAt: '2026-10-02T12:00:00.000Z',
-    account: { id: 'account-chequing', name: 'Chequing', color: '#ed6a5a', icon: 'wallet' },
+    account: {
+        id: 'account-chequing',
+        name: 'Household account',
+        isSystem: true,
+        color: 'destructive',
+        icon: 'wallet',
+    },
     category: {
         id: 'category-groceries',
         name: 'Groceries',
@@ -31,28 +40,63 @@ const withTransaction = (overrides: Partial<Transaction>): Transaction => ({
     ...overrides,
 })
 
+const transferTransaction = withTransaction({
+    id: 'transaction-transfer',
+    type: 'TRANSFER',
+    amount: 500,
+    merchant: null,
+    note: null,
+    categoryId: null,
+    category: null,
+    accountId: null,
+    account: null,
+    fromAccountId: 'account-chequing',
+    toAccountId: 'account-savings',
+    fromAccount: {
+        id: 'account-chequing',
+        name: 'Household account',
+        isSystem: true,
+        color: 'destructive',
+        icon: 'wallet',
+    },
+    toAccount: {
+        id: 'account-savings',
+        name: 'Long-term savings',
+        isSystem: false,
+        color: 'success',
+        icon: 'piggy-bank',
+    },
+})
+
 const meta = {
     title: 'Design System/Product/Transactions/Transaction Item',
     component: TransactionItem,
     tags: ['autodocs'],
+    argTypes: {
+        sectionColor: {
+            control: { type: 'select' },
+            options: SEMANTIC_COLOR_OPTIONS.map(({ value }) => value),
+        },
+    },
     parameters: {
         layout: 'padded',
         docs: {
             description: {
                 component:
-                    'A transaction summary with its type, date, amount, description, account, category, and archive/edit actions.',
+                    'Select the full transaction row to open its edit dialog. The circular badge keeps the transaction category color and icon.',
             },
         },
     },
-    args: { onEdit: fn(), onArchive: fn() },
+    args: { onEdit: fn() },
 } satisfies Meta<typeof TransactionItem>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Expense: Story = { args: { transaction } }
+export const Expense: Story = { args: { transaction, sectionColor: 'secondary' } }
 export const Income: Story = {
     args: {
+        sectionColor: 'success',
         transaction: withTransaction({
             id: 'transaction-income',
             type: 'INCOME',
@@ -61,7 +105,7 @@ export const Income: Story = {
             category: {
                 id: 'category-salary',
                 name: 'Salary',
-                icon: 'briefcase',
+                icon: 'briefcase-business',
                 sectionId: 'income',
             },
             categoryId: 'category-salary',
@@ -69,44 +113,14 @@ export const Income: Story = {
     },
 }
 export const Transfer: Story = {
-    args: {
-        transaction: withTransaction({
-            id: 'transaction-transfer',
-            type: 'TRANSFER',
-            amount: 500,
-            merchant: null,
-            categoryId: null,
-            category: null,
-            accountId: null,
-            account: null,
-            fromAccountId: 'account-chequing',
-            toAccountId: 'account-savings',
-            fromAccount: {
-                id: 'account-chequing',
-                name: 'Chequing',
-                color: '#ed6a5a',
-                icon: 'wallet',
-            },
-            toAccount: {
-                id: 'account-savings',
-                name: 'Long-term savings',
-                color: '#4f9d69',
-                icon: 'piggy-bank',
-            },
-        }),
-    },
+    args: { transaction: transferTransaction },
 }
-export const Adjustment: Story = {
+export const TransferWithNote: Story = {
     args: {
-        transaction: withTransaction({
-            id: 'transaction-adjustment',
-            type: 'ADJUSTMENT',
-            amount: -125.75,
-            merchant: null,
-            note: 'Reconciliation',
-            categoryId: null,
-            category: null,
-        }),
+        transaction: {
+            ...transferTransaction,
+            note: 'Reserve account transfer',
+        },
     },
 }
 export const LongDescription: Story = {
@@ -126,7 +140,8 @@ export const LongAccountName: Story = {
             account: {
                 id: 'account-chequing',
                 name: 'Household chequing account for everyday and recurring expenses',
-                color: '#ed6a5a',
+                isSystem: true,
+                color: 'destructive',
                 icon: 'wallet',
             },
         }),
@@ -156,4 +171,31 @@ export const MissingOptionalInformation: Story = {
         }),
     },
 }
-export const AccountActions: Story = { args: { transaction } }
+export const ClickToEdit: Story = { args: { transaction, onEdit: fn() } }
+export const MissingCategoryContext: Story = {
+    args: {
+        transaction: withTransaction({
+            categoryId: null,
+            category: null,
+        }),
+        sectionColor: 'secondary',
+    },
+}
+
+export const Mobile: Story = {
+    args: { transaction, sectionColor: 'secondary' },
+    render: (args) => (
+        <div className="max-w-[320px]">
+            <TransactionItem {...args} />
+        </div>
+    ),
+}
+
+export const DarkTheme: Story = {
+    args: { transaction, sectionColor: 'secondary' },
+    render: (args) => (
+        <div className="dark rounded-xl bg-background p-4">
+            <TransactionItem {...args} />
+        </div>
+    ),
+}

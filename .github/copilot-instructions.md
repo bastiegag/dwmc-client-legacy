@@ -106,7 +106,7 @@ These invariants define the app's non-negotiable contracts. Violating one is a b
 - Query keys must be stable
 - Include filters like `month` in query keys
 - Use query hooks for reads
-- Use mutation hooks for creates, updates, and archives
+- Use mutation hooks for creates, updates, and permanent deletes
 - Invalidate affected queries after mutations
 - Prefer precise invalidation over manual refetch
 
@@ -153,7 +153,7 @@ These invariants define the app's non-negotiable contracts. Violating one is a b
 - Use proper dialog titles
 - Do not rely only on color for state
 - Keep keyboard focus visible
-- Modal dialogs and archive confirmations must expose an accessible title and
+- Modal dialogs and delete confirmations must expose an accessible title and
   description, use `aria-modal="true"` with the appropriate dialog role, and
   trap focus, close on Escape, and restore focus through the shared dialog
   focus helper.

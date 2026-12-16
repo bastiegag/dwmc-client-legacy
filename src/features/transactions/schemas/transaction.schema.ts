@@ -1,10 +1,12 @@
 import { z } from 'zod'
+
 import type { TransactionType } from '@/features/transactions/types/transaction.types'
+
 import { formatLocalDate, isValidDateOnly } from '@/shared/date'
 import { isSupportedMoneyAmount } from '@/shared/money'
 
 const baseSchema = z.object({
-    type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER', 'ADJUSTMENT'] as const),
+    type: z.enum(['INCOME', 'EXPENSE', 'TRANSFER'] as const),
     amount: z
         .union([z.number(), z.string(), z.null(), z.undefined()])
         .refine(
@@ -29,18 +31,34 @@ const baseSchema = z.object({
     note: z.string().nullable().optional(),
 })
 
-export const transactionFormSchema = baseSchema.superRefine((data, ctx) => {
-    const type = data.type as TransactionType
+export type TransactionAccountField = 'accountId' | 'fromAccountId' | 'toAccountId'
 
-    // Amount rules
-    if (type === 'ADJUSTMENT') {
-        if (typeof data.amount !== 'number')
+export const createTransactionFormSchema = (
+    allowMissingAccountFields: readonly TransactionAccountField[] = [],
+    initialType?: TransactionType,
+) =>
+    baseSchema.superRefine((data, ctx) => {
+        const type = data.type as TransactionType
+        const accountIsRequired = (
+            field: TransactionAccountField,
+            value: string | null | undefined,
+        ) => {
+            const missingFieldIsAllowed =
+                (!initialType || data.type === initialType) &&
+                allowMissingAccountFields.includes(field)
+            if (value || missingFieldIsAllowed) return
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: 'Amount is required',
-                path: ['amount'],
+                message:
+                    field === 'fromAccountId'
+                        ? 'From account is required'
+                        : field === 'toAccountId'
+                          ? 'To account is required'
+                          : 'Account is required',
+                path: [field],
             })
-    } else {
+        }
+
         if (typeof data.amount !== 'number' || !(data.amount > 0)) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -48,65 +66,52 @@ export const transactionFormSchema = baseSchema.superRefine((data, ctx) => {
                 path: ['amount'],
             })
         }
-    }
 
-    // Account requirements
-    if (type === 'TRANSFER') {
-        if (!data.fromAccountId)
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'From account is required',
-                path: ['fromAccountId'],
-            })
-        if (!data.toAccountId)
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'To account is required',
-                path: ['toAccountId'],
-            })
-        if (data.fromAccountId && data.toAccountId && data.fromAccountId === data.toAccountId) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'From and To accounts must be different',
-                path: ['toAccountId'],
-            })
+        if (type === 'TRANSFER') {
+            accountIsRequired('fromAccountId', data.fromAccountId)
+            accountIsRequired('toAccountId', data.toAccountId)
+            if (data.fromAccountId && data.toAccountId && data.fromAccountId === data.toAccountId) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: 'From and To accounts must be different',
+                    path: ['toAccountId'],
+                })
+            }
+            if (data.categoryId) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: 'Category is not allowed for transfers',
+                    path: ['categoryId'],
+                })
+            }
+        } else {
+            accountIsRequired('accountId', data.accountId)
+            if (!data.categoryId) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: 'Category is required',
+                    path: ['categoryId'],
+                })
+            }
         }
-        // Transfer should not use category
-        if (data.categoryId)
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Category is not allowed for transfers',
-                path: ['categoryId'],
-            })
-    } else if (type === 'INCOME' || type === 'EXPENSE' || type === 'ADJUSTMENT') {
-        if (!data.accountId)
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: 'Account is required',
-                path: ['accountId'],
-            })
-    }
 
-    // Merchant and note trimming + length
-    if (typeof data.merchant === 'string') {
-        const trimmed = data.merchant.trim()
-        if (trimmed.length > 120)
+        if (typeof data.merchant === 'string' && data.merchant.trim().length > 120) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: 'Merchant must be 120 characters or fewer',
                 path: ['merchant'],
             })
-    }
-    if (typeof data.note === 'string') {
-        const trimmed = data.note.trim()
-        if (trimmed.length > 500)
+        }
+        if (typeof data.note === 'string' && data.note.trim().length > 500) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 message: 'Note must be 500 characters or fewer',
                 path: ['note'],
             })
-    }
-})
+        }
+    })
+
+export const transactionFormSchema = createTransactionFormSchema()
 
 export type TransactionFormInput = z.input<typeof transactionFormSchema>
 export type TransactionFormValues = z.output<typeof transactionFormSchema>

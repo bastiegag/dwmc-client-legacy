@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
 import { mockPasswordRecoverySession, recoveryHash } from './auth-fixtures'
 
 test.describe('Reset password page', () => {
@@ -19,18 +20,52 @@ test.describe('Reset password page', () => {
         ).toBeVisible()
     })
 
-    test('allows a valid recovery session to update the password', async ({ page }) => {
+    test('valid recovery shows password requirements and validates missing special characters', async ({
+        page,
+    }) => {
         await mockPasswordRecoverySession(page)
         await page.goto(`/reset-password${recoveryHash()}`)
 
-        await expect(page.locator('h2').filter({ hasText: 'Reset your password' })).toBeVisible()
+        await expect(
+            page.getByText(/use at least 8 characters, including an uppercase letter/i),
+        ).toBeVisible()
         await page.locator('#password').fill('NewPassword123')
         await page.locator('#confirmPassword').fill('NewPassword123')
         await page.getByRole('button', { name: /update password/i }).click()
 
         await expect(
+            page.getByText(/password must contain at least one special character/i),
+        ).toBeVisible()
+    })
+
+    test('allows a valid recovery session to update the password', async ({ page }) => {
+        await mockPasswordRecoverySession(page)
+        await page.goto(`/reset-password${recoveryHash()}`)
+
+        await expect(page.locator('h2').filter({ hasText: 'Reset your password' })).toBeVisible()
+        await page.locator('#password').fill('NewPassword123!')
+        await page.locator('#confirmPassword').fill('NewPassword123!')
+        await page.getByRole('button', { name: /update password/i }).click()
+
+        await expect(
             page.getByRole('status').getByText(/password updated successfully/i),
         ).toBeVisible()
+    })
+
+    test('valid recovery shows an actionable error when Supabase rejects a weak password', async ({
+        page,
+    }) => {
+        await mockPasswordRecoverySession(page, { weakPassword: true })
+        await page.goto(`/reset-password${recoveryHash()}`)
+        await page.locator('#password').fill('NewPassword123!')
+        await page.locator('#confirmPassword').fill('NewPassword123!')
+        await page.getByRole('button', { name: /update password/i }).click()
+
+        await expect(page.locator('#password')).toHaveAttribute('aria-invalid', 'true')
+        await expect(
+            page.getByText(/this password does not meet the security requirements/i),
+        ).toBeVisible()
+        await expect(page.getByText(/password found in breach database/i)).not.toBeVisible()
     })
 
     test('"Request a new password reset" link navigates to /forgot-password', async ({ page }) => {

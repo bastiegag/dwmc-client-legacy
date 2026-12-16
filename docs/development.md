@@ -11,10 +11,43 @@
 5. Run focused tests while developing, then `npm run validate` before opening a
    pull request.
 
-The local Vite proxy forwards `/api/v1` to `dwmc-api` on port `3000`.
+### HTTP development and physical mobile testing
+
+`npm run dev` serves HTTP at `http://localhost:5182` without requiring
+certificates. The Vite proxy forwards `/api/v1` to `dwmc-api` on port `3000`.
+
+Use `npm run dev:mobile` only when testing on a physical device. It serves
+HTTPS on port `5182`, bound to `0.0.0.0`, and requires the ignored local files
+`.cert/key.pem` and `.cert/cert.pem`. Create a certificate with a trusted local
+certificate tool such as `mkcert`; include the computer's LAN IP in its SANs
+and install/trust the local CA on the mobile device. Keep the private key local
+and never commit certificates.
+
+Open `https://<computer-LAN-IP>:5182` on the device. For Supabase signup
+redirects, set `VITE_APP_URL` to that HTTPS origin for the mobile run and allow
+the URL in the Supabase Auth redirect settings. `VITE_API_URL` and the API
+proxy remain unchanged. Stop the mobile server before starting normal
+development or Playwright; both modes use port `5182`.
+
 Supabase is used for Auth only. All `VITE_*` values are browser-visible;
 database credentials, service-role keys, and deployment secrets never belong in
 this repository.
+
+### Password policy
+
+Signup and password-reset forms share the frontend password policy: 8–72
+characters, at least one uppercase letter, one lowercase letter, one number,
+and one supported ASCII special character. Whitespace does not satisfy the
+special-character requirement. Login intentionally validates only that a
+password is present so existing users are not prevented from signing in.
+
+The Supabase Auth password policy must remain aligned with this shared schema.
+The remote project configuration could not be queried from the local workspace;
+the special-character requirement is confirmed by the reported
+`weak_password` response, while the existing length and character-class rules
+are preserved here. Provider `weak_password` responses are normalized to the
+stable `WEAK_PASSWORD` application error code without exposing provider
+messages.
 
 ## Conventions
 
@@ -27,14 +60,64 @@ this repository.
 - Keep React contexts separate from provider components so Fast Refresh can
   identify component exports.
 - Keep feature code in `src/features/<feature-name>`.
-- Use feature public `index.ts` exports across feature boundaries.
+- Use public root or scoped feature `index.ts` exports across feature
+  boundaries. Within a feature, import private implementation modules using
+  local relative paths rather than that feature's root barrel.
 - Keep cross-feature code in `src/shared`.
-- Use the shared Radix Dialog and AlertDialog primitives for modal UI. Provide
-  an accessible title and description, use controlled `open` and
-  `onOpenChange` state where the parent owns the workflow, and preserve
-  explicit Cancel and Confirm actions for destructive operations. The
-  primitives provide modal background isolation, focus trapping, Escape
-  handling, and focus restoration.
+- Use the shared Base UI Dialog, AlertDialog, and Drawer primitives for modal
+  UI. Provide an accessible title, use controlled `open` and `onOpenChange`
+  state where the parent owns the workflow, and preserve explicit Cancel and
+  Confirm actions for destructive operations. Drawer is the adaptive,
+  mobile-first option; `preventClose` blocks dismissal during protected work.
+  The primitives provide modal background isolation, focus trapping, Escape
+  handling, and focus restoration. See the [overlay guidance](design-system.md#overlay-selection).
+
+## Imports and module boundaries
+
+Keep imports in this order, with a blank line between meaningful groups:
+
+1. React and React-related runtime packages.
+2. Other external packages.
+3. `@/app` modules.
+4. Shared UI, form, feedback, and layout components from `@/components`.
+5. Feature modules from `@/features`.
+6. Shared domain modules and utilities (`@/shared`, `@/lib`, `@/test`, and
+   `@/stories`).
+7. Local relative imports.
+
+For example:
+
+```ts
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+
+import { Button, type ButtonProps } from '@/components/ui'
+import { budgetQueryKeys } from '@/features/budgets/hooks'
+import type { Account } from '@/features/accounts/types'
+import { useSelectedMonth } from '@/shared/month'
+
+import { BudgetForm } from './BudgetForm'
+```
+
+Use inline `type` specifiers when a module provides both runtime values and
+types, and standalone `import type` for type-only dependencies. ESLint sorts
+groups and named specifiers, merges duplicate imports, and reports unused
+imports; `lint-staged` runs its autofix on changed TypeScript files. Do not
+reorder side-effect imports whose execution order matters.
+
+Application modules and cross-feature code must import through a feature's
+public root or scoped entry point. For example, `@/features/budgets/hooks` and
+`@/features/accounts/types` are focused public boundaries. Avoid imports such
+as `@/features/budgets/hooks/use-budget-month-data` from another feature, and
+avoid importing a feature's root barrel from inside that same feature.
+Feature barrels should use explicit exports and expose only symbols with real
+consumers. The router is the intentional exception: it imports page and route
+modules directly inside lazy loaders to preserve route-level code splitting.
+
+Run `npm run check:dependencies` to verify TypeScript alias resolution, detect
+dependency cycles (including type-only edges), and enforce application and
+cross-feature boundaries. `npm run lint:fix` applies the configured import
+ordering before commit.
 
 Tests mirror their source filename and are colocated with the source. Shared
 fixtures, MSW handlers, setup, and test utilities remain under `src/test/`.
@@ -47,6 +130,13 @@ Use React Hook Form with Zod schemas outside components. Show accessible
 validation and API errors. Use TanStack Query hooks for server state, include
 response-changing filters in query keys, and invalidate every affected key
 before a mutation resolves.
+
+Use the composed field components for routine inputs. For custom single-control
+compositions, use `FormField`'s render prop and apply its control props to the
+actual interactive element; use `Fieldset`/`FieldLegend` for grouped controls.
+See the [design-system form guidance](design-system.md#form-fields-and-currency-input)
+for native and custom-control examples and the rules for preserving caller
+accessibility attributes.
 
 Use the shared `apiClient` for backend requests. Do not call `fetch` directly
 from feature components or use Supabase tables for domain data. Backend-owned
@@ -64,6 +154,7 @@ Run:
 ```bash
 npm run format:check
 npm run lint
+npm run check:dependencies
 npm run typecheck
 npm run test
 npm run build

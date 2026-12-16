@@ -1,88 +1,46 @@
-import { describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { createCategory } from '@/test/fixtures/domain'
+import { render, screen } from '@/test/utils/render'
+
 import { CategoryItem } from './CategoryItem'
 
 describe('CategoryItem', () => {
-    it('uses a fallback icon for unknown icons and exposes category actions', async () => {
+    it('renders the selected icon and edits the category from its full-row button', async () => {
         const user = userEvent.setup()
         const category = createCategory({
             name: 'A very long household category name',
-            icon: 'not-a-supported-icon',
+            icon: 'house',
         })
         const onEdit = vi.fn()
 
-        render(<CategoryItem category={category} onEdit={onEdit} onArchive={vi.fn()} />)
+        render(<CategoryItem category={category} sectionColor="success" onEdit={onEdit} />)
 
         expect(screen.getByText(category.name)).toBeInTheDocument()
+        expect(screen.queryByText('Default')).not.toBeInTheDocument()
         expect(screen.getByRole('button', { name: `Edit category ${category.name}` })).toBeVisible()
-        expect(
-            screen.getByRole('button', { name: `Archive category ${category.name}` }),
-        ).toBeVisible()
-        expect(document.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+        expect(document.querySelector('svg.lucide-house[aria-hidden="true"]')).toBeInTheDocument()
 
         await user.click(screen.getByRole('button', { name: `Edit category ${category.name}` }))
         expect(onEdit).toHaveBeenCalledWith(category)
     })
 
-    it('marks archived categories and omits the archive action', () => {
-        const category = createCategory({ isArchived: true })
-
-        render(<CategoryItem category={category} onEdit={vi.fn()} onArchive={vi.fn()} />)
-
-        expect(screen.getByText('Archived')).toBeInTheDocument()
-        expect(
-            screen.queryByRole('button', { name: `Archive category ${category.name}` }),
-        ).not.toBeInTheDocument()
-    })
-
-    it('keeps archive failures in the confirmation dialog', async () => {
+    it('marks system categories as default and keeps them interactive by keyboard', async () => {
         const user = userEvent.setup()
-        const onArchive = vi.fn().mockRejectedValue(new Error('Archive failed'))
-        const category = createCategory()
+        const category = createCategory({ isSystem: true, name: 'Miscellaneous' })
+        const onEdit = vi.fn()
 
-        render(<CategoryItem category={category} onEdit={vi.fn()} onArchive={onArchive} />)
+        render(<CategoryItem category={category} sectionColor="success" onEdit={onEdit} />)
 
-        await user.click(screen.getByRole('button', { name: 'Archive category Groceries' }))
-        const dialog = screen.getByRole('alertdialog')
-        expect(dialog).toHaveTextContent(
-            'Existing transactions and budgets will remain associated with it.',
-        )
-        await user.click(within(dialog).getByRole('button', { name: 'Archive' }))
+        expect(screen.getByText('Default')).toBeVisible()
+        const editButton = screen.getByRole('button', { name: `Edit category ${category.name}` })
+        expect(editButton).toBeVisible()
+        expect(editButton.querySelector('.lucide-chevron-right')).toBeInTheDocument()
 
-        expect(await within(dialog).findByRole('alert')).toHaveTextContent('Archive failed')
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(onArchive).toHaveBeenCalledTimes(1)
-    })
-
-    it('prevents duplicate archive requests and dismissals while pending', async () => {
-        const user = userEvent.setup()
-        let finishArchive: (() => void) | undefined
-        const onArchive = vi.fn(
-            () =>
-                new Promise<void>((resolve) => {
-                    finishArchive = resolve
-                }),
-        )
-        const category = createCategory()
-
-        render(<CategoryItem category={category} onEdit={vi.fn()} onArchive={onArchive} />)
-
-        const archiveTrigger = screen.getByRole('button', { name: 'Archive category Groceries' })
-        await user.click(archiveTrigger)
-        const dialog = screen.getByRole('alertdialog')
-        const confirmButton = within(dialog).getByRole('button', { name: 'Archive' })
-        await user.click(confirmButton)
-        await waitFor(() => expect(confirmButton).toBeDisabled())
-
-        await user.keyboard('{Escape}')
-        await user.click(document.body)
-        expect(screen.getByRole('alertdialog')).toBeInTheDocument()
-        expect(onArchive).toHaveBeenCalledTimes(1)
-
-        finishArchive?.()
-        await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-        expect(archiveTrigger).toHaveFocus()
+        editButton.focus()
+        await user.keyboard('{Enter}')
+        expect(onEdit).toHaveBeenCalledWith(category)
     })
 })

@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@/test/utils/render'
 import { render as renderWithoutProvider } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { PrimaryActionButton } from '@/shared/primary-action/components/PrimaryActionButton'
 import { usePrimaryAction } from '@/shared/primary-action/hooks/use-primary-action'
 import type { PrimaryAction } from '@/shared/primary-action/types/primary-action.types'
+import { render, screen, waitFor } from '@/test/utils/render'
 
 const Registrar = ({ action }: { action: PrimaryAction | null }) => {
     usePrimaryAction(action)

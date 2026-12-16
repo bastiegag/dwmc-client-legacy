@@ -1,22 +1,28 @@
+import { PageHeader } from '@/components/layout'
 import { Card } from '@/components/ui'
+
 import { ThemePreferenceControl } from '../components/ThemePreferenceControl'
 
 export const SettingsPage = () => (
-    <section className="space-y-6 px-4 sm:px-6 lg:px-8" aria-labelledby="settings-heading">
-        <div>
-            <h1 id="settings-heading" className="text-2xl font-bold">
-                Settings
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-                Configure how the application looks and behaves on this device.
-            </p>
-        </div>
-        <Card
+    <section className="space-y-6" aria-labelledby="settings-heading">
+        <PageHeader
+            id="settings-heading"
+            title="Settings"
+            description="Manage your application preferences."
             className="max-w-3xl"
-            title={<span className="text-lg">Appearance</span>}
-            description="Choose the theme used by the application."
-        >
-            <ThemePreferenceControl />
+        />
+        <Card className="max-w-3xl">
+            <section aria-labelledby="appearance-heading" className="space-y-1">
+                <h2 id="appearance-heading" className="text-lg font-semibold">
+                    Appearance
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                    Choose how DWMC looks on this device.
+                </p>
+            </section>
+            <div className="mt-4">
+                <ThemePreferenceControl />
+            </div>
         </Card>
     </section>
 )

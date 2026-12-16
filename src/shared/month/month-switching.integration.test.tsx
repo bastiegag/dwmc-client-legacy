@@ -1,12 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useBudgets } from '@/features/budgets/hooks/use-budgets'
 import { useMonthlySummary } from '@/features/dashboard/hooks/use-monthly-summary'
 import { useTransactions } from '@/features/transactions/hooks/use-transactions'
-import { useBudgets } from '@/features/budgets/hooks/use-budgets'
+
 import { useSelectedMonth } from '@/shared/month'
-import { render, screen, waitFor } from '@/test/utils/render'
 import { server } from '@/test/mocks/server'
-import userEvent from '@testing-library/user-event'
+import { render, screen, waitFor } from '@/test/utils/render'
 
 const API_URL = 'http://localhost:8787'
 

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef } from 'react'
+
 import { PrimaryActionContext } from '../context/primary-action.context'
 import type { PrimaryAction } from '../types/primary-action.types'
 

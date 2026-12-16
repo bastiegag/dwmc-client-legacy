@@ -1,52 +1,50 @@
-import { describe, it, expect, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { act, render, screen } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { AccountForm } from '@/features/accounts/components/AccountForm'
-import { accountFormSchema } from '@/features/accounts/schemas/account.schema'
+import {
+    accountFormSchema,
+    type AccountFormValues,
+} from '@/features/accounts/schemas/account.schema'
+
+import { formatCurrency } from '@/lib/format-currency'
+import { act, render, screen } from '@/test/utils/render'
+
+const validAccount: AccountFormValues = {
+    name: 'Account',
+    currentBalance: 0,
+    goal: null,
+    color: 'primary',
+    icon: 'wallet',
+}
 
 describe('AccountForm', () => {
     it('validates required fields', async () => {
         const onSubmit = vi.fn()
         render(<AccountForm submitLabel="Create" onSubmit={onSubmit} />)
 
-        const user = userEvent.setup()
-        await user.click(screen.getByRole('button', { name: /create/i }))
+        await userEvent.setup().click(screen.getByRole('button', { name: /create/i }))
 
-        // name is required; color and icon have defaults in the form so only name is required by default
         expect(await screen.findByText(/Account name is required/i)).toBeInTheDocument()
     })
 
-    it('allows negative starting balance and empty savings goal', () => {
-        expect(
-            accountFormSchema.safeParse({
-                name: 'Card',
-                type: 'CREDIT_CARD',
-                startingBalance: -850,
-                goal: null,
-                color: '#3b82f6',
-                icon: 'credit-card',
-            }).success,
-        ).toBe(true)
+    it('accepts only shared semantic colors and finance icons', () => {
+        expect(accountFormSchema.safeParse(validAccount).success).toBe(true)
+        expect(accountFormSchema.safeParse({ ...validAccount, color: '#3b82f6' }).success).toBe(
+            false,
+        )
+        expect(accountFormSchema.safeParse({ ...validAccount, icon: 'delete' }).success).toBe(false)
     })
 
     it.each([
         ['zero', '0'],
-        ['integer', '125'],
-        ['one decimal place', '1.2'],
-        ['two decimal places', '125.50'],
+        ['positive', '125'],
+        ['negative', '-125'],
+        ['two decimal places', '-850.75'],
         ['maximum supported value', '9999999999.99'],
         ['minimum supported value', '-9999999999.99'],
-    ])('accepts a %s starting balance', (_label, startingBalance) => {
-        expect(
-            accountFormSchema.safeParse({
-                name: 'Account',
-                type: 'CHECKING',
-                startingBalance,
-                goal: null,
-                color: '#3b82f6',
-                icon: 'wallet',
-            }).success,
-        ).toBe(true)
+    ])('accepts a %s current balance', (_label, currentBalance) => {
+        expect(accountFormSchema.safeParse({ ...validAccount, currentBalance }).success).toBe(true)
     })
 
     it.each([
@@ -62,107 +60,134 @@ describe('AccountForm', () => {
         `1${'0'.repeat(100)}`,
         Number.NaN,
         Number.POSITIVE_INFINITY,
-    ])('rejects unsupported starting balance %s', (startingBalance) => {
-        expect(
-            accountFormSchema.safeParse({
-                name: 'Account',
-                type: 'CHECKING',
-                startingBalance,
-                goal: null,
-                color: '#3b82f6',
-                icon: 'wallet',
-            }).success,
-        ).toBe(false)
+    ])('rejects unsupported current balance %s', (currentBalance) => {
+        expect(accountFormSchema.safeParse({ ...validAccount, currentBalance }).success).toBe(false)
     })
 
-    it.each([null, '', undefined])('accepts an empty starting balance %s as zero', (value) => {
-        const result = accountFormSchema.safeParse({
-            name: 'Account',
-            type: 'CHECKING',
-            startingBalance: value,
-            goal: null,
-            color: '#3b82f6',
-            icon: 'wallet',
-        })
+    it.each([null, '', undefined])('treats an empty current balance %s as zero', (value) => {
+        const result = accountFormSchema.safeParse({ ...validAccount, currentBalance: value })
 
         expect(result.success).toBe(true)
-        if (result.success) expect(result.data.startingBalance).toBe(0)
+        if (result.success) expect(result.data.currentBalance).toBe(0)
     })
 
-    it('applies the supported monetary range and precision to savings goals', () => {
-        const account = {
-            name: 'Savings',
-            type: 'SAVINGS',
-            startingBalance: 0,
-            color: '#3b82f6',
-            icon: 'wallet',
-        }
+    it('validates an optional positive goal on every account', () => {
+        const account = { ...validAccount, currentBalance: -850.75 }
 
-        expect(accountFormSchema.safeParse({ ...account, goal: '9999999999.99' }).success).toBe(
-            true,
-        )
-        expect(accountFormSchema.safeParse({ ...account, goal: '10000000000' }).success).toBe(false)
-        expect(accountFormSchema.safeParse({ ...account, goal: '9999999999.995' }).success).toBe(
-            false,
-        )
-        expect(accountFormSchema.safeParse({ ...account, goal: '1.234' }).success).toBe(false)
-        expect(
-            accountFormSchema.safeParse({ ...account, goal: `1${'0'.repeat(100)}` }).success,
-        ).toBe(false)
+        expect(accountFormSchema.safeParse({ ...account, goal: 6000 }).success).toBe(true)
         expect(accountFormSchema.safeParse({ ...account, goal: null }).success).toBe(true)
         expect(accountFormSchema.safeParse({ ...account, goal: undefined }).success).toBe(true)
+        expect(accountFormSchema.safeParse({ ...account, goal: '' }).success).toBe(true)
+        expect(accountFormSchema.safeParse({ ...account, goal: 0 }).success).toBe(false)
+        expect(accountFormSchema.safeParse({ ...account, goal: -1 }).success).toBe(false)
+        expect(accountFormSchema.safeParse({ ...account, goal: '10000000000' }).success).toBe(false)
+        expect(accountFormSchema.safeParse({ ...account, goal: '1.234' }).success).toBe(false)
     })
 
-    it.each([
-        ['non-savings account with an undefined goal', 'CHECKING', undefined, true],
-        ['non-savings account with a null goal', 'CHECKING', null, true],
-        ['non-savings account with a positive goal', 'CHECKING', 100, false],
-        ['savings account with an undefined goal', 'SAVINGS', undefined, true],
-        ['savings account with a null goal', 'SAVINGS', null, true],
-        ['savings account with a positive goal', 'SAVINGS', 100, true],
-        ['savings account with a zero goal', 'SAVINGS', 0, false],
-        ['savings account with a negative goal', 'SAVINGS', -1, false],
-    ])('%s', (_description, type, goal, isValid) => {
-        expect(
-            accountFormSchema.safeParse({
-                name: 'Account',
-                type,
-                startingBalance: 0,
-                goal,
-                color: '#3b82f6',
-                icon: 'wallet',
-            }).success,
-        ).toBe(isValid)
-    })
-
-    it('shows and accepts a positive goal for savings accounts', async () => {
+    it('creates an account with a zero balance by default', async () => {
         const onSubmit = vi.fn()
         render(<AccountForm submitLabel="Create" onSubmit={onSubmit} />)
 
         const user = userEvent.setup()
-        await user.type(screen.getByLabelText(/Account name/i), 'Emergency Fund')
-        await user.click(screen.getByRole('combobox', { name: 'Type' }))
-        await user.click(await screen.findByRole('option', { name: 'Savings' }))
-        await user.type(screen.getByLabelText(/Savings goal/i), '10000')
-        await user.click(screen.getByRole('button', { name: /create/i }))
+        await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Cash')
+        await user.click(screen.getByRole('button', { name: 'Create' }))
 
         expect(onSubmit).toHaveBeenCalledWith(
-            expect.objectContaining({ type: 'SAVINGS', goal: 10000 }),
+            expect.objectContaining({ name: 'Cash', currentBalance: 0 }),
         )
     })
 
-    it('preserves a negative decimal starting balance as a number in the submitted values', async () => {
+    it('omits an unchanged balance on metadata-only edits', async () => {
         const onSubmit = vi.fn()
-        render(<AccountForm submitLabel="Create" onSubmit={onSubmit} />)
+        const initialValues: AccountFormValues = {
+            ...validAccount,
+            name: 'Checking',
+            currentBalance: 1250,
+        }
+        render(
+            <AccountForm
+                initialValues={initialValues}
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
 
         const user = userEvent.setup()
-        await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Credit card')
-        const startingBalance = screen.getByLabelText(/Starting balance/i)
-        await user.clear(startingBalance)
-        await user.type(startingBalance, '-850.75')
-        await user.click(screen.getByRole('button', { name: 'Create' }))
+        const name = screen.getByRole('textbox', { name: 'Account name' })
+        await user.clear(name)
+        await user.type(name, 'Updated checking')
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ startingBalance: -850.75 }))
+        const submitted = onSubmit.mock.calls[0]?.[0]
+        expect(submitted).toMatchObject({ name: 'Updated checking' })
+        expect(submitted).not.toHaveProperty('currentBalance')
+    })
+
+    it('submits an intentionally changed signed balance', async () => {
+        const onSubmit = vi.fn()
+        render(
+            <AccountForm
+                initialValues={{ ...validAccount, currentBalance: 1250 }}
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        const user = userEvent.setup()
+        const balance = screen.getByRole('textbox', { name: 'Current balance' })
+        await user.clear(balance)
+        await user.type(balance, '-850.75')
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ currentBalance: -850.75 }))
+    })
+
+    it('allows clearing an existing savings goal', async () => {
+        const onSubmit = vi.fn()
+        render(
+            <AccountForm
+                initialValues={{ ...validAccount, goal: 6000 }}
+                submitLabel="Save changes"
+                onSubmit={onSubmit}
+            />,
+        )
+
+        const user = userEvent.setup()
+        await user.clear(screen.getByRole('textbox', { name: 'Savings goal (optional)' }))
+        await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ goal: null }))
+    })
+
+    it('preserves dirty form values while applying refreshed pristine values', async () => {
+        const user = userEvent.setup()
+        const initialValues: AccountFormValues = {
+            ...validAccount,
+            name: 'Checking',
+            currentBalance: 1000,
+        }
+        const { rerender } = render(
+            <AccountForm
+                initialValues={initialValues}
+                submitLabel="Save changes"
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        await user.clear(screen.getByRole('textbox', { name: 'Account name' }))
+        await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Unsaved name')
+        rerender(
+            <AccountForm
+                initialValues={{ ...initialValues, currentBalance: 1250 }}
+                submitLabel="Save changes"
+                onSubmit={vi.fn()}
+            />,
+        )
+
+        expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveValue('Unsaved name')
+        expect(screen.getByRole('textbox', { name: 'Current balance' })).toHaveValue(
+            formatCurrency(1250),
+        )
     })
 
     it('disables submission while the submit callback is pending', async () => {
@@ -199,5 +224,20 @@ describe('AccountForm', () => {
 
         expect(screen.getByRole('textbox', { name: 'Account name' })).toBeRequired()
         expect(screen.getByRole('alert')).toHaveTextContent('Unable to save account.')
+    })
+
+    it('submits the selected semantic color and icon identifiers', async () => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        render(<AccountForm submitLabel="Create" onSubmit={onSubmit} />)
+
+        await user.type(screen.getByRole('textbox', { name: 'Account name' }), 'Travel')
+        await user.click(screen.getByRole('radio', { name: 'Info color' }))
+        await user.click(screen.getByRole('radio', { name: 'Travel' }))
+        await user.click(screen.getByRole('button', { name: 'Create' }))
+
+        expect(onSubmit).toHaveBeenCalledWith(
+            expect.objectContaining({ color: 'info', icon: 'plane' }),
+        )
     })
 })

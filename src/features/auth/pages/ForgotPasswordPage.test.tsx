@@ -1,7 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { render } from '@/test/utils/render'
+import { describe, expect, it, vi } from 'vitest'
+
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
+
+import { render } from '@/test/utils/render'
 
 vi.mock('@/features/auth/hooks/use-forgot-password', () => ({
     useForgotPassword: vi.fn(() => ({

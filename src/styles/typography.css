@@ -29,12 +29,16 @@
 
 /* Headings */
 
+@utility text-page-title {
+    @apply text-xl font-semibold tracking-tight;
+}
+
 @utility text-heading-1 {
     @apply text-3xl font-light;
 }
 
 @utility text-heading-2 {
-    @apply text-2xl font-light;
+    @apply text-lg font-medium;
 }
 
 @utility text-heading-3 {
@@ -42,7 +46,7 @@
 }
 
 @utility text-heading-4 {
-    @apply text-lg font-light;
+    @apply text-lg font-medium;
 }
 
 /* Body */
