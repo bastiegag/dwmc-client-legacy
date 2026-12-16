@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { delay, http, HttpResponse } from 'msw'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 
 import { withAppProviders } from '../../../../.storybook/with-app-providers'
 import { SignupForm } from './SignupForm'
@@ -14,6 +14,9 @@ const user = {
     created_at: '2026-01-01T00:00:00.000Z',
     identities: [],
 }
+
+let weakPasswordRequestCount = 0
+let weakPasswordRequestBody: unknown
 
 const meta = {
     title: 'Design System/Product/Authentication/Signup Form',
@@ -87,8 +90,10 @@ export const WeakPasswordServerError: Story = {
     parameters: {
         msw: {
             handlers: [
-                http.post('*/auth/v1/signup*', () =>
-                    HttpResponse.json(
+                http.post('*/auth/v1/signup*', async ({ request }) => {
+                    weakPasswordRequestCount += 1
+                    weakPasswordRequestBody = await request.json()
+                    return HttpResponse.json(
                         {
                             error_code: 'weak_password',
                             msg: 'Password found in breach database',
@@ -98,19 +103,34 @@ export const WeakPasswordServerError: Story = {
                             },
                         },
                         { status: 422 },
-                    ),
-                ),
+                    )
+                }),
             ],
         },
     },
     play: async ({ canvas, userEvent }) => {
+        weakPasswordRequestCount = 0
+        weakPasswordRequestBody = undefined
         await userEvent.type(canvas.getByLabelText(/^Email/), 'person@example.com')
         await userEvent.type(canvas.getByLabelText(/^Password/), 'Password123!')
         await userEvent.type(canvas.getByLabelText(/^Confirm Password/), 'Password123!')
         await userEvent.click(canvas.getByRole('button', { name: 'Create account' }))
-        await expect(canvas.findByLabelText(/^Password/)).resolves.toHaveAccessibleDescription(
-            /this password does not meet the security requirements/i,
-        )
+        await waitFor(() => {
+            expect(weakPasswordRequestCount).toBe(1)
+            expect(weakPasswordRequestBody).toEqual(
+                expect.objectContaining({
+                    email: 'person@example.com',
+                    password: 'Password123!',
+                }),
+            )
+
+            const password = canvas.getByLabelText(/^Password/)
+            expect(password).toHaveAttribute('aria-invalid', 'true')
+            expect(password).toHaveFocus()
+            expect(password).toHaveAccessibleDescription(
+                /this password does not meet the security requirements/i,
+            )
+        })
     },
 }
 
