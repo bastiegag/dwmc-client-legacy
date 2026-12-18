@@ -2,7 +2,7 @@
 > This repository is archived and no longer maintained.
 > Active development continues in the [dwmc-client](https://github.com/bastiegag/dwmc-client)
 
-# Dude, Where's My Cash? Web
+# Dude, Where's My Cash?
 
 The React/Vite frontend for Dude, Where's My Cash? (DWMC), a local-first
 personal budgeting app for monthly cash flow, accounts, transactions, budgets,
